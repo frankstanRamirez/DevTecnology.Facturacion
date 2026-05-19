@@ -1,0 +1,86 @@
+﻿@{
+    Layout = null;
+}
+@{
+    <style>
+
+        td, th {
+            vertical-align: bottom;
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-top: 10px;
+            height: 25px;
+            font-size: 12pt;
+        }
+
+        .bordes {
+            border-collapse: collapse;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .tableborde {
+            border: 1px solid black;
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-top: 10px;
+        }
+
+        .linea {
+            border-bottom: 1px solid black;
+        }
+
+        .text {
+            width: auto;
+            text-align: right;
+        }
+
+        p {
+            text-align: center;
+        }
+
+        .text {
+            box-sizing: border-box;
+        }
+
+        label {
+            text-align: center;
+            border-collapse: collapse;
+        }
+
+    </style>
+}
+<table>
+    <tr>
+        <td colspan="12"><h3>LISTADO DE COBROS POR CARTERA DE ANALISTA</h3></td>
+    </tr>
+</table>
+
+<table class="bordes" style="margin: 0 auto;">
+    <tr>
+        <th style="width:50%"></th>
+        <th class="tableborde" style="width: 100px;">OTORGADA</th>
+        <th class="tableborde" style="width: 100px;">VALOR CUOTA</th>
+        <th class="tableborde" style="width: 100px;">FECHA</th>
+        <th class="tableborde" style="width: 100px;">PERIOCIDAD</th>
+    </tr>
+    <tr>
+        <th class="tableborde" style="width: 150px;">Juan Orellana</th>
+        <th class="tableborde" style="width: 50px;">500</th>
+        <th class="tableborde" style="width: 50px;">11.54</th>
+        <th class="tableborde" style="width: 50px;">17/11/20</th>
+        <th class="tableborde" style="width: 50px;">DIARIO</th>
+    </tr>
+    <tr>
+        <th class="tableborde" style="width: 150px;">Ricardo Cuadra</th>
+        <th class="tableborde" style="width: 150px;">200</th>
+        <th class="tableborde" style="width: 150px;">30</th>
+        <th class="tableborde" style="width: 150px;">17/11/20</th>
+        <th class="tableborde" style="width: 150px;">SEMANAL</th>
+    </tr>
+    <tr>
+        <th class="tableborde" style="width: 150px;">TOTAL</th>
+        <th class="tableborde" style="width: 150px;">700</th>
+        <th style="width:30%">41.54</th>
+    </tr>
+</table>

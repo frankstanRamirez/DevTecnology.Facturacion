@@ -1,0 +1,43 @@
+﻿@model VentaMantDTO
+
+<div class="mb-3">
+    <label asp-for="IdCliente" class="form-label">Cliente</label>
+    <div class="input-group">
+        <select id="selectCliente" asp-for="IdCliente" class="form-control selectpicker" data-live-search="true">
+            <option value="">-- Seleccione un Cliente --</option>
+            @foreach (var cliente in ViewBag.Clientes as List<ClienteMantDTO>)
+            {
+                <option value="@cliente.Id">@cliente.NombreCompleto</option>
+            }
+        </select>
+        <button class="btn btn-primary" type="button" onclick="toggleDatosClienteAnonimo()">+ Datos</button>
+        <button class="btn btn-success ms-2" type="button" data-bs-toggle="modal" data-bs-target="#modalNuevoCliente">
+            Nuevo Cliente
+        </button>
+    </div>
+</div>
+
+<!-- Sección: Cliente no registrado -->
+<div id="datosClienteAnonimo" class="border rounded p-3 bg-light" style="display: none;">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="ClienteAnonimoNombre" class="form-label">Nombre Cliente</label>
+            <input type="text" name="ClienteAnonimoNombre" id="ClienteAnonimoNombre" class="form-control" placeholder="Nombre del cliente" />
+        </div>
+        <div class="col-md-6">
+            <label for="ClienteAnonimoCorreo" class="form-label">Correo Cliente</label>
+            <input type="email" name="ClienteAnonimoCorreo" id="ClienteAnonimoCorreo" class="form-control" placeholder="Correo para enviar DTE" />
+        </div>
+    </div>
+    <div class="text-muted fst-italic small mt-2">
+        Estos datos no se guardarán en la base de datos, solo se usan para emitir el DTE.
+    </div>
+</div>
+
+
+<script>
+    function toggleDatosClienteAnonimo() {
+        const anonimo = document.getElementById("datosClienteAnonimo");
+        anonimo.style.display = anonimo.style.display === "none" ? "block" : "none";
+    }
+</script>

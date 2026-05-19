@@ -1,0 +1,181 @@
+﻿@model DevTecnology.Facturacion.BL.DTOs.InventarioDTOs.TrasladoBodegaDTO
+
+@{
+    ViewData["Title"] = "Traslado de Bodega";
+    Layout = "_Layout";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h3 class="m-0 font-weight-bold text-primary">Formulario de Traslado de Bodega</h3>
+    </div>
+    <div class="card-body">
+        <form id="formTrasladoBodega" method="post" asp-action="Trasladar">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="IdBodegaOrigen">Bodega Origen</label>
+                    <select id="IdBodegaOrigen" name="IdBodegaOrigen" class="form-control" required>
+                        <option value="">Seleccione bodega origen</option>
+                        
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="IdBodegaDestino">Bodega Destino</label>
+                    <select id="IdBodegaDestino" name="IdBodegaDestino" class="form-control" required>
+                        <option value="">Seleccione bodega destino</option>
+                        
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="Referencia">Referencia</label>
+                <input type="text" id="Referencia" name="Referencia" class="form-control" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="Observaciones">Observaciones</label>
+                <textarea id="Observaciones" name="Observaciones" class="form-control"></textarea>
+            </div>
+
+            <hr />
+
+            <h5>Productos a trasladar</h5>
+            <div class="row mb-3">
+                <div class="col-md-5">
+                    <label for="inputProducto">Producto</label>
+                    <input type="text" id="inputProducto" class="form-control" autocomplete="off" />
+                    <input type="hidden" id="hiddenIdProducto" />
+                </div>
+                <div class="col-md-3">
+                    <label for="inputCantidad">Cantidad</label>
+                    <input type="number" id="inputCantidad" class="form-control" step="0.01" min="0" />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" id="btnAgregarProducto" class="btn btn-primary w-100">Agregar</button>
+                </div>
+            </div>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="productosBody">
+
+                </tbody>
+            </table>
+
+            <input type="hidden" name="Productos.Index" id="productosIndex" value="0" />
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Guardar Traslado" class="btn btn-success" />
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+
+            <span class="text-danger">@ViewBag.Error</span>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jqueryui/jquery-ui.min.js"></script>
+    <link href="~/lib/jqueryui/jquery-ui.min.css" rel="stylesheet" />
+
+    <script>
+        $(function () {
+            var index = 0;
+
+            $("#inputProducto").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: '@Url.Action("AutoCompleteProducto", "Inventario")', 
+                        data: { term: request.term },
+                        dataType: "json",
+                        success: function (data) {
+                            response($.map(data, function (item) {
+                                return {
+                                    label: item.descripcion,
+                                    value: item.descripcion,
+                                    id: item.id
+                                };
+                            }));
+                        }
+                    });
+                },
+                select: function (event, ui) {
+                    $("#hiddenIdProducto").val(ui.item.id);
+                    $("#inputProducto").val(ui.item.value);
+                    return false;
+                }
+            });
+
+            $("#btnAgregarProducto").click(function () {
+                var idProducto = $("#hiddenIdProducto").val();
+                var descripcion = $("#inputProducto").val();
+                var cantidad = parseFloat($("#inputCantidad").val());
+
+                if (!idProducto || !descripcion) {
+                    alert("Seleccione un producto válido.");
+                    return;
+                }
+
+                if (!cantidad || cantidad <= 0) {
+                    alert("Ingrese una cantidad válida mayor que cero.");
+                    return;
+                }
+
+                // Agregar fila
+                var fila = `<tr data-index="${index}">
+                    <td>
+                        <input type="hidden" name="Productos[${index}].IdProducto" value="${idProducto}" />
+                        ${descripcion}
+                    </td>
+                    <td>
+                        <input type="hidden" name="Productos[${index}].Cantidad" value="${cantidad}" />
+                        ${cantidad.toFixed(2)}
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm btn-eliminar">Eliminar</button>
+                    </td>
+                </tr>`;
+
+                $("#productosBody").append(fila);
+
+                // Limpiar inputs
+                $("#hiddenIdProducto").val('');
+                $("#inputProducto").val('');
+                $("#inputCantidad").val('');
+
+                index++;
+            });
+
+            // Eliminar fila
+            $(document).on('click', '.btn-eliminar', function () {
+                $(this).closest('tr').remove();
+                reindexarProductos();
+            });
+
+            function reindexarProductos() {
+                index = 0;
+                $("#productosBody tr").each(function () {
+                    var $tr = $(this);
+                    $tr.attr('data-index', index);
+                    $tr.find('input').each(function () {
+                        var name = $(this).attr('name');
+                        if (name) {
+                            var nuevoName = name.replace(/\[\d+\]/, '[' + index + ']');
+                            $(this).attr('name', nuevoName);
+                        }
+                    });
+                    index++;
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,18 @@
+﻿@{
+    var texto = ViewData["TextoAmbiente"] as string ?? "Desconocido";
+    var color = ViewData["ColorAmbiente"] as string ?? "secondary"; // success, warning, danger
+}
+<div style="display: flex; justify-content: center; margin-top: 1rem;">
+    <span style="
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: white;
+        background-color: @(color == "success" ? "#28a745" : color == "warning" ? "#ffc107" : color == "danger" ? "#dc3545" : "#6c757d");
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    ">
+        @texto
+    </span>
+</div>

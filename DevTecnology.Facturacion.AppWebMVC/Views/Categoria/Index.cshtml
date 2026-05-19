@@ -1,0 +1,115 @@
+﻿@using System.Text.Encodings.Web
+@using DevTecnology.Facturacion.BL.DTOs.CategoriaDTOs
+@model IEnumerable<CategoriaMantDTO>
+
+@{
+    ViewData["Title"] = "Buscar Categoría";
+}
+
+@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+{
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: "@Html.Raw(ViewBag.ErrorMessage)",
+        });
+    </script>
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 text-primary"><i class="fas fa-search"></i> Buscar Categoría</h5>
+        @Html.ActionLinkIfPermiso(
+                 "➕ Nueva Categoria",
+                 "Mant",
+                 new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO },
+                 new { @class = "btn btn-sm btn-primary" },
+                 "CREAR_CATEGORIA"
+                 )
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <form asp-action="Index">
+                    <input type="hidden" name="take" id="take" value="10" />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label">Nombre</label>
+                                <input type="text" class="form-control" name="Nombre_Like" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right mt-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Categorías</h6>
+    </div>
+    <div class="card-body">
+        <!-- Tabla para pantallas grandes -->
+        <div class="table-responsive d-none d-md-block">
+            <table id="tbCategorias" class="table table-bordered table-striped" width="100%" cellspacing="0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                            <td class="botonestabla">
+                                @Html.ActionLinkIfPermiso("Modificar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR }, new { @class = "btn btn-success btn-sm mr-1" }, "EDITAR_CATEGORIA")
+                                @Html.ActionLinkIfPermiso("Ver", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "btn btn-info btn-sm mr-1" }, "VER_CATEGORIA")
+                                @Html.ActionLinkIfPermiso("Eliminar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR }, new { @class = "btn btn-danger btn-sm" }, "ELIMINAR_CATEGORIA")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tarjetas para pantallas pequeñas -->
+        <div class="d-block d-md-none">
+            @foreach (var item in Model)
+            {
+                <div class="card mb-3 border-left-primary shadow-sm">
+                    <div class="card-body">
+                        <p><strong>@Html.DisplayNameFor(model => model.Nombre):</strong> @item.Nombre</p>
+                        <div class="d-flex justify-content-end gap-1 flex-wrap">
+                            @Html.ActionLinkIfPermiso("Modificar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR }, new { @class = "btn btn-success btn-sm mr-1" }, "EDITAR_CATEGORIA")
+                            @Html.ActionLinkIfPermiso("Ver", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "btn btn-info btn-sm mr-1" }, "VER_CATEGORIA")
+                            @Html.ActionLinkIfPermiso("Eliminar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR }, new { @class = "btn btn-danger btn-sm" }, "ELIMINAR_CATEGORIA")
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tbCategorias').DataTable({
+                paging: true,
+                searching: false,
+                ordering: true,
+                lengthChange: false,
+            });
+        });
+    </script>
+}

@@ -1,0 +1,112 @@
+﻿@model IEnumerable<SucursalMantDTO>
+@{
+    ViewData["Title"] = "Buscar Sucursal";
+}
+
+@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+{
+    <script>
+        var errorMessage = "@ViewBag.ErrorMessage";
+        alert(errorMessage);
+    </script>
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 text-primary"><i class="fas fa-search"></i> Buscar Sucursal</h5>
+        @Html.ActionLinkIfPermiso(
+                 "➕ Nueva Sucursal",
+                 "Mant",
+                 new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO },
+                 new { @class = "btn btn-sm btn-primary" },
+                 "CREAR_SUCURSAL"
+                 )
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <form asp-action="Index" method="get">
+                    <input type="hidden" name="take" id="take" value="10" />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label">Código</label>
+                                <input type="text" class="form-control" name="Codigo_Sucursal_Like" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label">Nombre</label>
+                                <input type="text" class="form-control" name="Nombre_Sucursal_Like" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right mt-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Sucursales</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="tbSucursales" class="table table-bordered table-striped" width="100%" cellspacing="0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.First().Codigo)</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Nombre)</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Direccion)</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Telefono)</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Codigo</td>
+                            <td>@item.Nombre</td>
+                            <td>@item.Direccion</td>
+                            <td>@item.Telefono</td>
+                            <td class="botonestabla">
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                @Html.ActionLinkIfPermiso("Modificar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR }, new { @class = "btn btn-success btn-sm mr-1" }, "EDITAR_SUCURSAL")
+                                            </td>
+                                            <td>
+                                                @Html.ActionLinkIfPermiso("Ver", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class="btn btn-info btn-sm mr-1"}, "VER_SUCURSAL")
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tbSucursales').DataTable({
+                paging: true,
+                searching: false,
+                ordering: true,
+                lengthChange: false,
+            });
+        });
+    </script>
+}

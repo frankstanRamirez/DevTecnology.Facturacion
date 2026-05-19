@@ -1,0 +1,195 @@
+﻿@model IEnumerable<ClienteTelefonoMantDTO>
+@{
+    ClienteTelefonoMantDTO modelValid = new ClienteTelefonoMantDTO();
+}
+
+<style>
+    /* ===== Diseño Minimalista para Tabla de Teléfonos ===== */
+    #tb_ClienteTelefonos {
+        border-radius: 0.75rem;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        font-size: 0.95rem;
+    }
+
+        #tb_ClienteTelefonos th, #tb_ClienteTelefonos td {
+            vertical-align: middle;
+            padding: 0.55rem 0.75rem;
+        }
+
+        #tb_ClienteTelefonos th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        #tb_ClienteTelefonos tbody tr:nth-child(odd) {
+            background-color: #fafafa;
+        }
+
+    .form-control, textarea.form-control {
+        border-radius: 0.5rem;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .btn {
+        border-radius: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.85rem;
+        padding: 0.35rem 0.8rem;
+    }
+
+        .btn i {
+            font-size: 0.9rem;
+        }
+
+    .btn-success {
+        background-color: #10b981;
+        border: none;
+        color: #fff;
+    }
+
+    .btn-info {
+        background-color: #3b82f6;
+        border: none;
+        color: #fff;
+    }
+
+    .btn-danger {
+        background-color: #ef4444;
+        border: none;
+        color: #fff;
+    }
+
+    .btn:hover {
+        opacity: 0.9;
+    }
+</style>
+
+<div class="col-md-5">
+    <div class="table-responsive">
+        <table id="tb_ClienteTelefonos" class="table table-bordered w-100" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Teléfonos</th>
+                    <th class="text-end">
+                        @if (ViewBag.ActionsUI.Accion != 3 && ViewBag.ActionsUI.Accion != 4)
+                        {
+                            <button id="btnNuevo_ClienteTelefonos" type="button" title="Agregar Teléfono" class="btn btn-success btn-sm">
+                                <i class="fa fa-user-plus"></i> Agregar
+                            </button>
+                        }
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="tbBody_ClienteTelefonos" data-namelist="Telefono">
+                <tr id="tbTrClone_ClienteTelefonos" style="display:none">
+                    <td style="display:none"><input type="hidden" class="form-control" data-nameprop="Id" /></td>
+                    <td style="display:none"><input type="hidden" class="form-control" data-nameprop="IdCliente" /></td>
+                    <td style="display:none"><input type="hidden" class="form-control" value="1" data-nameprop="Accion_aux" /></td>
+                    <td>
+                        <input asp-for="@modelValid.Telefono" class="form-control" data-nameprop="Telefono" placeholder="Ingrese teléfono" />
+                        <span asp-validation-for="@modelValid.Telefono" class="text-danger"></span>
+                    </td>
+                    <td class="text-end">
+                        <button data-eliminartbitem class="btn btn-danger btn-sm" type="button" title="Quitar Teléfono">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+
+                @if (Model != null)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr data-list="disabled" data-listkey="@item.Id">
+                            <td style="display:none"><input type="hidden" class="form-control" data-nameprop="Id" value="@item.Id" /></td>
+                            <td style="display:none"><input type="hidden" class="form-control" value="0" data-nameprop="Accion_aux" /></td>
+                            <td style="display:none"><input type="hidden" class="form-control" disabled data-nameprop="IdCliente" value="@item.IdCliente" /></td>
+                            <td>
+                                <input asp-for="@item.Telefono" class="form-control" disabled data-nameprop="Telefono" data-tbvalue="@item.Telefono" placeholder="Teléfono" required />
+                                <span asp-validation-for="@item.Telefono" class="text-danger"></span>
+                            </td>
+                            <td class="text-end">
+                                @if (ViewBag.ActionsUI.Accion != 3 && ViewBag.ActionsUI.Accion != 4)
+                                {
+                                    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end">
+                                        <button data-btnkey="@item.Id" onclick="modificarFila_ClienteTelefonos(this)" class="btn btn-info btn-sm" type="button" title="Editar Teléfono">
+                                            <i class="fa fa-user-edit"></i>
+                                        </button>
+                                        @if (ViewBag.ActionsUI.Accion == 1 || ViewBag.ActionsUI.Accion == 2)
+                                        {
+                                            <button data-btnkey="@item.Id" onclick="eliminarFila_ClienteTelefonos(this)" class="btn btn-danger btn-sm" type="button" title="Quitar Teléfono">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        // Agregar fila
+        $("#btnNuevo_ClienteTelefonos").click(function (e) {
+            e.preventDefault();
+            let tr = document.createElement("tr");
+            tr.setAttribute("data-list", "active");
+            tr.innerHTML = document.querySelector("#tbTrClone_ClienteTelefonos").innerHTML;
+            document.querySelector("#tbBody_ClienteTelefonos").appendChild(tr);
+
+            // Permitir eliminar la fila agregada
+            $(tr).find("button[data-eliminartbitem]").click(function () {
+                $(tr).remove();
+            });
+        });
+
+        // Actualizar nombres antes del submit
+        eventsValidForm.push(() => {
+            var nameList = $("#tbBody_ClienteTelefonos").attr("data-namelist");
+            var index = -1;
+            $("#tbBody_ClienteTelefonos tr[data-list='active']").each(function () {
+                index++;
+                $(this).find("*[data-nameprop]").each(function () {
+                    var nameProp = $(this).attr("data-nameprop");
+                    var name = nameList + "[" + index + "]." + nameProp;
+                    $(this).attr("name", name);
+                });
+            });
+        });
+    });
+
+    function modificarFila_ClienteTelefonos(pBtn) {
+        var fila = $("#tbBody_ClienteTelefonos tr[data-listkey='" + $(pBtn).attr("data-btnkey") + "']");
+        var status = $(fila).attr("data-list");
+        if (status == "disabled") {
+            $(fila).attr("data-list", "active");
+            $(fila).find("*[data-nameprop]").removeAttr("disabled");
+            $(fila).find("*[data-nameprop='Accion_aux']").val("2");
+        } else if (status == "active") {
+            $(fila).attr("data-list", "disabled");
+            $(fila).find("*[data-nameprop]").attr("disabled", "disabled");
+            $(fila).find("*[data-nameprop='Accion_aux']").val("0");
+            $(fila).find("*[name]").attr("name", "");
+            $(fila).find("*[data-tbvalue]").each(function () {
+                $(this).val($(this).attr("data-tbvalue"));
+            });
+        }
+    }
+
+    function eliminarFila_ClienteTelefonos(pBtn) {
+        var fila = $("#tbBody_ClienteTelefonos tr[data-listkey='" + $(pBtn).attr("data-btnkey") + "']");
+        $(fila).hide();
+        $(fila).attr("data-list", "active");
+        $(fila).find("*[data-nameprop='Accion_aux']").val("3");
+    }
+</script>

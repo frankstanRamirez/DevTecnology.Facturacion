@@ -1,0 +1,389 @@
+﻿@using DevTecnology.Facturacion.BL.DTOs.PedidoDTOs
+@model (List<ProductoMantDTO> Productos, PedidoMantDTO Pedido)
+<style>
+    .btn-add-to-cart-img {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        border-radius: 4px;
+    }
+
+    .btn-add-to-cart-img:hover {
+        transform: scale(1.02);
+        border: 2px solid #007bff;
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+    }
+
+    .btn-add-to-cart-img:active {
+        transform: scale(0.98);
+    }
+
+    .btn-add-to-cart-img.click-animation {
+        animation: pulse 0.5s ease;
+    }
+
+    @@keyframes pulse {
+        0%
+
+    {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(0.95);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+    }
+</style>
+
+@{
+    ViewData["Title"] = "Nuevo Pedido";
+}
+
+<style>
+    /* Estilos para limitar la altura y habilitar el scroll
+         * solo en las secciones de productos y detalle. */
+    .scrollable-card-body {
+        max-height: calc(100vh - 250px);
+        overflow-y: auto;
+    }
+
+    /* Estilo para el contenedor de productos en pestañas */
+    .tab-content-scrollable {
+        max-height: calc(100vh - 350px); /* Ajusta la altura del contenido de las pestañas */
+        overflow-y: auto;
+    }
+</style>
+
+
+
+
+<div class="row">
+    <div class="col-xl-8 col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Productos Disponibles</h5>
+                <div class="input-group" style="width: 250px;">
+                    <span class="input-group-text"><i class="feather icon-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Buscar producto...">
+                </div>
+            </div>
+            <div class="card-body">
+                @{
+                    // Agrupar los productos por su categoría
+                    var productosPorCategoria = Model.Productos
+                    .GroupBy(p => p.Categoria.Nombre)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+
+                    var categorias = productosPorCategoria.Keys.ToList();
+                }
+
+                @if (categorias.Any())
+                {
+                    <ul class="nav nav-tabs" id="categoryTabs" role="tablist">
+                        @for (int i = 0; i < categorias.Count; i++)
+                        {
+                            var categoria = categorias[i];
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link @(i == 0 ? "active" : "")"
+                                        id="tab-@categoria.Replace(" ", "-")"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#content-@categoria.Replace(" ", "-")"
+                                        type="button" role="tab">
+                                    @categoria
+                                </button>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="tab-content pt-3 tab-content-scrollable" id="categoryTabsContent">
+                        @for (int i = 0; i < categorias.Count; i++)
+                        {
+                            var categoria = categorias[i];
+                            <div class="tab-pane fade @(i == 0 ? "show active" : "")"
+                                 id="content-@categoria.Replace(" ", "-")"
+                                 role="tabpanel"
+                                 aria-labelledby="tab-@categoria.Replace(" ", "-")">
+                                <div class="row mx-0" id="product-list-@categoria.Replace(" ", "-")">
+                                    @foreach (var producto in productosPorCategoria[categoria])
+                                    {
+                                        <div class="col-xl-3 col-lg-4 col-md-6 px-1 mb-3 product-item">
+                                            <div class="card h-100 shadow-sm product-card"
+                                                 data-id="@producto.Id"
+                                                 data-precio="@producto.PrecioUni"
+                                                 data-categoria="@producto.Categoria.Nombre"
+                                                 data-nombre="@producto.Descripcion.ToLower()"
+                                                 data-idunidadmedida="@producto.IdUniMedida">
+                                                <!-- Imagen clickeable -->
+                                                <img src="~/img/logo_maricela.png"
+                                                     class="card-img-top img-fluid btn-add-to-cart-img"
+                                                     alt="Imagen del Producto"
+                                                     style="cursor: pointer;"
+                                                     data-id="@producto.Id"
+                                                     data-precio="@producto.PrecioUni"
+                                                     data-categoria="@producto.Categoria.Nombre"
+                                                     data-nombre="@producto.Descripcion.ToLower()"
+                                                     data-idunidadmedida="@producto.IdUniMedida">
+                                                    <div class="card-body d-flex flex-column pt-1">
+                                                        <div>
+                                                            <h5 class="card-title text-truncate">@producto.Descripcion</h5>
+                                                            <h6 class="card-subtitle mt-2 text-primary">
+                                                                Precio: <span class="fw-bold">$@producto.PrecioUni</span>
+                                                            </h6>
+                                                        </div>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+
+                }
+                else
+                {
+                    <p class="text-center text-muted">No hay productos disponibles.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-5">
+        <div class="card">
+            <div class="card-header">
+                <h5>Detalle de Pedido</h5>
+            </div>
+            <div class="card-body">
+                <div id="cart-list" class="scrollable-card-body">
+                    <p id="empty-cart-message" class="text-muted text-center">El detalle está vacío.</p>
+                </div>
+                <hr class="mt-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Total:</h5>
+                    <h4 class="mb-0 text-success fw-bold">$<span id="total-amount">0.00</span></h4>
+                </div>
+                <button id="btn-submit-order" class="btn btn-success btn-lg w-100" disabled>
+                    Guardar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="orderForm" method="post" action="@Url.Action("Guardar", "Pedido")" style="display: none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="IdMesa" value="@Model.Pedido.IdMesa" />
+    <input type="hidden" name="IdSucursal" value="@Model.Pedido.IdSucursal" />
+    <input type="hidden" name="IdCliente" value="@Model.Pedido.IdCliente" />
+    <textarea name="Observaciones">@Model.Pedido.Observaciones</textarea>
+</form>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // El `id` de la lista de productos ya no es necesario,
+            // ya que el evento se delega al contenedor de las pestañas.
+            const productTabsContent = document.getElementById("categoryTabsContent");
+            const cartList = document.getElementById("cart-list");
+            const emptyCartMessage = document.getElementById("empty-cart-message");
+            const totalAmountSpan = document.getElementById("total-amount");
+            const btnSubmitOrder = document.getElementById("btn-submit-order");
+            const orderForm = document.getElementById("orderForm");
+
+            // Nuevo elemento del DOM para el buscador
+            const searchInput = document.getElementById("searchInput");
+
+            let cart = [];
+
+            const renderCart = () => {
+                cartList.innerHTML = '';
+                if (cart.length === 0) {
+                    emptyCartMessage.style.display = 'block';
+                    btnSubmitOrder.disabled = true;
+                } else {
+                    emptyCartMessage.style.display = 'none';
+                    btnSubmitOrder.disabled = false;
+                    cart.forEach(item => {
+                        const cartItemHtml = `
+                            <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0">${item.nombre}</h6>
+                                        <small class="text-muted">Precio: $${item.precioUnitario.toFixed(2)}</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <div class="input-group input-group-sm me-2" style="width: 100px;">
+                                        <button class="btn btn-outline-secondary btn-minus" type="button" data-id="${item.id}">-</button>
+                                        <input type="text" class="form-control text-center quantity-input" value="${item.cantidad}" data-id="${item.id}" readonly>
+                                        <button class="btn btn-outline-secondary btn-plus" type="button" data-id="${item.id}">+</button>
+                                    </div>
+                                    <h6 class="mb-0">$<span class="item-subtotal">${(item.cantidad * item.precioUnitario).toFixed(2)}</span></h6>
+                                </div>
+                            </div>
+                        `;
+                        cartList.insertAdjacentHTML('beforeend', cartItemHtml);
+                    });
+                }
+                updateTotal();
+            };
+
+            const updateTotal = () => {
+                const total = cart.reduce((sum, item) => sum + (item.cantidad * item.precioUnitario), 0);
+                totalAmountSpan.textContent = total.toFixed(2);
+            };
+
+                   // Evento delegado para agregar productos al carrito desde la imagen
+                   // Evento delegado para agregar productos al carrito desde la imagen
+            productTabsContent.addEventListener("click", function (e) {
+                if (e.target.classList.contains("btn-add-to-cart-img")) {
+                    e.target.classList.add("click-animation");
+                    setTimeout(() => {
+                        e.target.classList.remove("click-animation");
+                    }, 500);
+
+                    const card = e.target.closest(".product-card");
+                    const id = parseInt(card.dataset.id);
+                    const nombre = card.querySelector(".card-title").textContent;
+                    const precio = parseFloat(card.dataset.precio);
+                    const idUnidadMedida = parseInt(card.dataset.idunidadmedida);
+
+                    const existingItem = cart.find(item => item.id === id);
+                    if (existingItem) {
+                        existingItem.cantidad++;
+                    } else {
+                        cart.push({
+                            id: id,
+                            nombre: nombre,
+                            cantidad: 1,
+                            precioUnitario: precio,
+                            idUnidadMedida: idUnidadMedida
+
+                        });
+                    }
+                    renderCart();
+                }
+            });
+
+
+
+            cartList.addEventListener("click", function (e) {
+                const button = e.target;
+                const id = parseInt(button.dataset.id);
+                const item = cart.find(i => i.id === id);
+
+                if (item) {
+                    if (button.classList.contains("btn-plus")) {
+                        item.cantidad++;
+                    } else if (button.classList.contains("btn-minus")) {
+                        if (item.cantidad > 1) {
+                            item.cantidad--;
+                        } else {
+                            cart = cart.filter(i => i.id !== id);
+                        }
+                    }
+                }
+                renderCart();
+            });
+
+            btnSubmitOrder.addEventListener("click", async function (e) {
+                e.preventDefault();
+
+                if (cart.length === 0) {
+                    Swal.fire('Error', 'El pedido no puede estar vacío.', 'error');
+                    return;
+                }
+
+                const existingDetails = orderForm.querySelectorAll('.detalle-pedido-input');
+                existingDetails.forEach(input => input.remove());
+
+                cart.forEach((item, index) => {
+                    const idInput = document.createElement("input");
+                    idInput.type = "hidden";
+                    idInput.name = `Detalles[${index}].IdProducto`;
+                    idInput.value = item.id;
+                    idInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(idInput);
+
+                    const cantidadInput = document.createElement("input");
+                    cantidadInput.type = "hidden";
+                    cantidadInput.name = `Detalles[${index}].Cantidad`;
+                    cantidadInput.value = item.cantidad;
+                    cantidadInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(cantidadInput);
+
+                    const precioInput = document.createElement("input");
+                    precioInput.type = "hidden";
+                    precioInput.name = `Detalles[${index}].PrecioUnitario`;
+                    precioInput.value = item.precioUnitario;
+                    precioInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(precioInput);
+
+                    const unidadInput = document.createElement("input");
+                    unidadInput.type = "hidden";
+                    unidadInput.name = `Detalles[${index}].IdUnidadMedida`;
+                    unidadInput.value = item.idUnidadMedida;
+                    unidadInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(unidadInput);
+                });
+
+                Swal.fire({
+                    title: 'Guardando pedido...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                const formData = new FormData(orderForm);
+                try {
+                    const response = await fetch(orderForm.action, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (response.ok) {
+                        const newPedidoId = await response.json();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Pedido Guardado',
+                            text: `El pedido #${newPedidoId} ha sido registrado exitosamente.`,
+                            showConfirmButton: false,
+                            timer: 2000
+                        }).then(() => {
+                            window.location.href = '@Url.Action("Index", "Mesa")';
+                        });
+                    } else {
+                        const errorText = await response.text();
+                        Swal.fire('Error', `Hubo un problema al guardar el pedido: ${errorText}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    Swal.fire('Error', 'No se pudo conectar con el servidor.', 'error');
+                }
+            });
+
+            // --- Código para el buscador ---
+            searchInput.addEventListener("keyup", function () {
+                const searchTerm = searchInput.value.toLowerCase();
+                const productItems = document.querySelectorAll(".product-item");
+
+                productItems.forEach(item => {
+                    const productName = item.querySelector(".product-card").dataset.nombre;
+                    if (productName.includes(searchTerm)) {
+                        item.style.display = ""; // Muestra el producto
+                    } else {
+                        item.style.display = "none"; // Oculta el producto
+                    }
+                });
+            });
+            // --- Fin del código para el buscador ---
+        });
+    </script>
+}

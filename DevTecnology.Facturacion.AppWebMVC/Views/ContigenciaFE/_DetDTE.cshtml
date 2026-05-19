@@ -1,0 +1,97 @@
+﻿@model DevTecnology.Facturacion.AppWebMVC.Models.FacturacionElectronica.Contigencias.ReporteContingencia
+@{
+    Layout = null;
+    var getName = (int index, string name) =>
+    {
+        var str = string.Format("detalleDTE[{0}].{1}", index, name);
+        return str;
+    };
+    var dicTipoDocumento = new Dictionary<string, string>()
+    {
+        { "01", "Factura" },
+        { "03", "Comprobante de crédito fiscal" },
+        { "04", "Nota de remisión" },
+        { "05", "Nota de crédito" },
+        { "06", "Nota de débito" },
+        { "07", "Comprobante de retención" },
+        { "08", "Comprobante de liquidación" },
+        { "09", "Documento contable de liquidación" },
+        { "11", "Facturas de exportación" },
+        { "14", "Factura de sujeto excluido" },
+        { "15", "Comprobante de donación" }
+    };
+}
+<div class="col-md-12">
+    <div>
+        <table id="tb_detalleDTE" class="table table-bordered" width="100%" cellspacing="0">
+            <thead>
+                <tr>
+                    <th style="display:none"></th>
+                    <th>N°</th>
+                    <th>Tipo documento</th>
+                    <th>Código Generación</th>                   
+                    <th>Fecha Emision DTE</th>
+                    <th>Comentario</th>
+                    <th>A</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.DetalleDTE != null)
+                {
+                    int i = -1;
+                    @foreach (var item in Model.DetalleDTE)
+                    {
+                        i++;
+                        <tr>
+                            <td style="display:none">
+                                <input type="hidden" value="@item.IdFactura" name="@getName(i,"IdFactura")" />
+                            </td>
+                            <td>
+                                @item.NoItem
+                                <input type="hidden" value="@item.NoItem" name="@getName(i,"NoItem")" />
+                            </td>
+                            <td>
+                                @if (dicTipoDocumento.ContainsKey(item.TipoDoc))
+                                {
+                                    @dicTipoDocumento[@item.TipoDoc]
+                                }
+                                else
+                                {
+                                    @item.TipoDoc
+                                }
+                                <input type="hidden" value="@item.TipoDoc" name="@getName(i,"TipoDoc")" />                               
+                            </td>
+                            <td>
+                                @item.CodigoGeneracion
+                                <input type="hidden" value="@item.CodigoGeneracion" name="@getName(i,"CodigoGeneracion")" />
+                            </td>
+                            <td>
+                                @item.FechaEmisionDTE
+                                <input asp-for="@item.FechaEmisionDTE" style="display:none" name="@getName(i,"FechaEmisionDTE")" />                               
+                            </td>
+                            <td>
+                                @item.ComentarioFactura
+                                <input type="hidden" value="@item.ComentarioFactura" name="@getName(i,"ComentarioFactura")" />                               
+                            </td>
+                            <td style="text-align:right">
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <button data-btnkey="@item.NoItem" onclick="quitarDetalle(this)" class="btn btn-danger" type="button" title="Quitar"><i class="fa fa-trash"></i></button>
+                                            </td>
+                                            <td>
+                                                <button type="button" onclick="mostrarJsonEnModal(@item.IdFactura)" class="btn btn-outline-info">Json </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>                                                               
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>

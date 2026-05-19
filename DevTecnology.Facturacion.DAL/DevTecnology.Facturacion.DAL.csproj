@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="FiadorDAL.cs~RF15825fd.TMP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.0" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="7.0.0-alpha.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DevTecnology.Facturacion.BL.DTOs\DevTecnology.Facturacion.BL.DTOs.csproj" />
+    <ProjectReference Include="..\DevTecnology.Facturacion.BL.Interfaces\DevTecnology.Facturacion.BL.Interfaces.csproj" />
+    <ProjectReference Include="..\DevTecnology.Facturacion.EN\DevTecnology.Facturacion.EN.csproj" />
+  </ItemGroup>
+
+</Project>

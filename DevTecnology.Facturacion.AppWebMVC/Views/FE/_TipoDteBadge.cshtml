@@ -1,0 +1,22 @@
+﻿@model string
+
+@if (Model == "01")
+{
+    <span class="badge bg-primary">Factura</span>
+}
+else if (Model == "14")
+{
+    <span class="badge bg-secondary">Factura de sujeto excluido</span>
+}
+else if (Model == "03")
+{
+    <span class="badge bg-warning text-dark">Crédito Fiscal</span>
+}
+else if (Model == "05")
+{
+    <span class="badge bg-orange-800 text-dark">Nota Crédito</span>
+}
+else
+{
+    <span class="badge bg-light text-dark">Otro</span>
+}

@@ -1,0 +1,218 @@
+﻿﻿@using DevTecnology.Facturacion.AppWebMVC.Models.FacturacionElectronica.Anulacion
+@model AnulacionFactura
+@{
+    ViewData["Title"] = "Invalidar factura";
+}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Invalidación de Documento Tributario Electrónico</h6>
+    </div>
+    <div class="card-body">
+        <form asp-action="Create" method="post" id="frmCrear" onsubmit=" return validForm()">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="IdFactura" />
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label class="control-label">Código de Generación de Invalidación</label>
+                        <input asp-for="Identificacion.CodigoGeneracion" readonly required class="form-control" />
+                        <span asp-validation-for="Identificacion.CodigoGeneracion" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="form-group">
+                        <label class="control-label">Tipo de invalidación</label>
+                        <select id="slTipoAnulacion" required asp-for="Motivo.TipoAnulacion" class="form-control">
+                            <option value="1">
+                                Error en la Información del Documento Tributario Electrónico a
+                                invalidar.
+                            </option>
+                            <option selected value="2">Rescindir de la operación realizada</option>
+                            <option value="3">Otro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <fieldset class="border p-3 mb-4">
+                <legend class="w-auto h5">Factura a invalidar </legend>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Código de Generación</label>
+                            <input asp-for="CodigoGeneracionAnular" disabled class="form-control" />
+                            <span asp-validation-for="CodigoGeneracionAnular" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Sello</label>
+                            <input asp-for="SelloAnular" disabled class="form-control" />
+                            <span asp-validation-for="SelloAnular" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="TipoDte_Equal" class="control-label">Tipo DTE</label>
+                            <select asp-for="TipoDTE" class="form-control" disabled id="TipoDte">
+                                <option value="01">Factura</option>
+                                <option value="03"> Comprobante de crédito fiscal</option>
+                                <option value="14">Factura de sujeto excluido</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Fecha emision</label>
+                            <div class="input-group">
+                                <input asp-for="FechaEmisionAnular" readonly class="form-control" />
+                                <span asp-validation-for="FechaEmisionAnular" class="text-danger"></span>
+                                <div class="input-group-append">
+                                    <button type="button" id="btnJsonFactura" onclick="mostrarJsonEnModal(@Model.IdFactura)" class="btn btn-outline-info">Json Factura a invalidar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="border p-3 mb-4">
+                <legend class="w-auto h5">Responsable</legend>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">Nombre Responsable</label>
+                            <input asp-for="Motivo.NombreResponsable" required class="form-control" />
+                            <span asp-validation-for="Motivo.NombreResponsable" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">Tipo de Documento</label>
+                            <select id="slTipoDocumento" asp-for="Motivo.TipDocResponsable" required class="form-control">
+                                <partial name="_SelectTipoDoc" model="ViewBag.TiposDocumentos" />
+                            </select>
+                            <span asp-validation-for="Motivo.TipDocResponsable" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">Número de documento</label>
+                            <input asp-for="Motivo.NumDocResponsable" required class="form-control" />
+                            <span asp-validation-for="Motivo.NumDocResponsable" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="border p-3 mb-4">
+                <legend class="w-auto h5">Solicitante</legend>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">Nombre del Solicitante</label>
+                            <input asp-for="Motivo.NombreSolicita" required class="form-control" />
+                            <span asp-validation-for="Motivo.NombreSolicita" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">Tipo de Documento</label>
+                            <select id="slTipoDocumentoSol" asp-for="Motivo.TipDocSolicita" required class="form-control">
+                                <partial name="_SelectTipoDoc" model="ViewBag.TiposDocumentos" />
+                            </select>
+                            <span asp-validation-for="Motivo.TipDocSolicita" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">Número de documento</label>
+                            <input asp-for="Motivo.NumDocSolicita" required class="form-control" />
+                            <span asp-validation-for="Motivo.NumDocSolicita" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Motivo de Invalidación</label>
+                        <textarea asp-for="Motivo.MotivoAnulacion" maxlength="250" class="form-control"></textarea>
+                        <span asp-validation-for="Motivo.MotivoAnulacion" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <input type="submit" id="btnEnviar" value="Enviar" class="btn btn-primary" />
+                        <a asp-action="Index" asp-controller="FE" class="btn btn-dark">Cancelar</a>
+
+                    </div>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="alert alert-danger" role="alert">
+                    <strong>¡Error!</strong> @ViewBag.Error.
+                </div>
+            }
+
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="jsonModal" tabindex="-1" role="dialog" aria-labelledby="jsonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jsonModalLabel">Detalle del JSON</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="jsonContent" style="white-space: pre-wrap; background-color: #f8f9fa; padding: 15px; border-radius: 5px;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <a id="downloadJson" class="btn btn-primary" download="documento.json">Descargar JSON</a>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#slTipoDocumento").val('@Model.Motivo.TipDocResponsable');
+            $("#slTipoDocumentoSol").val('@Model.Motivo.TipDocResponsable');
+        });
+        function validForm() {
+            $("#slTipoDocumento").removeAttr("disabled");
+            $("#btnEnviar").attr("disabled", "disabled");
+            return true;
+        }
+        function mostrarJsonEnModal(id) {
+            $.ajax({
+                url: '@Url.Action("DescargarJson", "FE")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    const jsonString = JSON.stringify(data, null, 4);
+                    document.getElementById('jsonContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJson').href = downloadUrl;
+
+                    $('#jsonModal').modal('show');
+                },
+                error: function () {
+                    alert('Hubo un error al obtener el JSON.');
+                }
+            });
+        }
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,125 @@
+﻿@using DevTecnology.Facturacion.AppWebMVC.Models.Utils
+@model IEnumerable<PedidoMantDTO>
+
+<div class="page-header mb-3">
+    <h5>Pedidos para Facturar</h5>
+</div>
+
+<div id="pedidosContainer" class="row">
+    @foreach (var pedido in Model)
+    {
+        <div class="col-md-4 mb-3 pedido-card" data-id="@pedido.Id">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Pedido #@pedido.Id</h5>
+                    <p class="card-text">Fecha: @pedido.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p class="card-text">Estado: <span class="badge bg-success estado-text">@pedido.Estado</span></p>
+                    <button class="btn btn-info btnDetalle" data-id="@pedido.Id">Ver Detalle</button>
+                    <button class="btn btn-primary btnFacturar mt-2" data-id="@pedido.Id">Facturar</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal para detalle -->
+<div class="modal fade" id="detalleModal" tabindex="-1" aria-labelledby="detalleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-body" id="detalleContenido"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="antiForgeryForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/cajerohub")
+            .build();
+
+        connection.on("RecibirPedidoCajero", function (pedido) {
+            const pedidosContainer = document.getElementById("pedidosContainer");
+
+            if (document.querySelector(`.pedido-card[data-id='${pedido.id}']`)) {
+                return;
+            }
+
+            const newCardHtml = `
+                    <div class="col-md-4 mb-3 pedido-card" data-id="${pedido.id}">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">Pedido #${pedido.id}</h5>
+                                <p class="card-text">Fecha: ${new Date(pedido.fecha).toLocaleString()}</p>
+                                <p class="card-text">Estado: <span class="badge bg-success estado-text">${pedido.estado}</span></p>
+                                <button class="btn btn-info btnDetalle" data-id="${pedido.id}">Ver Detalle</button>
+                                <button class="btn btn-primary btnFacturar mt-2" data-id="${pedido.id}">Facturar</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                pedidosContainer.insertAdjacentHTML('beforeend', newCardHtml);
+        });
+
+
+        connection.start()
+            .then(() => {
+                connection.invoke("UnirseASucursal", @ClaimsPrincipalExtensions.ObtenerSucursalId(User));
+            })
+            .catch(err => console.error(err));
+
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("btnDetalle")) {
+                const id = e.target.dataset.id;
+                fetch(`/Cajero/Detalle/${id}`)
+                    .then(r => r.text())
+                    .then(html => {
+                        document.getElementById("detalleContenido").innerHTML = html;
+                        new bootstrap.Modal(document.getElementById('detalleModal')).show();
+                    });
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("btnFacturar")) {
+                const id = e.target.dataset.id;
+                if (!confirm("¿Confirmas facturar este pedido?")) return;
+
+                const formData = new FormData();
+                formData.append("id", id);
+                formData.append("__RequestVerificationToken", token);
+
+                fetch("/Cajero/CambiarEstadoAFacturado", {
+                    method: "POST",
+                    body: formData
+                }).then(async res => {
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.success) {
+                            const card = document.querySelector(`.pedido-card[data-id='${id}']`);
+                            if (card) card.remove();
+
+                            if (data.idVenta) {
+                                window.open(`/Venta/ImprimirTicket?id=${data.idVenta}`, '_blank');
+                            }
+                        } else {
+                            alert("Error al facturar: " + (data.message || "Intenta nuevamente"));
+                        }
+                    } else {
+                        alert("Error en la conexión con el servidor.");
+                    }
+                });
+            }
+        });
+    });
+</script>

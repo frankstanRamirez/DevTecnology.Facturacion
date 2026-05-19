@@ -1,0 +1,127 @@
+﻿@model IEnumerable<DevTecnology.Facturacion.BL.DTOs.FacturacionElectronica.FEFSEDTOs.SujetoExcluidoMantDTO>
+
+@{
+    ViewData["Title"] = "Buscar Sujetos Excluidos";
+}
+@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+{
+    <script>
+        var errorMessage = "@ViewBag.ErrorMessage";
+        alert(errorMessage);
+    </script>
+}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Buscar Sujetos Excluidos</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <form asp-action="Index">
+                    <input type="hidden" name="take" id="take" value="10" />
+                    <div class="row">
+                         <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Nombre</label>
+                                <input type="text" class="form-control" name="Nombre_SujetoExcluido_Like" value="@ViewData["Nombre_SujetoExcluido_Like"]" />
+                            </div>
+                        </div> 
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Número de Documento</label>
+                                <input type="text" class="form-control" name="NumeroDocumento_SujetoExcluido_Like" value="@ViewData["NumeroDocumento_SujetoExcluido_Like"]" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Telefono</label>
+                                <input type="text" class="form-control" name="Telefono_SujetoExcluido_Like" value="@ViewData["Telefono_SujetoExcluido_Like"]" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="recordsPerPage">Registros por página:</label>
+                            <select id="recordsPerPage" class="form-control">
+                                <option value="">-- Todos --</option>
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="500">500</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input Id="changeRecordsPerPage" type="submit" value="Buscar" class="btn btn-primary" />
+                        @Html.ActionLink("Ir a Crear", "Mant", new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO }, new { @class = "btn btn-primary" })
+                    </div>
+                   
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Sujetos Excluidos</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="tbSujetosExcluidos" class="table table-bordered table-striped" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+                        <th>@Html.DisplayNameFor(model => model.NumDocumento)</th>
+                        <th>@Html.DisplayNameFor(model => model.DescActividad)</th>
+                        <th>@Html.DisplayNameFor(model => model.Telefono)</th>
+                        <th>@Html.DisplayNameFor(model => model.Correo)</th>
+                        <th>@Html.DisplayNameFor(model => model.Departamento)</th>
+                        <th>@Html.DisplayNameFor(model => model.Municipio)</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                            <td>@Html.DisplayFor(modelItem => item.NumDocumento)</td>
+                            <td>@Html.DisplayFor(modelItem => item.DescActividad)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Telefono)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Correo)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Departamento)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Municipio)</td>
+                            <td class="botonestabla">
+                                <div class="btn-group" role="group">
+                                    @Html.ActionLink("Modificar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR }, new { @class = "btn btn-success mr-1" })
+                                    @Html.ActionLink("Ver", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "btn btn-info mr-1" })
+                                    @Html.ActionLink("Eliminar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR }, new { @class = "btn btn-danger mr-1" })
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tbSujetosExcluidos').DataTable({
+                paging: true,
+                searching: true,
+                ordering: false,
+                lengthChange: false
+            });
+            $("#changeRecordsPerPage").click(function () {
+                var recordsPerPage = $("#recordsPerPage").val();
+                $("#take").val(recordsPerPage);
+                $("form").submit();
+            });
+        });
+    </script>
+}

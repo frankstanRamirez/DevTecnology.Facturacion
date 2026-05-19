@@ -1,0 +1,122 @@
+@model List<DevTecnology.Facturacion.BL.DTOs.PreventaDTOs.PreventaMantDTO>
+
+@{
+    ViewData["Title"] = "Listado de Preventas";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Preventas</h6>
+        <a asp-action="Create" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Nueva Preventa</a>
+    </div>
+    <div class="card-body">
+        <!-- Filtros -->
+        <form method="get" class="mb-3">
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <input type="text" name="CodigoLike" class="form-control" placeholder="Código..." value="@ViewBag.CodigoLike" />
+                </div>
+                <div class="col-md-2">
+                    <select name="Estado" class="form-control">
+                        <option value="">Todos los estados</option>
+                        <option value="0">Borrador</option>
+                        <option value="1">Confirmada</option>
+                        <option value="2">Cancelada</option>
+                        <option value="3">Convertida</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-secondary w-100"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Codigo</td>
+                                <td>@item.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@item.NombreCliente</td>
+                                <td>$@item.Total.ToString("N2")</td>
+                                <td>
+                                    @switch (item.Estado)
+                                    {
+                                        case 0: <span class="badge bg-secondary">Borrador</span>; break;
+                                        case 1: <span class="badge bg-primary">Confirmada</span>; break;
+                                        case 2: <span class="badge bg-danger">Cancelada</span>; break;
+                                        case 3: <span class="badge bg-success">Convertida</span>; break;
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Ticket" asp-route-id="@item.Id" target="_blank" class="btn btn-info btn-sm" title="Ver Ticket"><i class="fas fa-print"></i></a>
+                                    
+                                    @if (item.Estado == 0)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Editar"><i class="fas fa-edit"></i></a>
+                                        <button class="btn btn-success btn-sm btn-confirmar" data-id="@item.Id" title="Confirmar"><i class="fas fa-check"></i></button>
+                                        <button class="btn btn-danger btn-sm btn-cancelar" data-id="@item.Id" title="Cancelar"><i class="fas fa-times"></i></button>
+                                    }
+                                    
+                                    @if (item.Estado == 1)
+                                    {
+                                        <button class="btn btn-success btn-sm btn-convertir" data-id="@item.Id" title="Convertir a Venta"><i class="fas fa-cash-register"></i> Vender</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $(".btn-confirmar").click(function() {
+                if(!confirm("¿Confirmar preventa? No podrá editarla después.")) return;
+                var id = $(this).data("id");
+                $.post('@Url.Action("Confirmar")', { id: id }, function(res) {
+                    if(res.success) location.reload(); else alert(res.message);
+                });
+            });
+
+            $(".btn-cancelar").click(function() {
+                if(!confirm("¿Cancelar preventa?")) return;
+                var id = $(this).data("id");
+                $.post('@Url.Action("Cancelar")', { id: id }, function(res) {
+                    if(res.success) location.reload(); else alert(res.message);
+                });
+            });
+
+            $(".btn-convertir").click(function() {
+                if(!confirm("¿Convertir a Venta Real? Esto descontará inventario.")) return;
+                var id = $(this).data("id");
+                $.post('@Url.Action("Convertir")', { id: id }, function(res) {
+                    if(res.success) {
+                        alert("Venta creada exitosamente. ID: " + res.idVenta);
+                        location.reload();
+                    } else {
+                        alert("Error: " + res.message);
+                    }
+                });
+            });
+        });
+    </script>
+}

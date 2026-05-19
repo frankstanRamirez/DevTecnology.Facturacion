@@ -1,0 +1,9 @@
+﻿@model IEnumerable<SujetoExcluidoMantDTO>
+@if (Model != null)
+{
+    @foreach (var item in Model)
+    {
+        var strNombre = item.NumDocumento + " " + item.Nombre;
+        <option value="@item.Id">@strNombre </option>
+    }
+}

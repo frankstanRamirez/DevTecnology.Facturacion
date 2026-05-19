@@ -1,0 +1,22 @@
+﻿@model FEGOSVDataMantDTO
+
+@if (Model.Invalidacion != 2 && Model.Contigencia != 2 && Model.Contigencia != 3)
+{
+    <span class="text-success fw-bold">@Model.Estado</span>
+}
+else if (Model.Invalidacion != 2 && Model.Contigencia == 2)
+{
+    <span class="text-danger fw-bold">@Model.Estado</span>
+}
+else if (Model.Invalidacion != 2 && Model.Contigencia == 3 && Model.IdContigencia != null && Model.IdContigencia > 0)
+{
+    <span class="text-danger fw-bold">EVENTO DE CONTINGENCIA ENVIADO</span>
+}
+else
+{
+    <span class="text-danger fw-bold">
+        DOCUMENTO INVALIDADO
+        <small class="d-block">Contingencia: @Model.Contigencia</small>
+        <small class="d-block">ID: @Model.IdContigencia</small>
+    </span>
+}

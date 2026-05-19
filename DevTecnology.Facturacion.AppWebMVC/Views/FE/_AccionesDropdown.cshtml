@@ -1,0 +1,91 @@
+﻿@model FEGOSVDataMantDTO
+
+<div class="dropdown">
+    <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-cog"></i>
+    </button>
+    <div class="dropdown-menu">
+        @* Imprimir *@
+        @if (Model.TipoDte == "01")
+        {
+            <a class="dropdown-item" href="@Url.Action("Imprimir", new { Id = Model.Id })" target="_blank">
+                <i class="fas fa-print"></i> Imprimir
+            </a>
+            @if (Model.Contigencia != 2 && Model.Contigencia != 3)
+            {
+                <a class="dropdown-item" href="@Url.Action("ImprimirSendEmail", new { Id = Model.Id })">
+                    <i class="fas fa-envelope"></i> Imprimir y enviar email
+                </a>
+            }
+        }
+        else if (Model.TipoDte == "14" && (Model.Contigencia != 2 && Model.Contigencia != 3))
+        {
+            <a class="dropdown-item" href="@Url.Action("Imprimir", "FEFSE", new { Id = Model.Id })" target="_blank">
+                <i class="fas fa-print"></i> Imprimir
+            </a>
+            <a class="dropdown-item" href="@Url.Action("ImprimirSendEmail", "FEFSE", new { Id = Model.Id })">
+                <i class="fas fa-envelope"></i> Imprimir y enviar email
+            </a>
+        }
+
+        @* JSON *@
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="javascript:void(0)" onclick="mostrarJsonEnModal(@Model.Id)">
+            <i class="fas fa-code"></i> Ver JSON
+        </a>
+        @if (Model.Contigencia != 2 && Model.Contigencia != 3)
+        {
+            <a class="dropdown-item" href="javascript:void(0)" onclick="mostrarJsonApiEnModal(@Model.Id)">
+                <i class="fas fa-exchange-alt"></i> JSON Respuesta
+            </a>
+        }
+
+        @* Invalidaciones *@
+        @if (Model.Invalidacion == 1 && Model.Contigencia != 2 && Model.Contigencia != 3 && Model.TipoDte != "03" && Model.TipoDte != "05")
+        {
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item text-danger" href="@Url.Action("Create", "AnulacionFactura", new { Id = Model.Id })">
+                <i class="fas fa-ban"></i> Invalidar
+            </a>
+        }
+        else if (Model.Invalidacion == 2 )
+        {
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="javascript:void(0)" onclick="mostrarJsonInvalidacionEnModal(@Model.Id)">
+                <i class="fas fa-file-code"></i> JSON Invalidación
+            </a>
+            <a class="dropdown-item" href="javascript:void(0)" onclick="mostrarJsonApiInvalidacionEnModal(@Model.Id)">
+                <i class="fas fa-exchange-alt"></i> Respuesta Invalidación
+            </a>
+        }
+
+        @* Nota de crédito *@
+        @if (Model.Invalidacion == 1 && Model.Contigencia != 2 && Model.Contigencia != 3 && Model.TipoDte == "03")
+        {
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="@Url.Action("Create", "NotaCredito", new { Id = Model.Id })">
+                <i class="fas fa-credit-card"></i> Generar Nota de Crédito
+            </a>
+        }
+
+        @* Contingencia *@
+        @if ((Model.Contigencia == 3 || Model.Contigencia == 4) && Model.IdContigencia != null && Model.IdContigencia > 0)
+        {
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="javascript:void(0)" onclick="mostrarJsonContigenciaEnModal(@Model.IdContigencia)">
+                <i class="fas fa-exclamation-triangle"></i> JSON Contingencia
+            </a>
+            <a class="dropdown-item" href="javascript:void(0)" onclick="mostrarJsonApiContigenciaEnModal(@Model.IdContigencia)">
+                <i class="fas fa-exchange-alt"></i> Respuesta Contingencia
+            </a>
+        }
+@* 
+        @if (Model.Invalidacion == 1 && Model.Contigencia == 3 && Model.IdContigencia != null && Model.IdContigencia > 0)
+        {
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item text-success" href="@Url.Action("EnviarDTEResueltoEnContigencia", "FE", new { Id = Model.Id })">
+                <i class="fas fa-paper-plane"></i> Enviar DTE resuelto
+            </a>
+        } *@
+    </div>
+</div>

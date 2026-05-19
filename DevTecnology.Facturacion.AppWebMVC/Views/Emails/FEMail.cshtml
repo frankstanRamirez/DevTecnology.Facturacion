@@ -1,0 +1,62 @@
+﻿@using DevTecnology.Facturacion.AppWebMVC.Models.Mail
+@model EmailFacturaModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Factura</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #3AA6DB;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="@Model.LogoUrl" alt="Logo" width="200" />
+        <h2>@Model.SucursalNombre</h2>
+    </div>
+
+    <p>Hola, <strong>@Model.ReceptorNombre</strong>:</p>
+    <p>Su documento <strong>@Model.DocumentoCodigo</strong> ha sido generado exitosamente.</p>
+    <p>Emitido por la sucursal: <strong>@Model.SucursalNombre</strong></p>
+
+    @if (!string.IsNullOrEmpty(Model.MensajePersonalizado))
+    {
+        <p>@Model.MensajePersonalizado</p>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.BotonUrl) && !string.IsNullOrEmpty(Model.BotonTexto))
+    {
+        <p><a class="btn" href="@Model.BotonUrl">@Model.BotonTexto</a></p>
+    }
+
+    <div class="footer">
+        <p>Tel: @Model.SucursalTelefono</p>
+    </div>
+</body>
+</html>

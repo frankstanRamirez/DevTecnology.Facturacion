@@ -1,0 +1,44 @@
+﻿@model DevTecnology.Facturacion.BL.DTOs.FEDTOs.FEGOSVDataSearchDTO
+
+@{
+    ViewData["Title"] = "Check Facturas GO";
+}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Reporte de facturas</h6>
+    </div>
+    <div class="card-body">
+        <form asp-action="CheckFacturasGO">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>    
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label class="control-label">Fecha Inicio</label>
+                        <input asp-for="FechaEmision_Start" class="form-control" />
+                        <span asp-validation-for="FechaEmision_Start" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label  class="control-label">Fecha Fin</label>
+                        <input asp-for="FechaEmision_End" class="form-control" />
+                        <span asp-validation-for="FechaEmision_End" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>                      
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <input type="submit" value="Descargar excel" class="btn btn-primary" />
+
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

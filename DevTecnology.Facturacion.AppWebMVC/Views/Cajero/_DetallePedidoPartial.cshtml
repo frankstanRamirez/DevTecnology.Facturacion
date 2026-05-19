@@ -1,0 +1,70 @@
+﻿@using static DevTecnology.Facturacion.BL.DTOs.PedidoDTOs.PedidoMantDTO
+@model PedidoMantDTO
+
+<div>
+    <h5>Detalle Pedido #@Model.Id</h5>
+    <p><strong>Fecha:</strong> @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+    <p><strong>Observaciones:</strong> @Model.Observaciones</p>
+
+    <h6>Productos:</h6>
+    <table class="table table-sm table-bordered">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unitario</th>
+                <th>Comentario</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in Model.Detalles)
+            {
+                <tr>
+                    <td>@detalle.Producto?.Descripcion</td>
+                    <td>@detalle.Cantidad</td>
+                    <td>@detalle.PrecioUnitario.ToString("C")</td>
+                    <td>@detalle.Comentario</td>
+                    <td>@detalle.Estado.ToString()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <label for="estadoSelect">Estado del Pedido:</label>
+    <select id="estadoSelect" class="form-select" data-id="@Model.Id">
+        @foreach (EstadoPedido estado in Enum.GetValues(typeof(EstadoPedido)))
+        {
+            <option value="@((byte)estado)" selected="@(Model.Estado == estado)">
+                @estado
+            </option>
+        }
+    </select>
+    <button id="btnCambiarEstado" class="btn btn-primary mt-2" data-id="@Model.Id">Guardar Estado</button>
+</div>
+
+<script>
+    document.getElementById("btnCambiarEstado").addEventListener("click", function () {
+        const id = this.dataset.id;
+        const nuevoEstado = document.getElementById("estadoSelect").value;
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        const formData = new FormData();
+        formData.append("id", id);
+        formData.append("nuevoEstado", nuevoEstado);
+        formData.append("__RequestVerificationToken", token);
+
+        fetch("/Cajero/CambiarEstadoPedido", {
+            method: "POST",
+            body: formData
+        }).then(res => {
+            if (res.ok) {
+                alert("Estado actualizado correctamente.");
+                // Opcional: cerrar modal o refrescar lista de pedidos
+                bootstrap.Modal.getInstance(document.getElementById('detalleModal')).hide();
+            } else {
+                alert("Error al actualizar estado.");
+            }
+        });
+    });
+</script>

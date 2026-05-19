@@ -1,0 +1,344 @@
+﻿@model List<VentaMantDTO>
+@{
+    Layout = null;
+    var totalVentas = Model.Sum(v => v.MontoTotalOperacion);
+    var cantidadVentas = Model.Count;
+    var fechaGeneracion = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
+    var fechaInicio = Model.Any() ? Model.Min(v => v.FechaVenta).ToString("dd/MM/yyyy") : "-";
+    var fechaFinal = Model.Any() ? Model.Max(v => v.FechaVenta).ToString("dd/MM/yyyy") : "-";
+
+    var logo = ViewData["LogoURL"] as string;
+    var nombreSucursal = ViewData["SucursalNombre"] as string ?? "Sucursal Principal";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Reporte de Ventas</title>
+    <style>
+        /* Base Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.4;
+            padding: 30px;
+        }
+
+        /* Variables de Color (Hardcoded for PDF) */
+        /* Primary: #2c3e50 (Dark Slate) */
+        /* Accent: #3498db (Blue) */
+        /* Light: #ecf0f1 */
+        
+        /* Header Section */
+        .header-container {
+            display: table;
+            width: 100%;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 10px;
+        }
+
+        .logo-cell {
+            display: table-cell;
+            vertical-align: middle;
+            width: 20%;
+        }
+
+        .logo-img {
+            max-height: 60px;
+            max-width: 150px;
+        }
+
+        .title-cell {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: right;
+            width: 80%;
+        }
+
+        .report-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .report-subtitle {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        /* Summary Cards Section */
+        .summary-container {
+            margin-bottom: 30px;
+            overflow: hidden; /* Clearfix */
+        }
+        
+        .summary-card {
+            float: left;
+            width: 31%;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-right: 3.5%;
+            border-radius: 4px;
+        }
+
+        .summary-card:last-child {
+            margin-right: 0;
+            border-left-color: #2ecc71; /* Green for Total */
+        }
+
+        .summary-label {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #95a5a6;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .summary-value {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* Main Table */
+        .main-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .main-table thead th {
+            background-color: #2c3e50;
+            color: #fff;
+            text-align: left;
+            padding: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 10px;
+        }
+
+        .main-table tbody tr.parent-row {
+            background-color: #fff;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .main-table tbody tr.parent-row td {
+            padding: 12px 10px;
+            vertical-align: middle;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        /* Specific Columns Alignment */
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        /* Badge Styles for Status */
+        .badge {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-cash { background-color: #e8f8f5; color: #1abc9c; } /* Teal */
+        .badge-credit { background-color: #ebf5fb; color: #3498db; } /* Blue */
+
+        /* Details Table (Nested) */
+        .details-row td {
+            padding: 0 0 15px 0;
+            background-color: #fff;
+            border-bottom: 2px solid #ecf0f1; /* Spacing line */
+        }
+
+        .details-container {
+            margin: 5px 20px 5px 40px; /* Indent */
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            padding: 10px;
+            border: 1px solid #eee;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .details-table th {
+            text-align: left;
+            padding: 5px;
+            font-size: 9px;
+            color: #7f8c8d;
+            border-bottom: 1px solid #ddd;
+            text-transform: uppercase;
+        }
+
+        .details-table td {
+            padding: 5px;
+            font-size: 10px;
+            color: #555;
+            border-bottom: 1px solid #eee;
+        }
+
+        .details-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Totals Footer */
+        .grand-total-row td {
+            padding: 15px 10px;
+            background-color: #2c3e50;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* Footer Info */
+        .page-footer {
+            margin-top: 40px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+            font-size: 9px;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header-container">
+        <div class="logo-cell">
+            @if (!string.IsNullOrEmpty(logo))
+            {
+                <img src="@logo" class="logo-img" alt="Logo" />
+            }
+            else 
+            {
+                <div style="font-size: 18px; font-weight: bold; color: #3498db;"></div>
+            }
+        </div>
+        <div class="title-cell">
+            <div class="report-title">Reporte de Ventas</div>
+            <div class="report-subtitle">
+                @nombreSucursal <br />
+                Generado el: @fechaGeneracion
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-container">
+        <div class="summary-card">
+            <span class="summary-label">Rango de Fechas</span>
+            <span class="summary-value" style="font-size: 12px; line-height: 19px;">@fechaInicio - @fechaFinal</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Transacciones</span>
+            <span class="summary-value">@cantidadVentas</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Total Ventas</span>
+            <span class="summary-value">@totalVentas.ToString("C")</span>
+        </div>
+    </div>
+
+    <!-- Main Table -->
+    <table class="main-table">
+        <thead>
+            <tr>
+                <th style="width: 15%;">Fecha</th>
+                <th style="width: 15%;">Correlativo</th>
+                <th style="width: 30%;">Cliente</th>
+                <th style="width: 15%;" class="text-center">Tipo</th>
+                <th style="width: 25%;" class="text-right">Monto</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var venta in Model)
+            {
+                // Main Row
+                <tr class="parent-row">
+                    <td>@venta.FechaVenta.ToString("dd/MM/yyyy")</td>
+                    <td>@venta.Correlativo</td>
+                    <td>
+                        @if(venta.Cliente != null) { @venta.Cliente.Nombre } else { <span style="font-style:italic; color:#999;">Anónimo</span> }
+                    </td>
+                    <td class="text-center">
+                        @if (venta.CondicionOperacion == 1)
+                        {
+                            <span class="badge badge-cash">Contado</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-credit">Crédito</span>
+                        }
+                    </td>
+                    <td class="text-right">@venta.MontoTotalOperacion.ToString("C")</td>
+                </tr>
+
+                // Details Row (Only if details exist)
+                @if (venta.DetalleVentas != null && venta.DetalleVentas.Any())
+                {
+                    <tr class="details-row">
+                        <td colspan="5">
+                            <div class="details-container">
+                                <table class="details-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50%;">Producto</th>
+                                            <th style="width: 15%;" class="text-center">Cant</th>
+                                            <th style="width: 15%;" class="text-right">Precio</th>
+                                            <th style="width: 20%;" class="text-right">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var det in venta.DetalleVentas)
+                                        {
+                                            <tr>
+                                                <td>@det.Descripcion</td>
+                                                <td class="text-center">@det.Cantidad</td>
+                                                <td class="text-right">@det.PrecioUnitario.ToString("F2")</td>
+                                                <td class="text-right">@((det.Cantidad * det.PrecioUnitario).ToString("F2"))</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            
+            <!-- Grand Total -->
+            <tr class="grand-total-row">
+                <td colspan="4" class="text-right">TOTAL GENERAL</td>
+                <td class="text-right">@totalVentas.ToString("C")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Footer -->
+    <div class="page-footer">
+        Este documento es un reporte generado automáticamente por el sistema de Facturación Electrónica de DevTecnology. <br />
+        Página 1 de 1
+    </div>
+
+</body>
+</html>

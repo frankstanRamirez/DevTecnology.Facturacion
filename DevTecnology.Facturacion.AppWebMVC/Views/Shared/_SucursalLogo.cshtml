@@ -1,0 +1,51 @@
+﻿@inject DevTecnology.Facturacion.BL.Interfaces.ISucursalBL SucursalBL
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    string imageSrc = Url.Content("~/images/no-image.png"); // fallback
+    int? idSucursal = null;
+
+    // Obtener IdSucursal del claim si existe
+    var user = HttpContextAccessor.HttpContext?.User;
+    if (user?.Identity?.IsAuthenticated ?? false)
+    {
+        var claim = user.Claims.FirstOrDefault(c => c.Type == "IdSucursal");
+        if (claim != null)
+        {
+            idSucursal = int.Parse(claim.Value);
+        }
+    }
+
+    // Obtener logo de la base de datos
+    if (idSucursal.HasValue)
+    {
+        var sucursal = await SucursalBL.ObtenerPorIdAsync(idSucursal.Value);
+        if (sucursal?.LogoBytes != null && sucursal.LogoBytes.Length > 0)
+        {
+            imageSrc = "data:image/png;base64," + Convert.ToBase64String(sucursal.LogoBytes);
+        }
+    }
+}
+<style>
+    .logo-sidebar {
+        height: 70px; 
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    .logo-img {
+        max-height: 50px;
+        max-width: 120px;
+        object-fit: contain;
+        display: block;
+    }
+</style>
+
+<div class="logo-sidebar">
+    <img src="@imageSrc" alt="Logo Sucursal" class="logo-img" />
+</div>
+
+

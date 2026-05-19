@@ -1,0 +1,92 @@
+﻿@model IEnumerable<DevTecnology.Facturacion.BL.DTOs.InventarioDTOs.ProductoComponenteDTO>
+
+<div class="table-responsive">
+    <table id="tb_Subcomponentes" class="table table-bordered" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Bodega</th>
+                <th>Unidad Medida</th>
+                <th>Cantidad</th>
+                <th style="text-align:right">
+                    <button id="btnNuevo_Subcomponente" class="btn btn-success" type="button" title="Agregar"><i class="fa fa-plus"></i></button>
+                </th>
+            </tr>
+        </thead>
+        <tbody id="tbBody_Subcomponentes" data-namelist="Subproductos">
+            <!-- Fila base -->
+            <tr id="tbTrClone_Subcomponente" style="display:none" data-inventarioporbodega="[]" data-unidadesalternativas="[]">
+                <td>
+                    <input type="text" class="form-control subproducto-autocomplete" data-nameprop="Descripcion" placeholder="Buscar producto..." autocomplete="off" />
+                    <input type="hidden" data-nameprop="IdProductoHijo" />
+                </td>
+                <td>
+                    <select class="form-control select-bodega" data-nameprop="IdBodega">
+                        <option value="">-- Seleccione bodega --</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="form-control select-unidad" data-nameprop="IdUniMedida">
+                        <option value="">-- Seleccione unidad --</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="number" class="form-control" data-nameprop="Cantidad" step="0.0001" min="0"  />
+                </td>
+                <td style="text-align:right">
+                    <button type="button" class="btn btn-danger" data-eliminartbitem title="Quitar">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+
+            @if (Model != null)
+            {
+                int index = 0;
+                foreach (var item in Model)
+                {
+                    var inventarioJson = Newtonsoft.Json.JsonConvert.SerializeObject(item.InventarioPorBodega);
+                    var unidadesJson = Newtonsoft.Json.JsonConvert.SerializeObject(item.UnidadesAlternativas);
+                    <tr data-inventarioporbodega='@Html.Raw(inventarioJson)' data-unidadesalternativas='@Html.Raw(unidadesJson)'>
+                        <td>
+                            <input type="text" class="form-control" disabled value="@item.Descripcion" />
+                            <input type="hidden" data-nameprop="IdProductoHijo" name="Subproductos[@index].IdProductoHijo" value="@item.IdProductoHijo" />
+                        </td>
+                       <td>
+                            <select class="form-control select-bodega" data-nameprop="IdBodega" name="Subproductos[@index].IdBodega">
+                                <option value="">-- Seleccione bodega --</option>
+                                @foreach (var bodega in item.InventarioPorBodega)
+                                {
+                                    <option value="@bodega.Id" selected="@(bodega.Id == item.IdBodega)">
+                                        @bodega.Nombre
+                                    </option>
+
+                                }
+                            </select>
+                        </td>
+
+                        <td>
+                            <select class="form-control select-unidad" data-nameprop="IdUniMedida" name="Subproductos[@index].IdUniMedida">
+                                <option value="">-- Seleccione unidad --</option>
+                                @foreach (var unidad in item.UnidadesAlternativas)
+                                {
+                                    <option value="@unidad.IdUniMedida" selected="@(unidad.IdUniMedida == item.IdUniMedida)">
+                                        @unidad.Nombre
+                                    </option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" class="form-control" data-nameprop="Cantidad" name="Subproductos[@index].Cantidad" value="@(item.InventarioPorBodega.FirstOrDefault()?.CantidadDisponible ?? 0)"  />
+                        </td>
+                        <td style="text-align:right">
+                            <button type="button" class="btn btn-danger" onclick="eliminarFila_Subcomponente(this)" title="Quitar"><i class="fa fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    index++;
+                }
+            }
+        </tbody>
+    </table>
+</div>
+

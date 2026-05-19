@@ -1,0 +1,32 @@
+﻿@model CompraMantDTO
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label asp-for="Correlativo"></label>
+        <input asp-for="Correlativo" class="form-control" readonly />
+        <span asp-validation-for="Correlativo" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="FechaCompra"></label>
+        <input asp-for="FechaCompra" type="datetime-local" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+        <span asp-validation-for="FechaCompra" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="TipoDocumentoDTE"></label>
+        <select asp-for="TipoDocumentoDTE" class="form-control" id="TipoDocumentoDTE" data-disabledui_eliminar data-disabledui_ver>
+            <option value="01">Consumidor Final</option>
+            <option value="03">Crédito Fiscal</option>
+        </select>
+        <span asp-validation-for="TipoDocumentoDTE" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="CondicionOperacion"></label>
+        <select asp-for="CondicionOperacion" class="form-control" data-disabledui_eliminar data-disabledui_ver>
+            <option value="1">Contado</option>
+            <option value="2">Crédito</option>
+        </select>
+        <span asp-validation-for="CondicionOperacion" class="text-danger"></span>
+    </div>
+</div>
+
+

@@ -1,0 +1,107 @@
+﻿@model InventarioAjusteDTO
+@{
+    ViewData["Title"] = "Form Ajuste";
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold text-primary">
+            @action.ObtenerTitulo("Ajuste de Inventario")
+        </h5>
+    </div>
+    <div class="card-body animate__animated animate__fadeIn">
+        <div class="container-fluid">
+            <form asp-action="@action.ObtenerAccion()">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <!-- Id Oculto -->
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="card border-0 shadow-sm mb-4 p-3">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label asp-for="Fecha" class="form-label fw-bold"></label>
+                            <input asp-for="Fecha" type="date" class="form-control" data-disabledui_ver data-disabledui_eliminar />
+                            <span asp-validation-for="Fecha" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="IdSucursal" class="form-label fw-bold"></label>
+                            <input type="text" class="form-control" value="@Model.Sucursal?.Nombre" data-disabledui_ver data-disabledui_eliminar />
+                            <span asp-validation-for="IdSucursal" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="IdUsuario" class="form-label fw-bold"></label>
+                            <input class="form-control" value="@Model.Usuario?.Nombre" data-disabledui_ver data-disabledui_eliminar />
+                            <span asp-validation-for="IdUsuario" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalles del Ajuste -->
+                <div id="detalles-container">
+                    @for (int i = 0; i < Model.AjusteDetalles.Count; i++)
+                    {
+                        var det = Model.AjusteDetalles[i];
+                        <div class="card border-0 shadow-sm mb-4 p-3">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">Producto</label>
+                                    <input asp-for="AjusteDetalles[@i].Producto.Descripcion" class="form-control" data-disabledui_ver data-disabledui_eliminar />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">Bodega</label>
+                                    <input asp-for="AjusteDetalles[@i].Bodega.Nombre" class="form-control" data-disabledui_ver data-disabledui_eliminar />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label asp-for="AjusteDetalles[@i].Cantidad" class="form-label fw-bold"></label>
+                                    <input asp-for="AjusteDetalles[@i].Cantidad" class="form-control" data-disabledui_ver data-disabledui_eliminar />
+                                    <span asp-validation-for="AjusteDetalles[@i].Cantidad" class="text-danger small"></span>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label asp-for="AjusteDetalles[@i].TipoAjuste" class="form-label fw-bold"></label>
+                                    <select asp-for="AjusteDetalles[@i].TipoAjuste" class="form-select" data-disabledui_ver data-disabledui_eliminar>
+                                        <option value="Entrada">Entrada</option>
+                                        <option value="Salida">Salida</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label asp-for="AjusteDetalles[@i].Motivo" class="form-label fw-bold"></label>
+                                    <input asp-for="AjusteDetalles[@i].Motivo" class="form-control" data-disabledui_ver />
+                                    <span asp-validation-for="AjusteDetalles[@i].Motivo" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex justify-content-start mt-4 gap-2">
+                  @*<button type="submit" class="btn btn-primary">
+                        @action.ObtenerNombreBoton()
+                    </button> *@
+                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                </div>
+
+                <!-- Mensajes -->
+                <span class="text-danger mt-3 d-block">@ViewBag.Error</span>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        ActionsUI.init('@action.ObtenerAccionJs()');
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    @if (action.SiTraerDatos())
+    {
+        <script>
+            $(function () {
+                $("form input[name]").trigger("blur");
+            });
+        </script>
+    }
+}

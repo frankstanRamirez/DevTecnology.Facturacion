@@ -1,0 +1,16 @@
+﻿@model IEnumerable<ProductoMantDTO>
+@if (Model != null)
+{
+    <option value="0" data-precio="0">Seleccione un producto</option>
+    @foreach (var item in Model)
+    {
+        var str = item.Codigo + " - " + item.Descripcion;
+        var unidadMedidad = "";
+        if (item.UniMedidas != null)
+        {
+            unidadMedidad = item.UniMedidas.Value;
+        }
+        <option value="@item.Id" data-precio="@item.PrecioUni" data-unidadmedidad="@unidadMedidad">@str</option>
+    }
+}
+

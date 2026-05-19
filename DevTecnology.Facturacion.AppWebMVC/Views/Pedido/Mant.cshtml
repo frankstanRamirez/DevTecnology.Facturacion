@@ -1,0 +1,744 @@
+﻿@using DevTecnology.Facturacion.BL.DTOs.PedidoDTOs
+@model (List<ProductoMantDTO> Productos, PedidoMantDTO Pedido)
+<style>
+    .btn-add-to-cart-img {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        border-radius: 4px;
+    }
+
+        .btn-add-to-cart-img:hover {
+            transform: scale(1.02);
+            border: 2px solid #007bff;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+        }
+
+        .btn-add-to-cart-img:active {
+            transform: scale(0.98);
+        }
+
+        .btn-add-to-cart-img.click-animation {
+            animation: pulse 0.5s ease;
+        }
+    @@keyframes pulse {
+        0%
+
+    {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(0.95);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+    }
+
+    .scrollable-card-body {
+        max-height: calc(100vh - 250px);
+        overflow-y: auto;
+    }
+
+    .tab-content-scrollable {
+        max-height: calc(100vh - 350px);
+        overflow-y: auto;
+    }
+
+    .discount-input {
+        margin-left: 5px;
+        width: 80px;
+        display: inline-block;
+    }
+
+    #cobroModal .modal-content {
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    #cobroModal .form-control {
+        font-size: 1.2rem;
+        text-align: center;
+    }
+</style>
+@{
+    ViewData["Title"] = "Nuevo Pedido";
+}
+<div class="row">
+    <div class="col-xl-8 col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Productos Disponibles</h5>
+                <div class="input-group" style="width: 250px;">
+                    <span class="input-group-text"><i class="feather icon-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Buscar producto...">
+                </div>
+            </div>
+            <div class="card-body">
+                @{
+                    var productosPorCategoria = Model.Productos
+                    .GroupBy(p => p.Categoria.Nombre)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+                    var categorias = productosPorCategoria.Keys.ToList();
+                }
+                @if (categorias.Any())
+                {
+                    <ul class="nav nav-tabs" id="categoryTabs" role="tablist">
+                        @for (int i = 0; i < categorias.Count; i++)
+                        {
+                            var categoria = categorias[i];
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link @(i == 0 ? "active" : "")"
+                                        id="tab-@categoria.Replace(" ", "-")"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#content-@categoria.Replace(" ", "-")"
+                                        type="button" role="tab">
+                                    @categoria
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                    <div class="tab-content pt-3 tab-content-scrollable" id="categoryTabsContent">
+                        @for (int i = 0; i < categorias.Count; i++)
+                        {
+                            var categoria = categorias[i];
+                            <div class="tab-pane fade @(i == 0 ? "show active" : "")"
+                                 id="content-@categoria.Replace(" ", "-")"
+                                 role="tabpanel">
+                                <div class="row mx-0" id="product-list-@categoria.Replace(" ", "-")">
+                                    @foreach (var producto in productosPorCategoria[categoria])
+                                    {
+                                        <div class="col-xl-3 col-lg-4 col-md-6 px-1 mb-3 product-item">
+                                            <div class="card h-100 shadow-sm product-card"
+                                                 data-id="@producto.Id"
+                                                 data-precio="@producto.PrecioUni"
+                                                 data-categoria="@producto.Categoria.Nombre"
+                                                 data-nombre="@producto.Descripcion.ToLower()"
+                                                 data-idunidadmedida="@producto.IdUniMedida">
+                                                <img src="@Url.Content($"~/{producto.UrlImagen}")"
+                                                     class="card-img-top img-fluid btn-add-to-cart-img"
+                                                     alt="Imagen del Producto"
+                                                     style="cursor: pointer;">
+                                                <div class="card-body d-flex flex-column pt-1">
+                                                    <h5 class="card-title text-truncate">@producto.Descripcion</h5>
+                                                    <h6 class="card-subtitle mt-2 text-primary">
+                                                        Precio: <span class="fw-bold">$@producto.PrecioUni</span>
+                                                    </h6>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center text-muted">No hay productos disponibles.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-lg-5">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Detalle de Pedido</h5>
+                <button id="btn-seleccionar-cliente" class="btn btn-sm btn-outline-info me-2" type="button">
+                    <i class="feather icon-user"></i> Cliente
+                </button>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="toggleDiscount">
+                    <label class="form-check-label" for="toggleDiscount">Aplicar Descuentos</label>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="cart-list" class="scrollable-card-body">
+                    <p id="empty-cart-message" class="text-muted text-center">El detalle está vacío.</p>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2 d-none" id="cliente-seleccionado-container">
+                    <div>
+                        <small class="text-muted">Cliente:</small>
+                        <h6 class="mb-0" id="cliente-nombre">Nombre del Cliente</h6>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="btn-quitar-cliente">
+                        <i class="feather icon-x"></i>
+                    </button>
+                </div>
+
+                <input type="hidden" id="cliente-id" name="IdCliente" value="0">
+
+                <hr class="mt-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Total:</h5>
+                    <h4 class="mb-0 text-success fw-bold">$<span id="total-amount">0.00</span></h4>
+                </div>
+                <button id="btn-cobrar" class="btn btn-primary btn-lg w-100 mb-2" disabled>Cobrar</button>
+                <button id="btn-submit-order" class="btn btn-success btn-lg w-100" disabled>
+                    Guardar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para cobro -->
+<div class="modal fade" id="cobroModal" tabindex="-1" aria-labelledby="cobroModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cobroModalLabel">Cobrar Pedido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="montoEntregado" class="form-label">Monto entregado por el cliente:</label>
+                    <input type="number" class="form-control" id="montoEntregado" name="MontoEntregado" min="0" step="0.01" placeholder="0.00">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Total a pagar:</label>
+                    <h4 class="text-success fw-bold">$<span id="modal-total-amount">0.00</span></h4>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Cambio:</label>
+                    <h4 class="text-danger fw-bold">$<span id="cambio-amount">0.00</span></h4>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" id="btn-confirmar-cobro">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para seleccionar cliente -->
+<div class="modal fade" id="clienteModal" tabindex="-1" aria-labelledby="clienteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="clienteModalLabel">Seleccionar Cliente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="searchClienteForm">
+                    <div class="row">
+                        <div class="form-group col-12 col-md-4">
+                            <label for="Telefono">Teléfono</label>
+                            <input type="text" class="form-control" id="Telefono" name="Telefono" placeholder="Ingrese Teléfono">
+                        </div>
+                        <div class="form-group col-12 col-md-4">
+                            <label for="Nombre_Cliente_Like">Nombre</label>
+                            <input type="text" class="form-control" id="Nombre_Cliente_Like" name="Nombre_Cliente_Like" placeholder="Ingrese nombre">
+                        </div>
+                        <div class="form-group col-12 col-md-4">
+                            <label for="Apellido_Cliente_Like">Apellido</label>
+                            <input type="text" class="form-control" id="Apellido_Cliente_Like" name="Apellido_Cliente_Like" placeholder="Ingrese apellido">
+                        </div>
+                    </div>
+                    <div class="text-right mt-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+                <hr>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <!-- Tabla para escritorio -->
+                    <table class="table table-bordered table-hover shadow-sm d-none d-md-table" id="tbClientesModal">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Correlativo</th>
+                                <th>DUI</th>
+                                <th>Teléfono</th>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientes-table-body">
+                        </tbody>
+                    </table>
+
+                    <!-- Tarjetas para móvil -->
+                    <div id="clientes-card-container" class="d-md-none"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <a href="@Url.Action("Mant", "Cliente", new { Id = 0, Accion = (int)ActionsUI_Enums.NUEVO })" class="btn btn-primary" target="_blank">Nuevo Cliente</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<form id="orderForm" method="post" action="@Url.Action("Guardar", "Pedido")" style="display: none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="IdMesa" value="@Model.Pedido.IdMesa" />
+    <input type="hidden" name="IdSucursal" value="@Model.Pedido.IdSucursal" />
+    <input type="hidden" name="IdCliente" value="@Model.Pedido.IdCliente" />
+    <textarea name="Observaciones">@Model.Pedido.Observaciones</textarea>
+</form>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const productTabsContent = document.getElementById("categoryTabsContent");
+            const cartList = document.getElementById("cart-list");
+            const emptyCartMessage = document.getElementById("empty-cart-message");
+            const totalAmountSpan = document.getElementById("total-amount");
+            const btnSubmitOrder = document.getElementById("btn-submit-order");
+            const btnCobrar = document.getElementById("btn-cobrar");
+            const toggleDiscount = document.getElementById("toggleDiscount");
+            const searchInput = document.getElementById("searchInput");
+            const orderForm = document.getElementById("orderForm");
+            const cobroModal = new bootstrap.Modal(document.getElementById("cobroModal"));
+            const montoEntregadoInput = document.getElementById("montoEntregado");
+            const modalTotalAmountSpan = document.getElementById("modal-total-amount");
+            const cambioAmountSpan = document.getElementById("cambio-amount");
+            const btnConfirmarCobro = document.getElementById("btn-confirmar-cobro");
+
+            let cart = [];
+            let descuentosActivos = false;
+
+            // Habilitar/deshabilitar botones según el carrito
+            const updateButtons = () => {
+                const isEmpty = cart.length === 0;
+                btnSubmitOrder.disabled = isEmpty;
+                btnCobrar.disabled = isEmpty;
+            };
+
+            const renderCart = () => {
+                cartList.innerHTML = '';
+                if (cart.length === 0) {
+                    emptyCartMessage.style.display = 'block';
+
+                } else {
+                    emptyCartMessage.style.display = 'none';
+                    cart.forEach(item => {
+                        if (descuentosActivos) {
+                            item.precioUnitario = item.precioOriginal - (item.precioOriginal * item.descuento / 100);
+                        } else {
+                            item.precioUnitario = item.precioOriginal;
+                        }
+                        const cartItemHtml = `
+                            <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0">${item.nombre}</h6>
+                                        <small class="text-muted">
+                                            ${descuentosActivos
+                                                ? `<del>$${item.precioOriginal.toFixed(2)}</del>
+                                                   <span class="text-success fw-bold">$${item.precioUnitario.toFixed(2)}</span>
+                                                   <input type="number" min="0" max="100" value="${item.descuento}"
+                                                          class="form-control form-control-sm discount-input"
+                                                          data-id="${item.id}" style="width:80px; display:inline-block; touch-action: manipulation; font-size: 0.9rem;">%`
+                                                : `$${item.precioUnitario.toFixed(2)}`}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <div class="input-group input-group-sm me-2" style="width: 100px;">
+                                        <button class="btn btn-outline-secondary btn-minus" type="button" data-id="${item.id}">-</button>
+                                        <input type="text" class="form-control text-center quantity-input" value="${item.cantidad}" data-id="${item.id}" readonly>
+                                        <button class="btn btn-outline-secondary btn-plus" type="button" data-id="${item.id}">+</button>
+                                    </div>
+                                    <h6 class="mb-0">$<span class="item-subtotal">${(item.cantidad * item.precioUnitario).toFixed(2)}</span></h6>
+                                </div>
+                            </div>
+                        `;
+                        cartList.insertAdjacentHTML('beforeend', cartItemHtml);
+                    });
+                }
+                updateTotal();
+                updateButtons();
+            };
+
+            const updateTotal = () => {
+                const total = cart.reduce((sum, item) => sum + (item.cantidad * item.precioUnitario), 0);
+                totalAmountSpan.textContent = total.toFixed(2);
+            };
+
+            // Abrir modal de cobro
+            btnCobrar.addEventListener("click", () => {
+                modalTotalAmountSpan.textContent = totalAmountSpan.textContent;
+                montoEntregadoInput.value = "";
+                cambioAmountSpan.textContent = "0.00";
+                cobroModal.show();
+            });
+
+            // Calcular cambio al cambiar el monto entregado
+            montoEntregadoInput.addEventListener("input", () => {
+                const total = parseFloat(totalAmountSpan.textContent);
+                const entregado = parseFloat(montoEntregadoInput.value) || 0;
+                const cambio = (entregado - total).toFixed(2);
+                cambioAmountSpan.textContent = cambio >= 0 ? cambio : "0.00";
+            });
+
+            // Confirmar cobro y guardar pedido
+            btnConfirmarCobro.addEventListener("click", () => {
+                const total = parseFloat(totalAmountSpan.textContent);
+                const entregado = parseFloat(montoEntregadoInput.value) || 0;
+
+                if (entregado < total) {
+                    Swal.fire('Error', 'El monto entregado debe ser mayor o igual al total.', 'error');
+                    return;
+                }
+
+                // Agregar el monto entregado y el cambio al formulario
+                const entregadoInput = document.createElement("input");
+                entregadoInput.type = "hidden";
+                entregadoInput.name = "EntregoCliente";
+                entregadoInput.value = entregado;
+                orderForm.appendChild(entregadoInput);
+
+                const cambioInput = document.createElement("input");
+                cambioInput.type = "hidden";
+                cambioInput.name = "Cambio";
+                cambioInput.value = (entregado - total).toFixed(2);
+                orderForm.appendChild(cambioInput);
+
+                cobroModal.hide();
+                btnSubmitOrder.click();
+            });
+
+            productTabsContent.addEventListener("click", function (e) {
+                if (e.target.classList.contains("btn-add-to-cart-img")) {
+                    e.target.classList.add("click-animation");
+                    setTimeout(() => {
+                        e.target.classList.remove("click-animation");
+                    }, 500);
+                    const card = e.target.closest(".product-card");
+                    const id = parseInt(card.dataset.id);
+                    const nombre = card.querySelector(".card-title").textContent;
+                    const precioOriginal = parseFloat(card.dataset.precio);
+                    const idUnidadMedida = parseInt(card.dataset.idunidadmedida);
+                    const existingItem = cart.find(item => item.id === id);
+                    if (existingItem) {
+                        existingItem.cantidad++;
+                    } else {
+                        cart.push({
+                            id: id,
+                            nombre: nombre,
+                            cantidad: 1,
+                            precioOriginal: precioOriginal,
+                            precioUnitario: precioOriginal,
+                            descuento: 0,
+                            idUnidadMedida: idUnidadMedida
+                        });
+                    }
+                    renderCart();
+                }
+            });
+
+            toggleDiscount.addEventListener("change", function () {
+                descuentosActivos = this.checked;
+                renderCart();
+            });
+
+            cartList.addEventListener("click", function (e) {
+                const button = e.target;
+                const id = parseInt(button.dataset.id);
+                const item = cart.find(i => i.id === id);
+                if (item) {
+                    if (button.classList.contains("btn-plus")) {
+                        item.cantidad++;
+                    } else if (button.classList.contains("btn-minus")) {
+                        if (item.cantidad > 1) {
+                            item.cantidad--;
+                        } else {
+                            cart = cart.filter(i => i.id !== id);
+                        }
+                    }
+                }
+                renderCart();
+            });
+
+            cartList.addEventListener("input", function (e) {
+                if (e.target.classList.contains("discount-input")) {
+                    const id = parseInt(e.target.dataset.id);
+                    const item = cart.find(i => i.id === id);
+                    if (!item) return;
+                    let valor = parseFloat(e.target.value);
+                    if (isNaN(valor) || valor < 0) valor = 0;
+                    if (valor > 100) valor = 100;
+                    item.descuento = valor;
+                    if (descuentosActivos) {
+                        item.precioUnitario = item.precioOriginal - (item.precioOriginal * item.descuento / 100);
+                    } else {
+                        item.precioUnitario = item.precioOriginal;
+                    }
+                    updateTotal();
+                }
+            });
+
+            btnSubmitOrder.addEventListener("click", async function (e) {
+                e.preventDefault();
+                if (cart.length === 0) {
+                    Swal.fire('Error', 'El pedido no puede estar vacío.', 'error');
+                    return;
+                }
+                const existingDetails = orderForm.querySelectorAll('.detalle-pedido-input');
+                existingDetails.forEach(input => input.remove());
+
+                cart.forEach((item, index) => {
+                    // IdProducto
+                    const idInput = document.createElement("input");
+                    idInput.type = "hidden";
+                    idInput.name = `Detalles[${index}].IdProducto`;
+                    idInput.value = item.id;
+                    idInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(idInput);
+
+                    // Cantidad
+                    const cantidadInput = document.createElement("input");
+                    cantidadInput.type = "hidden";
+                    cantidadInput.name = `Detalles[${index}].Cantidad`;
+                    cantidadInput.value = item.cantidad;
+                    cantidadInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(cantidadInput);
+
+                    // PrecioUnitario (precio original)
+                    const precioOriginalInput = document.createElement("input");
+                    precioOriginalInput.type = "hidden";
+                    precioOriginalInput.name = `Detalles[${index}].PrecioUnitario`;
+                    precioOriginalInput.value = item.precioOriginal;
+                    precioOriginalInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(precioOriginalInput);
+
+                    // PrecioConDescuento (precio final)
+                    const precioConDescuentoInput = document.createElement("input");
+                    precioConDescuentoInput.type = "hidden";
+                    precioConDescuentoInput.name = `Detalles[${index}].PrecioConDescuento`;
+                    precioConDescuentoInput.value = item.precioUnitario;
+                    precioConDescuentoInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(precioConDescuentoInput);
+
+                    // Porcentaje de descuento
+                    const descuentoInput = document.createElement("input");
+                    descuentoInput.type = "hidden";
+                    descuentoInput.name = `Detalles[${index}].PorcentajeDescuento`;
+                    descuentoInput.value = item.descuento;
+                    descuentoInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(descuentoInput);
+
+                    const clienteIdInput = document.getElementById("cliente-id");
+                    const orderFormClienteIdInput = orderForm.querySelector("input[name='IdCliente']");
+                    orderFormClienteIdInput.value = clienteIdInput.value;
+
+                    // IdUnidadMedida
+                    const unidadInput = document.createElement("input");
+                    unidadInput.type = "hidden";
+                    unidadInput.name = `Detalles[${index}].IdUnidadMedida`;
+                    unidadInput.value = item.idUnidadMedida;
+                    unidadInput.className = "detalle-pedido-input";
+                    orderForm.appendChild(unidadInput);
+                });
+
+                Swal.fire({
+                    title: 'Guardando pedido...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                      const montoEntregadoInput = document.createElement("input");
+                    montoEntregadoInput.type = "hidden";
+                    montoEntregadoInput.name = "MontoEntregado";
+
+                    montoEntregadoInput.value = parseFloat(document.getElementById("montoEntregado").value) || 0;
+
+                    orderForm.appendChild(montoEntregadoInput);
+
+                const formData = new FormData(orderForm);
+                try {
+                    const response = await fetch(orderForm.action, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    if (response.ok) {
+                        const data = await response.json(); 
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Pedido Guardado',
+                            text: `Venta registrada exitosamente.`,
+                            showConfirmButton: false,
+                            timer: 1000
+                        }).then(() => {
+                            if(data.urlTicket){
+                                window.open(data.urlTicket, '_blank');
+                            }
+                            cart = [];
+                            renderCart();
+                                clienteIdInput.value = "0";
+                                clienteNombreSpan.textContent = ""; 
+                                clienteSeleccionadoContainer.classList.add("d-none"); 
+                        });
+                    } else {
+                        const errorText = await response.text();
+                        Swal.fire('Error', `Hubo un problema al guardar el pedido: ${errorText}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    Swal.fire('Error', 'No se pudo conectar con el servidor.', 'error');
+                }
+            });
+
+            searchInput.addEventListener("keyup", function () {
+                const searchTerm = searchInput.value.toLowerCase();
+                const productItems = document.querySelectorAll(".product-item");
+                productItems.forEach(item => {
+                    const productName = item.querySelector(".product-card").dataset.nombre;
+                    if (productName.includes(searchTerm)) {
+                        item.style.display = "";
+                    } else {
+                        item.style.display = "none";
+                    }
+                });
+            });
+                          // Modal de cliente
+        const clienteModal = new bootstrap.Modal(document.getElementById("clienteModal"));
+        const btnSeleccionarCliente = document.getElementById("btn-seleccionar-cliente");
+        const btnQuitarCliente = document.getElementById("btn-quitar-cliente");
+        const searchClienteForm = document.getElementById("searchClienteForm");
+        const clientesTableBody = document.getElementById("clientes-table-body");
+        const cardContainer = document.getElementById("clientes-card-container"); // NUEVO para móviles
+        const clienteNombreSpan = document.getElementById("cliente-nombre");
+        const clienteIdInput = document.getElementById("cliente-id");
+        const clienteSeleccionadoContainer = document.getElementById("cliente-seleccionado-container");
+
+        // Abrir modal de selección de cliente
+        btnSeleccionarCliente.addEventListener("click", () => {
+            cargarClientes(); // Cargar todos los clientes al abrir
+            clienteModal.show();
+        });
+
+        // Quitar cliente seleccionado
+        btnQuitarCliente.addEventListener("click", () => {
+            clienteIdInput.value = "0";
+            clienteSeleccionadoContainer.classList.add("d-none");
+        });
+
+        // Cargar clientes vía AJAX
+        const cargarClientes = async (formData = null) => {
+            try {
+                    let url = '@Url.Action("BuscarClientes", "Cliente")';
+                        if (formData) {
+                    const params = new URLSearchParams(formData).toString();
+                    url += `?${params}`;
+                } else {
+                    url += "?Estado_Like=1";
+                }
+
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("Error al cargar clientes");
+
+                const clientes = await response.json();
+
+                // Tabla escritorio
+                clientesTableBody.innerHTML = clientes.map(cliente => `
+                    <tr class="cliente-row">
+                        <td>${cliente.correlativo || ''}</td>
+                        <td>${cliente.dui || ''}</td>
+                        <td>${cliente.telefono || ''}</td>
+                        <td>${cliente.nombre || ''}</td>
+                        <td>${cliente.apellido || ''}</td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-success btn-seleccionar-cliente"
+                                    data-id="${cliente.id}"
+                                    data-nombre="${cliente.nombre} ${cliente.apellido}">
+                                <i class="fas fa-check"></i> Seleccionar
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Tarjetas móvil
+                cardContainer.innerHTML = clientes.map(cliente => `
+                    <div class="card mb-2 cliente-card">
+                        <div class="card-body">
+                            <p><strong>Correlativo:</strong> ${cliente.correlativo || ''}</p>
+                            <p><strong>DUI:</strong> ${cliente.dui || ''}</p>
+                            <p><strong>Teléfono:</strong> ${cliente.telefono || ''}</p>
+                            <p><strong>Nombre:</strong> ${cliente.nombre || ''}</p>
+                            <p><strong>Apellido:</strong> ${cliente.apellido || ''}</p>
+                            <button type="button" class="btn btn-sm btn-success btn-seleccionar-cliente"
+                                    data-id="${cliente.id}"
+                                    data-nombre="${cliente.nombre} ${cliente.apellido}">
+                                <i class="fas fa-check"></i> Seleccionar
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Agregar evento a los botones de selección
+                document.querySelectorAll(".btn-seleccionar-cliente").forEach(button => {
+                    button.addEventListener("click", () => {
+                        const id = parseInt(button.dataset.id);
+                        const nombre = button.dataset.nombre;
+                        seleccionarCliente(id, nombre);
+                        clienteModal.hide();
+                    });
+                });
+
+                // Inicializar DataTable en el modal
+                if ($.fn.DataTable.isDataTable('#tbClientesModal')) {
+                    $('#tbClientesModal').DataTable().destroy();
+                }
+                $('#tbClientesModal').DataTable({
+                    paging: true,
+                    searching: false,
+                    ordering: true,
+                    lengthChange: false,
+                    language: {
+                        url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                    }
+                });
+
+            } catch (error) {
+                console.error("Error al cargar clientes:", error);
+                Swal.fire("Error", "No se pudieron cargar los clientes.", "error");
+            }
+        };
+
+        // Seleccionar cliente
+        const seleccionarCliente = (id, nombre) => {
+            clienteIdInput.value = id;
+            clienteNombreSpan.textContent = nombre;
+            clienteSeleccionadoContainer.classList.remove("d-none");  // Muestra el contenedor
+        };
+               
+
+        // Búsqueda de clientes
+        searchClienteForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const formData = new FormData(searchClienteForm);
+            cargarClientes(formData);
+        });
+
+
+        // Cargar cliente inicial si existe
+        // if (parseInt(clienteIdInput.value) > 0) {
+        //     fetch(`/Cliente/ObtenerNombrePorId?id=${clienteIdInput.value}`)
+        //         .then(response => response.text())
+        //         .then(nombre => {
+        //             if (nombre) {
+        //                 clienteNombreSpan.textContent = nombre;
+        //                 clienteSeleccionadoContainer.style.display = "flex";
+        //             }
+        //         })
+        //         .catch(error => console.error("Error al cargar nombre del cliente:", error));
+        // }
+
+
+                });
+
+        
+
+    </script>
+}

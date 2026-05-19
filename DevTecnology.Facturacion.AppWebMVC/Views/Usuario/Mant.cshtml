@@ -1,0 +1,868 @@
+﻿@model UsuarioMantDTO
+@{
+    ViewData["Title"] = "Form Usuario";
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+    Layout = "_Layout";
+}
+<style>
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #6c757d;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --info-color: #17a2b8;
+        --light-bg: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    .usuario-container {
+        min-height: 100vh;
+        background-color: #f5f7fb;
+        padding: 0;
+    }
+
+    .usuario-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        padding: 1rem;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        margin-bottom: 1rem;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .header-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .header-title i {
+            color: var(--primary-color);
+        }
+
+    .mobile-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+    .form-group-mobile {
+        margin-bottom: 1rem;
+    }
+
+    .form-label-mobile {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: #495057;
+    }
+
+    .form-control-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+    }
+
+        .form-control-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    .form-select-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+    }
+
+        .form-select-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    .btn-touch {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        cursor: pointer;
+    }
+
+    .btn-touch-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .btn-touch-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+    .btn-touch-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+        .btn-touch-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+    /* Estilos para checkboxes de sucursales */
+    .sucursales-container {
+        background: var(--light-bg);
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+    }
+
+    .sucursal-checkbox {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        transition: background-color 0.2s;
+        margin-bottom: 0.25rem;
+    }
+
+        .sucursal-checkbox:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .sucursal-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 0.75rem;
+            cursor: pointer;
+        }
+
+        .sucursal-checkbox label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+
+    /* Estilos para tarjetas de permisos */
+    .permiso-card {
+        margin-bottom: 0.75rem;
+        border: none;
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+    }
+
+    .permiso-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .permiso-header:hover {
+            opacity: 0.95;
+        }
+
+    .permiso-icon {
+        font-size: 1.1rem;
+        margin-right: 0.75rem;
+    }
+
+    .permiso-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        flex: 1;
+    }
+
+    .permiso-body {
+        padding: 1rem;
+        background: white;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .permiso-toggle-all {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .permiso-item {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-radius: var(--radius-sm);
+        transition: background-color 0.2s;
+    }
+
+        .permiso-item:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .permiso-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 0.75rem;
+            cursor: pointer;
+        }
+
+        .permiso-item label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+
+    .text-danger {
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .required::after {
+        content: " *";
+        color: var(--danger-color);
+    }
+
+    /* Grid responsivo */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0.75rem;
+    }
+
+    /* Utilidades */
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-center {
+        align-items: center;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .gap-1 {
+        gap: 0.5rem;
+    }
+
+    .gap-2 {
+        gap: 1rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 1rem;
+    }
+
+    .mt-2 {
+        margin-top: 1rem;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    /* Alertas */
+    .alert-mobile {
+        padding: 1rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+    }
+
+    .alert-danger {
+        background-color: #fee;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+
+    /* Media Queries */
+    @@media (min-width: 768px) {
+        .usuario-container {
+            padding: 1.5rem;
+        }
+
+        .usuario-header {
+            position: relative;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-card {
+            padding: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+    }
+
+    @@media (min-width: 1024px) {
+        .usuario-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .form-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+    }
+</style>
+
+
+<div class="usuario-container">
+    <!-- Header -->
+    <div class="usuario-header">
+        <div class="header-content">
+            <h5 class="header-title">
+                <i class="fas fa-user-cog"></i>
+                @action.ObtenerTitulo("Usuario")
+            </h5>
+            @if (Model.Id > 0)
+            {
+                <span class="badge" style="background: var(--primary-color); color: white; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem;">
+                    ID: @Model.Id
+                </span>
+            }
+        </div>
+    </div>
+
+    <form asp-action="@action.ObtenerAccion()" onsubmit="return validarFormularioUsuario()">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-mobile"></div>
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <!-- Sección 1: Datos Personales -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-user-circle"></i>
+                    Datos Personales
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="grid-2">
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="DUI">
+                            <i class="fas fa-address-card"></i> DUI
+                        </label>
+                        <input asp-for="DUI" id="duiUsuario" class="form-control-mobile"
+                               placeholder="00000000-0"
+                               maxlength="9"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="DUI" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="Nombre">
+                            <i class="fas fa-signature"></i> Nombres
+                        </label>
+                        <input asp-for="Nombre" class="form-control-mobile"
+                               placeholder="Ingrese los nombres"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="Apellido">
+                            <i class="fas fa-signature"></i> Apellidos
+                        </label>
+                        <input asp-for="Apellido" class="form-control-mobile"
+                               placeholder="Ingrese los apellidos"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="Apellido" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="Email">
+                            <i class="fas fa-envelope"></i> Correo Electrónico
+                        </label>
+                        <input asp-for="Email" class="form-control-mobile"
+                               type="email"
+                               placeholder="usuario@ejemplo.com"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 2: Configuración del Usuario -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-cog"></i>
+                    Configuración del Usuario
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="grid-3">
+                    <!-- Solo quedan Estado y Contraseñas -->
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="Estado">
+                            <i class="fas fa-toggle-on"></i> Estado
+                        </label>
+                        <select id="slEstado" asp-for="Estado" class="form-select-mobile"
+                                data-disabledui_eliminar data-disabledui_ver>
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger"></span>
+                    </div>
+
+                    @if (!action.SiTraerDatos())
+                    {
+                        <div class="form-group-mobile">
+                            <label class="form-label-mobile required" asp-for="Password">
+                                <i class="fas fa-key"></i> Contraseña
+                            </label>
+                            <input asp-for="Password" class="form-control-mobile"
+                                   type="password"
+                                   placeholder="Ingrese la contraseña"
+                                   data-disabledui_eliminar data-disabledui_ver />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group-mobile">
+                            <label class="form-label-mobile required" asp-for="ConfirmPassword">
+                                <i class="fas fa-key"></i> Confirmar Contraseña
+                            </label>
+                            <input asp-for="ConfirmPassword" class="form-control-mobile"
+                                   type="password"
+                                   placeholder="Confirme la contraseña"
+                                   data-disabledui_eliminar data-disabledui_ver />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 3: Sucursales -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-store"></i>
+                    Sucursales Asignadas
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile required">
+                        <i class="fas fa-building"></i> Seleccionar Sucursales
+                    </label>
+                    <div class="sucursales-container">
+                        @foreach (var sucursal in ViewBag.Sucursales)
+                        {
+                            var isChecked = Model?.SucursalesSeleccionadas.Contains((int)sucursal.Id) == true;
+                            <div class="sucursal-checkbox">
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       name="SucursalesSeleccionadas"
+                                       id="sucursal_@sucursal.Id"
+                                       value="@sucursal.Id"
+                                       @(isChecked ? "checked" : "") />
+                                <label for="sucursal_@sucursal.Id">
+                                    @sucursal.Nombre
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <span asp-validation-for="SucursalesSeleccionadas" class="text-danger"></span>
+                    <div class="mt-2 d-flex gap-1">
+                        <button type="button" class="btn-touch btn-touch-secondary" id="seleccionarTodoSucursales">
+                            <i class="fas fa-check-double"></i> Seleccionar Todo
+                        </button>
+                        <button type="button" class="btn-touch btn-touch-secondary" id="deseleccionarTodoSucursales">
+                            <i class="fas fa-times"></i> Deseleccionar Todo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 4: Permisos -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Permisos del Usuario
+                </h3>
+            </div>
+            <div class="card-body">
+                @{
+                    var iconosModulo = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                                {
+                                { "ventas", "fas fa-shopping-cart" },
+                                { "compras", "fas fa-credit-card" },
+                                { "inventario", "fas fa-warehouse" },
+                                { "productos", "fas fa-box-open" },
+                                { "usuarios", "fas fa-user" },
+                                { "caja", "fas fa-cash-register" },
+                                { "bodega", "fas fa-building" },
+                                { "seguridad", "fas fa-shield-alt" }
+                                };
+
+                    var coloresModulo = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                                {
+                                { "ventas", "#f39c12" },
+                                { "compras", "#17a2b8" },
+                                { "inventario", "#4361ee" },
+                                { "productos", "#2ecc71" },
+                                { "usuarios", "#6c757d" },
+                                { "caja", "#343a40" },
+                                { "bodega", "#3498db" },
+                                { "seguridad", "#e74c3c" }
+                                };
+
+                    int index = 0;
+                }
+
+                @foreach (var grupo in Model.Permisoss.GroupBy(p => p.Modulo))
+                {
+                    var menuList = ViewBag.Menu as List<MenuDTO>;
+                    var modulo = menuList?.FirstOrDefault(m => m.Nombre.Equals(grupo.Key, StringComparison.OrdinalIgnoreCase));
+                    var icono = modulo != null && iconosModulo.ContainsKey(modulo.Nombre) ? iconosModulo[modulo.Nombre] : "fas fa-folder";
+                    var color = modulo != null && coloresModulo.ContainsKey(modulo.Nombre) ? coloresModulo[modulo.Nombre] : "#6c757d";
+
+                    var bodyId = $"body_{index}";
+                    index++;
+
+                    <div class="permiso-card">
+                        <div class="permiso-header" style="background: @color; color: white;" data-target="#@bodyId">
+                            <div class="d-flex align-center">
+                                <i class="@icono permiso-icon"></i>
+                                <span class="permiso-title">@grupo.Key</span>
+                            </div>
+                            <i class="fas fa-chevron-down permiso-toggle-icon"></i>
+                        </div>
+                        <div class="permiso-body d-none" id="@bodyId">
+                            <div class="permiso-toggle-all">
+                                <input type="checkbox" class="form-check-input select-all"
+                                       id="selectAll_@grupo.Key" data-group="@grupo.Key.Replace(" ", "_")" />
+                                <label class="form-check-label fw-bold" for="selectAll_@grupo.Key" style="color: @color;">
+                                    <i class="fas fa-check-double"></i> Seleccionar todo
+                                </label>
+                            </div>
+                            @foreach (var permiso in grupo)
+                            {
+                                <div class="permiso-item">
+                                    <input type="checkbox"
+                                           class="form-check-input permiso-item-checkbox permiso-@grupo.Key.Replace(" ", "_")"
+                                           id="permiso_@permiso.Id"
+                                           name="Permisos"
+                                           value="@permiso.Id"
+                                           @(permiso.Asignado ? "checked" : "") />
+                                    <label for="permiso_@permiso.Id">
+                                        @permiso.NombreAmigable
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="mobile-card">
+            <div class="d-flex flex-column gap-2">
+                @if (!string.IsNullOrEmpty(ViewBag.Error?.ToString()))
+                {
+                    <div class="alert alert-danger alert-mobile">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>@ViewBag.Error</span>
+                    </div>
+                }
+
+                <div class="d-flex gap-1">
+                    <a asp-action="Index" class="btn-touch btn-touch-secondary w-100">
+                        <i class="fas fa-arrow-left me-1"></i>
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn-touch btn-touch-primary w-100">
+                        <i class="fas fa-save me-1"></i>
+                        @action.ObtenerNombreBoton()
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <script>
+        ActionsUI.init('@action.ObtenerAccionJs()');
+
+        // Inicializar valores
+        $(function() {
+            $("#slEstado").val('@Model.Estado');
+
+            // Inicializar máscara para DUI
+            $("#duiUsuario").mask('00000000-0');
+
+            // Inicializar Select2 para mejor experiencia
+            $('#slEstado').select2({
+                width: '100%',
+                theme: 'bootstrap-5',
+                placeholder: 'Seleccione una opción',
+                dropdownParent: $('body')
+            });
+        });
+
+        // Validación del formulario
+        function validarFormularioUsuario() {
+            // Validar campos requeridos básicos
+            const camposRequeridos = ['DUI', 'Nombre', 'Apellido', 'Email', 'Estado'];
+            let valido = true;
+
+            camposRequeridos.forEach(campo => {
+                const elemento = document.getElementById(campo === 'Estado' ? 'slEstado' : campo);
+                if (elemento && !elemento.value.trim()) {
+                    elemento.style.borderColor = 'var(--danger-color)';
+                    valido = false;
+                } else if (elemento) {
+                    elemento.style.borderColor = 'var(--border-color)';
+                }
+            });
+
+            // Validar contraseñas si es creación
+            const esCreacion = @((!action.SiTraerDatos()).ToString().ToLower());
+            if (esCreacion) {
+                const password = $('#Password').val();
+                const confirmPassword = $('#ConfirmPassword').val();
+
+                if (!password) {
+                    $('#Password').css('border-color', 'var(--danger-color)');
+                    valido = false;
+                }
+
+                if (!confirmPassword) {
+                    $('#ConfirmPassword').css('border-color', 'var(--danger-color)');
+                    valido = false;
+                }
+
+                if (password && confirmPassword && password !== confirmPassword) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Las contraseñas no coinciden.',
+                        icon: 'error',
+                        confirmButtonColor: '#4361ee'
+                    });
+                    $('#ConfirmPassword').css('border-color', 'var(--danger-color)');
+                    valido = false;
+                }
+            }
+
+            // Validar que al menos una sucursal esté seleccionada
+            const sucursalesSeleccionadas = $('input[name="SucursalesSeleccionadas"]:checked').length;
+            if (sucursalesSeleccionadas === 0) {
+                Swal.fire({
+                    title: 'Atención',
+                    text: 'Debe seleccionar al menos una sucursal.',
+                    icon: 'warning',
+                    confirmButtonColor: '#4361ee'
+                });
+                valido = false;
+            }
+
+            // Validar que al menos un permiso esté seleccionado
+            const permisosSeleccionados = $('input[name="Permisos"]:checked').length;
+            if (permisosSeleccionados === 0) {
+                Swal.fire({
+                    title: 'Atención',
+                    text: 'Debe seleccionar al menos un permiso.',
+                    icon: 'warning',
+                    confirmButtonColor: '#4361ee'
+                });
+                valido = false;
+            }
+
+            if (!valido) {
+                Swal.fire({
+                    title: 'Campos incompletos',
+                    text: 'Por favor complete todos los campos requeridos correctamente.',
+                    icon: 'warning',
+                    confirmButtonColor: '#4361ee'
+                });
+            }
+
+            return valido;
+        }
+
+        // Toggle para expandir/colapsar módulos de permisos - SOLUCIÓN SIMPLIFICADA
+        $(document).ready(function() {
+            // Función para toggle de permisos
+            function togglePermisoBody(header) {
+                const target = header.data("target");
+                const icon = header.find(".permiso-toggle-icon");
+                const body = $(target);
+
+                if (body.hasClass('d-none')) {
+                    body.removeClass('d-none');
+                    icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                } else {
+                    body.addClass('d-none');
+                    icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                }
+            }
+
+            // Evento para headers de permisos
+            $('.permiso-header').on('click', function() {
+                togglePermisoBody($(this));
+            });
+
+            // Seleccionar/deseleccionar todo para permisos
+            $(document).on("change", ".select-all", function () {
+                const group = $(this).data("group");
+                const isChecked = $(this).prop("checked");
+                $(`.permiso-${group}`).prop("checked", isChecked);
+            });
+
+            // Actualizar estado del "Seleccionar todo" cuando cambien permisos individuales
+            $(document).on("change", ".permiso-item-checkbox", function () {
+                const classes = $(this).attr("class").split(' ');
+                const groupClass = classes.find(c => c.startsWith('permiso-'));
+                if (groupClass) {
+                    const group = groupClass.replace('permiso-', '');
+                    const total = $(`.permiso-${group}`).length;
+                    const checked = $(`.permiso-${group}:checked`).length;
+                    $(`#selectAll_${group}`).prop("checked", total === checked);
+                }
+            });
+
+            // Botones para seleccionar/deseleccionar todas las sucursales
+            $(document).on("click", "#seleccionarTodoSucursales", function() {
+                $('input[name="SucursalesSeleccionadas"]').prop("checked", true);
+            });
+
+            $(document).on("click", "#deseleccionarTodoSucursales", function() {
+                $('input[name="SucursalesSeleccionadas"]').prop("checked", false);
+            });
+
+            // Limpiar estilos de error al escribir
+            $('input, select').on('input change', function() {
+                if ($(this).val().trim()) {
+                    $(this).css('border-color', 'var(--border-color)');
+                }
+            });
+
+            @if (action.SiTraerDatos())
+            {
+                    <text>
+                    // Expandir automáticamente módulos que tengan permisos seleccionados
+                    setTimeout(function() {
+                        $('.permiso-item-checkbox:checked').each(function() {
+                            const card = $(this).closest('.permiso-card');
+                            const header = card.find('.permiso-header');
+                            const body = header.data('target');
+
+                            if (body && $(body).hasClass('d-none')) {
+                                $(body).removeClass('d-none');
+                                header.find('.permiso-toggle-icon').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                            }
+                        });
+                    }, 100);
+                    </text>
+            }
+        });
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,347 @@
+﻿<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+        .table thead th {
+            background-color: #28a745; /* Color verde agradable */
+            color: #ffffff; /* Texto blanco para contraste */
+            text-align: center;
+        }
+
+        .table tbody td {
+            text-align: center;
+        }
+
+    .color-box {
+        width: 20px;
+        height: 20px;
+        display: inline-block;
+        margin-right: 5px;
+    }
+
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #004085;
+        }
+</style>
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-12 col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <canvas id="cobrosPorAnalista"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title mb-0">Cobros por Cliente</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table id="tablaCobros" class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Cliente</th>
+                                            <th>Total Cobro</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Los datos se llenarán dinámicamente con JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+       @*  <div class="col-12 col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <canvas id="cobrosPorHora"></canvas>
+                </div>
+            </div>
+        </div> *@
+    </div>
+    @*  <div class="table-container col-md-12 col-lg-8">
+    <table id="tablaCobros">
+    <thead>
+    <tr>
+    <th>Número de Cuenta</th>
+    <th>Nombre del Cliente</th>
+    <th>Monto</th>
+    <th>Valor de la Cuota</th>
+    <th>Fecha de Pago</th>
+    <th>Periodicidad</th>
+    <th>Nombre del Analista</th>
+    </tr>
+    </thead>
+    <tbody></tbody>
+    </table>
+    </div> *@
+
+
+</div>
+
+<script>
+    async function obtenerDatos() {
+        const response = await fetch('@Url.Action("TotalCreditosMora", "Home")');
+
+        const data = await response.json();
+        console.log(data);  // Verificar la estructura de los datos
+        return data;
+    }
+    async function obtenerDatosCobrosTotales() {
+        const responseCobros = await fetch('@Url.Action("TotalCreditosCobros", "Home")');
+
+        const dataCobros = await responseCobros.json();
+        console.log(dataCobros);  // Verificar la estructura de los datos
+        return dataCobros;
+    }
+    function renderizarGraficoCobrosPorAnalista(data) {
+        const ctx = document.getElementById('cobrosPorAnalista').getContext('2d');
+        if (data && data.cobros) {
+            // Crear un objeto para almacenar el total cobrado por cada analista
+            const totalPorAnalista = {};
+            data.cobros.forEach(cobro => {
+                const analista = cobro.detalles[0].nombreAnalista;
+                const cuotasCobradas = cobro.detalles.reduce((acc, curr) => acc + curr.valorCuota, 0);
+                totalPorAnalista[analista] = (totalPorAnalista[analista] || 0) + cuotasCobradas;
+            });
+
+            const labels = Object.keys(totalPorAnalista);
+            const montos = Object.values(totalPorAnalista);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Cobrado por Analista',
+                        data: montos,
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Cambiar el eje de la gráfica a horizontal
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        } else {
+            console.error("Los datos de Cobros no están disponibles o no tienen el formato esperado.");
+        }
+    }
+    function abreviarNombre(nombreCompleto) {
+        const partes = nombreCompleto.split(' ');
+        if (partes.length > 1) {
+            return `${partes[0]} ${partes[1]}`;
+        }
+        return nombreCompleto;
+    }
+
+    function renderizarTablaCobrosPorCliente(dataCobros) {
+        const tbody = document.querySelector('#tablaCobros tbody');
+        if (dataCobros && dataCobros.cobros) {
+            dataCobros.cobros.forEach(cobro => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                                <td>${cobro.nombreCliente}</td>
+                                <td>$${cobro.montoTotal}</td>
+                            `;
+                tbody.appendChild(row);
+            });
+        } else {
+            console.error("Los datos de Cobros no están disponibles o no tienen el formato esperado.");
+        }
+    }
+
+    //      function renderizarGraficoCobrosPorCliente(dataCobros) {
+    //     const ctx = document.getElementById('cobrosPorCliente').getContext('2d');
+    //     if (dataCobros && dataCobros.cobros) {
+    //         const labels = dataCobros.cobros.map(c => c.nombreCliente);
+    //         const montos = dataCobros.cobros.map(c => c.montoTotal);
+    //         const chartHeight = Math.max(labels.length * 20, 400); // Ajusta la altura del gráfico dinámicamente
+    //         document.getElementById('cobrosPorCliente').height = chartHeight;
+    //         new Chart(ctx, {
+    //             type: 'pie',
+    //             data: {
+    //                 labels: labels,
+    //                 datasets: [{
+    //                     label: 'Monto Total Cobrados por Cliente',
+    //                     data: montos,
+    //                     backgroundColor: labels.map(() => `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, 0.2)`),
+    //                     borderColor: labels.map(() => `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, 1)`),
+    //                     borderWidth: 1
+    //                 }]
+    //             },
+    //             options: {
+    //                 responsive: true,
+    //                 maintainAspectRatio: false,
+    //                 plugins: {
+    //                     legend: {
+    //                         position: 'right',
+    //                         labels: {
+    //                             boxWidth: 20,
+    //                             boxHeight: 20,
+    //                             padding: 10,
+    //                             font: {
+    //                                 size: 12
+    //                             }
+    //                         }
+    //                     }
+    //                 }
+    //             }
+    //         });
+    //     } else {
+    //         console.error("Los datos de Cobros no están disponibles o no tienen el formato esperado.");
+    //     }
+    // }
+
+    // function renderizarGraficoCobrosPorCliente(data) {
+    //     const ctx = document.getElementById('cobrosPorCliente').getContext('2d');
+    //     if (data && data.cobros) {
+    //         const clientes = data.cobros.flatMap(c => c.detalles.map(d => d.nombreCliente));
+    //         const labels = [...new Set(clientes)]; // Filtrar los nombres de cliente duplicados
+
+    //         new Chart(ctx, {
+    //             type: 'pie',
+    //             data: {
+    //                 labels: labels,
+    //                 datasets: [{
+    //                     label: 'Clientes Cobrados',
+    //                     data: labels.map(() => 1), // Asignar un valor constante de 1 a cada cliente para mostrar solo la distribución
+    //                     backgroundColor: labels.map(() => `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, 0.2)`),
+    //                     borderColor: labels.map(() => `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, 1)`),
+    //                     borderWidth: 1
+    //                 }]
+    //             },
+    //             options: {
+    //                 responsive: true
+    //             }
+    //         });
+    //     } else {
+    //         console.error("Los datos de Cobros no están disponibles o no tienen el formato esperado.");
+    //     }
+    // }
+
+    // function renderizarGraficoCobrosPorHora(data) {
+    //     const ctx = document.getElementById('cobrosPorHora').getContext('2d');
+    //     if (data && data.cobros) {
+    //         // Crear un objeto para acumular la cantidad de cobros por hora
+    //         const cobrosPorHora = Array(24).fill(0); // Inicializar un array de 24 horas con ceros
+    //         data.cobros.forEach(cobro => {
+    //             cobro.detalles.forEach(detalle => {
+    //                 detalle.fechaPago.forEach(fecha => {
+    //                     const hora = new Date(fecha).getHours();
+    //                     cobrosPorHora[hora] += 1; // Incrementar la cantidad de cobros para la hora correspondiente
+    //                 });
+    //             });
+    //         });
+
+    //         const labels = Array.from({ length: 24 }, (_, i) => i.toString());
+    //         const cantidades = labels.map(hora => cobrosPorHora[hora]);
+
+    //         new Chart(ctx, {
+    //             type: 'line',
+    //             data: {
+    //                 labels: labels,
+    //                 datasets: [{
+    //                     label: 'Cantidad de Cobros por Hora',
+    //                     data: cobrosPorHora,
+    //                     backgroundColor: 'rgba(153, 102, 255, 0.2)',
+    //                     borderColor: 'rgba(153, 102, 255, 1)',
+    //                     borderWidth: 1
+    //                 }]
+    //             },
+    //             options: {
+    //                 scales: {
+    //                     y: {
+    //                         beginAtZero: true
+    //                     },
+    //                     x: {
+    //                         type: 'category',
+    //                         position: 'bottom'
+    //                     }
+    //                 }
+    //             }
+    //         });
+    //     } else {
+    //         console.error("Los datos de Cobros no están disponibles o no tienen el formato esperado.");
+    //     }
+    // }
+
+    // function renderizarTabla(data) {
+    //     if (data && data.cobros) {
+    //         const tbody = document.getElementById('tablaCobros').querySelector('tbody');
+    //         tbody.innerHTML = ''; // Clear existing rows
+
+    //         data.cobros.forEach(cobro => {
+    //             cobro.detalles.forEach(detalle => {
+    //                 const row = document.createElement('tr');
+
+    //                 const nCuenta = detalle.nCuenta;
+    //                 const nombreCliente = detalle.nombreCliente;
+    //                 const monto = detalle.monto;
+    //                 const valorCuota = detalle.valorCuota;
+    //                 const fechaPago = detalle.fechaPago.join(', '); // Convierte el array de fechas a una cadena
+    //                 const periocidad = detalle.periocidad.join(', '); // Convierte el array de periodicidades a una cadena
+    //                 const nombreAnalista = cobro.detalles[0].nombreCliente;
+
+    //                 const valores = [nCuenta, nombreCliente, monto, valorCuota, fechaPago, periocidad, nombreAnalista];
+
+    //                 valores.forEach(value => {
+    //                     const td = document.createElement('td');
+    //                     td.appendChild(document.createTextNode(value));
+    //                     row.appendChild(td);
+    //                 });
+
+    //                 tbody.appendChild(row);
+    //             });
+    //         });
+    //     } else {
+    //         console.error("Los datos de Cobros no están disponibles o no tienen el formato esperado.");
+    //     }
+    // }
+
+    async function inicializarDashboard() {
+        const data = await obtenerDatos();
+        const dtaCobros = await obtenerDatosCobrosTotales();
+        renderizarGraficoCobrosPorAnalista(data);
+        renderizarTablaCobrosPorCliente(dtaCobros);
+        // renderizarGraficoCobrosPorHora(data);
+        // renderizarTabla(data);
+    }
+
+    inicializarDashboard();
+</script>

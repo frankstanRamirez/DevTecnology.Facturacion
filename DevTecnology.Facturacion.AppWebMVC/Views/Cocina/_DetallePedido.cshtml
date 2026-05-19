@@ -1,0 +1,42 @@
+﻿@using static DevTecnology.Facturacion.BL.DTOs.PedidoDTOs.PedidoMantDTO
+@model PedidoMantDTO
+
+<div>
+    <h5>Pedido #@Model.Id</h5>
+    <p>Fecha: @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+    <p>Observaciones: @Model.Observaciones</p>
+
+    <h6>Productos:</h6>
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unitario</th>
+                <th>Comentario</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Detalles)
+            {
+                <tr>
+                    <td>
+                        <small>@item.Producto.Descripcion</small>
+                    </td>
+                    <td>@item.Cantidad</td>
+                    <td>@item.PrecioUnitario.ToString("C")</td>
+                    <td>@item.Comentario</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <label for="estadoSelect">Estado:</label>
+    <select id="estadoSelect" class="form-select" data-id="@Model.Id">
+        @foreach (EstadoPedido estado in Enum.GetValues(typeof(EstadoPedido)))
+        {
+            <option value="@((byte)estado)" selected="@(Model.Estado == estado)">@estado</option>
+        }
+    </select>
+    <button id="btnCambiarEstado" class="btn btn-primary mt-2" data-id="@Model.Id">Guardar</button>
+</div>

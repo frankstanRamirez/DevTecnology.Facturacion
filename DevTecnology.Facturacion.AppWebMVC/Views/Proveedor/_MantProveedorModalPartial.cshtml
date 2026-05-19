@@ -1,0 +1,184 @@
+﻿@model ProveedorMantDTO
+
+@{
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI ?? new ActionsUI();
+    bool existeMunicipioSeleccionado = ViewBag.MunicipioSeleccionado != null;
+}
+
+<script>
+    var municipioSeleccionado = '@(ViewBag.MunicipioSeleccionado ?? "")';
+</script>
+
+<div class="px-4 py-3">
+    <form id="formProveedorModal" asp-action="@action.ObtenerAccion()" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" name="Id" value="@Model.Id" />
+
+        <!-- Fila 1: Identificación -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label asp-for="NIT" class="form-label"></label>
+                <input asp-for="NIT" class="form-control" data-readonlyui_modificar data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="NIT" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="NRC" class="form-label"></label>
+                <input asp-for="NRC" class="form-control" data-readonlyui_modificar data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="NRC" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="NombreComercial" class="form-label"></label>
+                <input asp-for="NombreComercial" class="form-control" data-readonlyui_modificar data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="NombreComercial" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Fila 2: Datos generales -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" data-readonlyui_modificar data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Correo" class="form-label"></label>
+                <input asp-for="Correo" class="form-control" data-readonlyui_modificar data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="Correo" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Telefono" class="form-label"></label>
+                <input asp-for="Telefono" class="form-control" data-readonlyui_modificar data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="Telefono" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Código Actividad -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="slCodActividad" class="form-label">Código de Actividad</label>
+                <select id="slCodActividad" asp-for="IdCodActividad" class="form-select selectpicker" data-live-search="true" data-disabledui_eliminar data-disabledui_ver>
+                    <partial name="_SelectCodActividad" model="ViewBag.CodigosActividad" />
+                </select>
+                <span asp-validation-for="IdCodActividad" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Ubicación -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label for="slDepartamento" class="form-label">Departamento</label>
+                <select id="slDepartamento" asp-for="Departamento" class="form-select" data-disabledui_eliminar data-disabledui_ver>
+                    <partial name="_SelectDepartamento" model="ViewBag.Departamentos" />
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="slMunicipio" class="form-label">Municipio</label>
+                <select id="slMunicipio" asp-for="Municipio" class="form-select" data-disabledui_eliminar data-disabledui_ver>
+                    <option value="">Seleccione un municipio</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Complemento" class="form-label"></label>
+                <input asp-for="Complemento" class="form-control" data-readonlyui_modificar data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="Complemento" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Códigos internos -->
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label asp-for="CodEstable" class="form-label"></label>
+                <input asp-for="CodEstable" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="CodEstable" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="CodEstableMH" class="form-label"></label>
+                <input asp-for="CodEstableMH" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="CodEstableMH" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="CodPuntoVenta" class="form-label"></label>
+                <input asp-for="CodPuntoVenta" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="CodPuntoVenta" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="CodPuntoVentaMH" class="form-label"></label>
+                <input asp-for="CodPuntoVentaMH" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="CodPuntoVentaMH" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Tipo Establecimiento y Estado -->
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label asp-for="TipoEstablecimiento" class="form-label"></label>
+                <input asp-for="TipoEstablecimiento" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="TipoEstablecimiento" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Estado" class="form-label"></label>
+                <select asp-for="Estado" class="form-select" data-disabledui_eliminar data-disabledui_ver>
+                    <option value="0">Inactivo</option>
+                    <option value="1">Activo</option>
+                </select>
+                <span asp-validation-for="Estado" class="text-danger"></span>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Footer del modal -->
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="button" id="btnGuardarProveedorModal" class="btn btn-primary">
+         Guardar
+    </button>
+</div>
+
+<script>
+    window.initProveedorModal = function() {
+        ActionsUI.init('@action.ObtenerAccionJs()');
+
+        $('#slDepartamento, #slMunicipio, #slCodActividad').select2({
+            width: '100%',
+            dropdownParent: $('#modalNuevoProveedor')
+        });
+
+        function obtenerMunicipios(depto) {
+            $.get('@Url.Action("ObtenerMunicipiosPorDepartamento", "Proveedor")', { depto: depto }, function(data) {
+                $('#slMunicipio').empty().append($('<option>').val('').text('Seleccione un municipio'));
+                data.forEach(function(m) {
+                    var option = $('<option>').val(m.nombre.trim()).text(m.nombre);
+                    if (m.nombre.trim() === municipioSeleccionado) option.prop('selected', true);
+                    $('#slMunicipio').append(option);
+                });
+                $('#slMunicipio').select2({ width: '100%', dropdownParent: $('#modalNuevoProveedor') });
+            });
+        }
+
+        $('#slDepartamento').change(function() {
+            obtenerMunicipios($(this).val());
+        }).trigger('change');
+    };
+
+    function validFormModal() {
+        return true;
+    }
+
+    $(document).ready(function () {
+        if (typeof window.initProveedorModal === 'function') {
+            window.initProveedorModal();
+        }
+
+        $('#btnGuardarProveedorModal').click(function () {
+            if (validFormModal()) {
+                $('#formProveedorModal').submit();
+            }
+        });
+    });
+</script>
+
+@{
+    await Html.RenderPartialAsync("_ValidationScriptsPartial");
+}

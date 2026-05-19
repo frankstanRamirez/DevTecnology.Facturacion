@@ -1,0 +1,110 @@
+﻿@using DevTecnology.Facturacion.AppWebMVC.Models.Utils
+@model IEnumerable<PedidoMantDTO>
+
+<div class="page-header">
+    <h5>Pedidos en Cocina</h5>
+</div>
+
+<div id="pedidosContainer" class="row">
+    @foreach (var pedido in Model)
+    {
+        <div class="col-md-4 mb-3 pedido-card" data-id="@pedido.Id">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Pedido #@pedido.Id</h5>
+                    <p class="card-text">Fecha: @pedido.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p class="card-text">Estado: <span class="badge bg-warning estado-text">@pedido.Estado</span></p>
+                    <button class="btn btn-info btnDetalle" data-id="@pedido.Id">Ver Detalle</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="detalleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body" id="detalleContenido"></div>
+        </div>
+    </div>
+</div>
+
+<form id="antiForgeryForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/cocinahub")
+            .build();
+
+        connection.on("NuevoPedido", function (pedido) {
+            const html = `
+                <div class="col-md-4 mb-3 pedido-card" data-id="${pedido.id}">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">Pedido #${pedido.id}</h5>
+                            <p class="card-text">Fecha: ${new Date(pedido.fecha).toLocaleString()}</p>
+                            <p class="card-text">Estado: <span class="badge bg-warning estado-text">${pedido.estado}</span></p>
+                            <button class="btn btn-info btnDetalle" data-id="${pedido.id}">Ver Detalle</button>
+                        </div>
+                    </div>
+                </div>`;
+            document.getElementById("pedidosContainer").insertAdjacentHTML("afterbegin", html);
+        });
+
+           connection.on("PedidoEstadoActualizado", function (idPedido, nuevoEstado) {
+                const card = document.querySelector(`.pedido-card[data-id='${idPedido}']`);
+                if (card) {
+                    card.querySelector(".estado-text").textContent = nuevoEstado;
+                    if (nuevoEstado == 3) { // Servido
+                        card.remove();
+                    }
+                }
+            });
+
+
+        connection.start()
+            .then(() => {
+                connection.invoke("UnirseASucursal", @ClaimsPrincipalExtensions.ObtenerSucursalId(User));
+            })
+            .catch(err => console.error(err));
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("btnDetalle")) {
+                const id = e.target.dataset.id;
+                fetch(`/Cocina/Detalle/${id}`)
+                    .then(r => r.text())
+                    .then(html => {
+                        document.getElementById("detalleContenido").innerHTML = html;
+                        new bootstrap.Modal(document.getElementById('detalleModal')).show();
+                    });
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.target.id === "btnCambiarEstado") {
+                const id = e.target.dataset.id;
+                const nuevoEstado = document.getElementById("estadoSelect").value;
+                const formData = new FormData();
+                formData.append("id", id);
+                formData.append("nuevoEstado", nuevoEstado);
+                formData.append("__RequestVerificationToken", token);
+
+                fetch(`/Cocina/CambiarEstado`, {
+                    method: "POST",
+                    body: formData
+                }).then(res => {
+                    if (res.ok) {
+                        bootstrap.Modal.getInstance(document.getElementById('detalleModal')).hide();
+                    }
+                });
+            }
+        });
+    });
+</script>

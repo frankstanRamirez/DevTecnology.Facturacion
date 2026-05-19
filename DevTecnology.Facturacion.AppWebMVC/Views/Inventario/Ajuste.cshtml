@@ -1,0 +1,226 @@
+﻿@model InventarioAjusteDTO
+@{
+    ViewData["Title"] = "Ajuste de Inventario";
+    int? idSucursal = ViewBag.IdSucursalUsuario;
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 text-primary">Ajuste de Inventario</h5>
+        <a href="@Url.Action("Mant", "Producto", new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO })"
+           class="btn btn-success">
+            <i class="fas fa-plus"></i> Crear Producto
+        </a>
+    </div>
+    <div class="card-body">
+        <form id="formMantAjuste" method="post" asp-action="Ajuste">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" id="IdSucursal" asp-for="IdSucursal" value="@idSucursal" />
+            <input type="hidden" asp-for="IdUsuario" value="@User.FindFirst("IdUsuario")?.Value" />
+
+            <!-- Primera fila: Producto, Bodega, Unidad -->
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Producto</label>
+                    <input type="text" id="inputProducto" class="form-control" placeholder="Busque un producto..." autocomplete="off" />
+                    <input type="hidden" id="hiddenIdProducto" />
+                    <input type="hidden" id="hiddenTipoImpuesto" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Bodega</label>
+                    <select id="IdBodega" class="form-select">
+                        <option value="">-- Seleccione Bodega --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Medida de Unidad</label>
+                    <select id="IdUnidad" class="form-select">
+                        <option value="">-- Seleccione Unidad --</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Segunda fila: Cantidad y Precio -->
+            <div class="row g-3 mt-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Cantidad</label>
+                    <input id="inputCantidad" type="number" step="0.001" class="form-control" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Precio Unitario</label>
+                    <input type="number" id="inputPrecioUnitario" step="0.01" class="form-control" />
+                </div>
+
+                <!--Tipo de Ajuste -->
+                <div class="col-md-2">
+                    <label for="selectTipoAjuste" class="form-label">Tipo de Ajuste</label>
+                    <select id="selectTipoAjuste" class="form-control">
+                        <option value="1">Entrada</option>
+                        <option value="2">Salida</option>
+                    </select>
+                </div>
+
+                <!-- Motivo -->
+                <div class="col-md-3">
+                    <label class="form-label">Motivo</label>
+                    <textarea id="inputMotivo" class="form-control" rows="1" placeholder="Describe el motivo..."></textarea>
+                </div>
+                <!-- Botón agregar -->
+                <div class="col-md-2 d-grid">
+                    <button type="button" id="btnAgregar" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Agregar
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Detalle de productos -->
+            <div class="table-responsive mt-3">
+                <table class="table table-bordered" id="tablaProductos">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Producto</th>
+                            <th>Bodega</th>
+                            <th>Medida de Unidad</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Tipo Ajuste</th>
+                            <th>Motivo</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <!-- Botones -->
+            <div class="mt-3">
+                <input type="submit" value="Registrar Ajuste" class="btn btn-primary me-2" />
+                <a asp-action="Index" asp-controller="Ajuste" class="btn btn-dark">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<link href="~/lib/jqueryui/jquery-ui.min.css" rel="stylesheet" />
+<script src="~/lib/jqueryui/jquery-ui.min.js"></script>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var urlAutoCompleteProducto = '@Url.Action("AutoCompleteProductoAjuste", "Inventario")';
+            var urlObtenerBodegasUnidadesProducto = '@Url.Action("ObtenerBodegasUnidadesProducto", "Venta")';
+
+            // Autocomplete productos
+            $("#inputProducto").autocomplete({
+                source: function (request, response) {
+                    $.getJSON(urlAutoCompleteProducto, { query: request.term }, function (data) {
+                        response($.map(data, function (item) {
+                            return {
+                                label: item.descripcion,
+                                value: item.descripcion,
+                                idProducto: item.id,
+                                precio: item.precio,
+                                tipoImpuesto: item.tipoImpuesto
+                            };
+                        }));
+                    });
+                },
+                select: function (event, ui) {
+                    $("#hiddenIdProducto").val(ui.item.idProducto);
+                    $("#hiddenTipoImpuesto").val(ui.item.tipoImpuesto);
+                    $("#inputPrecioUnitario").val(ui.item.precio);
+
+                    // cargar bodegas y unidades
+                    $.getJSON(urlObtenerBodegasUnidadesProducto, { idProducto: ui.item.idProducto, idSucursal: $("#IdSucursal").val() }, function (data) {
+                        $("#IdBodega").empty().append('<option value="">Seleccione bodega</option>');
+                        $.each(data.bodegas, function (i, bodega) {
+                            $("#IdBodega").append('<option value="' + bodega.id + '">' + bodega.nombre + '</option>');
+                        });
+
+                        $("#IdUnidad").empty().append('<option value="">Seleccione unidad</option>');
+                        $.each(data.unidades, function (i, unidad) {
+                            $("#IdUnidad").append('<option value="' + unidad.id + '" data-precio="' + unidad.precioUni + '">' + unidad.value + '</option>');
+                        });
+
+                        $("#IdUnidad").off("change").on("change", function () {
+                            var precio = $(this).find("option:selected").data("precio") || 0;
+                            $("#inputPrecioUnitario").val(precio);
+                        });
+                    });
+                    return false;
+                }
+            });
+
+            // Agregar producto a la tabla
+            $("#btnAgregar").click(function () {
+                var idProducto = $("#hiddenIdProducto").val();
+                var nombreProducto = $("#inputProducto").val();
+                var idBodega = $("#IdBodega").val();
+                var nombreBodega = $("#IdBodega option:selected").text();
+                var idUnidad = $("#IdUnidad").val();
+                var nombreUnidad = $("#IdUnidad option:selected").text();
+                var cantidad = $("#inputCantidad").val();
+                var precio = $("#inputPrecioUnitario").val();
+                var tipoAjuste = $("#selectTipoAjuste").val();
+                var motivo = $("#inputMotivo").val();
+
+                if (!idProducto || !idBodega || !idUnidad || !cantidad || !motivo) {
+                    ActionsUI.alertError("Debe completar todos los campos del producto.");
+                    return;
+                }
+                var index = $("#tablaProductos tbody tr").length;
+
+                var fila = `
+                    <tr>
+                        <td>${nombreProducto}
+                            <input type="hidden" name="AjusteDetalles[${index}].IdProducto" value="${idProducto}" />
+                        </td>
+                        <td>${nombreBodega}
+                            <input type="hidden" name="AjusteDetalles[${index}].IdBodega" value="${idBodega}" />
+                        </td>
+                        <td>${nombreUnidad}
+                            <input type="hidden" name="AjusteDetalles[${index}].IdUnidad" value="${idUnidad}" />
+                        </td>
+                        <td>${cantidad}
+                            <input type="hidden" name="AjusteDetalles[${index}].Cantidad" value="${cantidad}" />
+                        </td>
+                        <td>${precio}
+                            <input type="hidden" name="AjusteDetalles[${index}].PrecioUnitario" value="${precio}" />
+                        </td>
+                        <td>${tipoAjuste == 1 ? "Entrada" : "Salida"}
+                            <input type="hidden" name="AjusteDetalles[${index}].tipoAjuste" value="${tipoAjuste}" />
+                        </td>
+                        <td>${motivo}
+                            <input type="hidden" name="AjusteDetalles[${index}].Motivo" value="${motivo}" />
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-danger btn-sm btnEliminar">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+
+                $("#tablaProductos tbody").append(fila);
+
+                // limpiar campos
+                $("#inputProducto").val("");
+                $("#hiddenIdProducto").val("");
+                $("#IdBodega").empty();
+                $("#IdUnidad").empty();
+                $("#inputCantidad").val("");
+                $("#inputPrecioUnitario").val("");
+                $("#inputMotivo").val("");
+            });
+
+            // Eliminar fila
+            $("#tablaProductos").on("click", ".btnEliminar", function () {
+                $(this).closest("tr").remove();
+            });
+        });
+    </script>
+}

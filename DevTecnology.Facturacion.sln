@@ -1,0 +1,78 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32630.192
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevTecnology.Facturacion.EN", "DevTecnology.Facturacion.EN\DevTecnology.Facturacion.EN.csproj", "{66F847AD-06BE-4932-A758-58095290AFF5}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevTecnology.Facturacion.BL.Interfaces", "DevTecnology.Facturacion.BL.Interfaces\DevTecnology.Facturacion.BL.Interfaces.csproj", "{76311C15-9ADB-40F5-9C14-0333C78B893C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevTecnology.Facturacion.BL.DTOs", "DevTecnology.Facturacion.BL.DTOs\DevTecnology.Facturacion.BL.DTOs.csproj", "{A1139BB3-59B4-4253-965E-816A300CEA50}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevTecnology.Facturacion.DAL", "DevTecnology.Facturacion.DAL\DevTecnology.Facturacion.DAL.csproj", "{A872B1C8-48F0-4899-B595-7CEA47E0A21F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevTecnology.Facturacion.IoC", "DevTecnology.Facturacion.IoC\DevTecnology.Facturacion.IoC.csproj", "{9F988CFA-5FDB-4B79-87B0-9DD65A09004F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Enterprise Business Rules", "Enterprise Business Rules", "{9EDC9F10-7B0F-44B0-B8FD-196D26247F81}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Application Business Rules", "Application Business Rules", "{5057A7D7-172B-4846-9046-35F249695557}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Interface Adapter", "Interface Adapter", "{CB8EF166-B0C2-42D4-BBF5-C08572013C96}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "FrameworksDrivers", "FrameworksDrivers", "{FB998598-962C-4B7C-8B1B-9DE58B905A41}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevTecnology.Facturacion.AppWebMVC", "DevTecnology.Facturacion.AppWebMVC\DevTecnology.Facturacion.AppWebMVC.csproj", "{7CE8545A-A58C-40D1-BC47-7C23D6061CF3}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevTecnology.Facturacion.FESV", "DevTecnology.Facturacion.FESV\DevTecnology.Facturacion.FESV.csproj", "{E6769F2D-B8FA-430A-8A31-FD3948D74B9D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{66F847AD-06BE-4932-A758-58095290AFF5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{66F847AD-06BE-4932-A758-58095290AFF5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{66F847AD-06BE-4932-A758-58095290AFF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{66F847AD-06BE-4932-A758-58095290AFF5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76311C15-9ADB-40F5-9C14-0333C78B893C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76311C15-9ADB-40F5-9C14-0333C78B893C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76311C15-9ADB-40F5-9C14-0333C78B893C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76311C15-9ADB-40F5-9C14-0333C78B893C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1139BB3-59B4-4253-965E-816A300CEA50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1139BB3-59B4-4253-965E-816A300CEA50}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1139BB3-59B4-4253-965E-816A300CEA50}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1139BB3-59B4-4253-965E-816A300CEA50}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A872B1C8-48F0-4899-B595-7CEA47E0A21F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A872B1C8-48F0-4899-B595-7CEA47E0A21F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A872B1C8-48F0-4899-B595-7CEA47E0A21F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A872B1C8-48F0-4899-B595-7CEA47E0A21F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F988CFA-5FDB-4B79-87B0-9DD65A09004F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F988CFA-5FDB-4B79-87B0-9DD65A09004F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F988CFA-5FDB-4B79-87B0-9DD65A09004F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F988CFA-5FDB-4B79-87B0-9DD65A09004F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7CE8545A-A58C-40D1-BC47-7C23D6061CF3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7CE8545A-A58C-40D1-BC47-7C23D6061CF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7CE8545A-A58C-40D1-BC47-7C23D6061CF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7CE8545A-A58C-40D1-BC47-7C23D6061CF3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E6769F2D-B8FA-430A-8A31-FD3948D74B9D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6769F2D-B8FA-430A-8A31-FD3948D74B9D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6769F2D-B8FA-430A-8A31-FD3948D74B9D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6769F2D-B8FA-430A-8A31-FD3948D74B9D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{66F847AD-06BE-4932-A758-58095290AFF5} = {9EDC9F10-7B0F-44B0-B8FD-196D26247F81}
+		{76311C15-9ADB-40F5-9C14-0333C78B893C} = {5057A7D7-172B-4846-9046-35F249695557}
+		{A1139BB3-59B4-4253-965E-816A300CEA50} = {5057A7D7-172B-4846-9046-35F249695557}
+		{A872B1C8-48F0-4899-B595-7CEA47E0A21F} = {CB8EF166-B0C2-42D4-BBF5-C08572013C96}
+		{9F988CFA-5FDB-4B79-87B0-9DD65A09004F} = {CB8EF166-B0C2-42D4-BBF5-C08572013C96}
+		{7CE8545A-A58C-40D1-BC47-7C23D6061CF3} = {FB998598-962C-4B7C-8B1B-9DE58B905A41}
+		{E6769F2D-B8FA-430A-8A31-FD3948D74B9D} = {CB8EF166-B0C2-42D4-BBF5-C08572013C96}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {23A20373-804E-48AA-9073-BBF6E24068FE}
+	EndGlobalSection
+EndGlobal

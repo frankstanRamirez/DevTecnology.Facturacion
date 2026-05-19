@@ -1,0 +1,1637 @@
+@model DevTecnology.Facturacion.BL.DTOs.PreventaDTOs.PreventaMantDTO
+
+<style>
+    /* Reutilizando el mismo CSS del diseño de venta */
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #6c757d;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --light-bg: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    /* Layout principal */
+    .preventa-container {
+        min-height: 100vh;
+        background-color: #f5f7fb;
+    }
+
+    /* Tabs navigation */
+    .preventa-tabs {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        padding: 0.75rem 1rem;
+    }
+
+    .tab-buttons {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+        .tab-buttons::-webkit-scrollbar {
+            display: none;
+        }
+
+    .tab-button {
+        flex: 1;
+        min-width: 110px;
+        padding: 0.75rem 0.5rem;
+        border: none;
+        background: #f8f9fa;
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #6c757d;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+        .tab-button.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 3px 10px rgba(67, 97, 238, 0.3);
+        }
+
+        .tab-button .badge {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.35rem;
+            min-width: 20px;
+        }
+
+    /* Tab content */
+    .tab-content {
+        display: none;
+        padding: 1rem;
+        animation: fadeIn 0.3s ease;
+    }
+
+        .tab-content.active {
+            display: block;
+        }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Mobile Cards */
+    .mobile-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+    /* Estado badge */
+    .estado-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .estado-borrador {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .estado-confirmada {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .estado-cancelada {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .estado-convertida {
+        background: #fff3e0;
+        color: #ef6c00;
+    }
+
+    /* Formularios mobile-friendly */
+    .form-group-mobile {
+        margin-bottom: 1rem;
+    }
+
+    .form-label-mobile {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: #495057;
+    }
+
+    .form-control-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+    }
+
+        .form-control-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    /* Grid responsive */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+    }
+
+    /* Tabla optimizada para móvil */
+    .table-responsive-mobile {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -1rem;
+        padding: 0 1rem;
+    }
+
+    .table-mobile {
+        min-width: 600px;
+        background: white;
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+
+        .table-mobile thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .table-mobile th {
+            font-weight: 600;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .table-mobile td {
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table-mobile tr:last-child td {
+            border-bottom: none;
+        }
+
+    /* Botones optimizados para touch */
+    .btn-touch {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px; /* Tamaño mínimo para touch */
+    }
+
+    .btn-touch-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .btn-touch-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+    .btn-touch-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+    .btn-touch-danger {
+        background: var(--danger-color);
+        color: white;
+    }
+
+    .btn-touch-success {
+        background: var(--success-color);
+        color: white;
+    }
+
+    .btn-touch-sm {
+        padding: 0.5rem 0.75rem;
+        min-height: 36px;
+        font-size: 0.85rem;
+    }
+
+    /* Formulario de productos para desktop */
+    .product-adder-desktop {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: white;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow);
+    }
+
+        .product-adder-desktop .row {
+            align-items: center;
+        }
+
+    /* Sección de productos flotante */
+    .product-adder-sticky {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        padding: 1rem;
+        border-top: 2px solid var(--border-color);
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+        z-index: 90;
+    }
+
+    .product-input-group {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    /* Total optimizado para móvil */
+    .total-mobile {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        margin: 1rem 0;
+        text-align: center;
+        border: 2px solid var(--primary-color);
+        box-shadow: var(--shadow);
+    }
+
+    .total-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .total-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2c3e50;
+    }
+
+    /* Modal optimizado para móvil */
+    .modal-mobile {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+        .modal-mobile.active {
+            display: flex;
+        }
+
+    .modal-content-mobile {
+        background: white;
+        border-radius: var(--radius-lg);
+        width: 100%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp 0.3s ease;
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Utilidades para responsive */
+    .d-md-block {
+        display: none !important;
+    }
+
+    .d-md-none {
+        display: block !important;
+    }
+
+    /* Select con búsqueda */
+    .select-with-search {
+        position: relative;
+    }
+
+    .select-search-input {
+        width: 100%;
+        padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+    }
+
+    .select-search-icon {
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--secondary-color);
+    }
+
+    /* Swipe hint para móvil */
+    .swipe-hint {
+        text-align: center;
+        font-size: 0.75rem;
+        color: #6c757d;
+        padding: 0.5rem;
+        background: linear-gradient(90deg, transparent, #f8f9fa, transparent);
+        margin: 0.5rem 0;
+    }
+
+    /* Indicador de producto agregado */
+    .tab-button.has-products::after {
+        content: '';
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 8px;
+        height: 8px;
+        background-color: var(--success-color);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(0.95);
+            opacity: 0.7;
+        }
+
+        70% {
+            transform: scale(1.1);
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(0.95);
+            opacity: 0.7;
+        }
+    }
+
+    /* Checkbox personalizado */
+    .checkbox-custom {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+    }
+
+        .checkbox-custom input[type="checkbox"] {
+            display: none;
+        }
+
+        .checkbox-custom .checkmark {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            display: inline-block;
+            position: relative;
+            margin-right: 10px;
+            transition: all 0.2s;
+        }
+
+        .checkbox-custom input[type="checkbox"]:checked + .checkmark {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+            .checkbox-custom input[type="checkbox"]:checked + .checkmark:after {
+                content: "";
+                position: absolute;
+                left: 7px;
+                top: 3px;
+                width: 6px;
+                height: 12px;
+                border: solid white;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg);
+            }
+
+    /* Media Queries para Tablet y Desktop */
+    @@media (min-width: 768px) {
+        .preventa-container {
+            padding: 1.5rem;
+        }
+
+        .preventa-tabs {
+            position: relative;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-buttons {
+            justify-content: center;
+        }
+
+        .tab-button {
+            min-width: 140px;
+            padding: 1rem 0.75rem;
+        }
+
+        .tab-content {
+            padding: 1.5rem;
+        }
+
+        .mobile-card {
+            padding: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .product-adder-sticky {
+            position: relative;
+            margin-top: 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .d-md-block {
+            display: block !important;
+        }
+
+        .d-md-none {
+            display: none !important;
+        }
+    }
+
+    /* Utilidades */
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-center {
+        align-items: center;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .gap-1 {
+        gap: 0.5rem;
+    }
+
+    .gap-2 {
+        gap: 1rem;
+    }
+
+    .mb-1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 1rem;
+    }
+
+    .mt-2 {
+        margin-top: 1rem;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+</style>
+
+<div class="preventa-container">
+    <!-- Tabs Navigation -->
+    <div class="preventa-tabs">
+        <div class="tab-buttons">
+            <button class="tab-button active" data-tab="tab-general">
+                <i class="fas fa-receipt"></i>
+                <span>Preventa</span>
+                <span class="badge bg-light text-dark" id="tab-badge-general">@Model.Codigo</span>
+            </button>
+            <button class="tab-button" data-tab="tab-cliente">
+                <i class="fas fa-user"></i>
+                <span>Cliente</span>
+            </button>
+            <button class="tab-button" data-tab="tab-productos">
+                <i class="fas fa-boxes"></i>
+                <span>Productos</span>
+                <span class="badge bg-light text-dark" id="tab-badge-productos">0</span>
+            </button>
+            <button class="tab-button" data-tab="tab-totales">
+                <i class="fas fa-calculator"></i>
+                <span>Total</span>
+            </button>
+        </div>
+    </div>
+
+    <form asp-action="@(Model.Id > 0 ? "Edit" : "Create")" method="post" id="formPreventa">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="Codigo" />
+        <input type="hidden" asp-for="Estado" />
+
+        <!-- INPUT OCULTO PARA IMPRIMIR TICKET -->
+        <input type="hidden" name="ImprimirTicket" id="hiddenImprimirTicket" value="true" />
+
+        <!-- Tab 1: Datos Generales -->
+        <div id="tab-general" class="tab-content active">
+            <div class="mobile-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-receipt"></i>
+                        Datos de la Preventa
+                    </h3>
+                    @if (Model.Id > 0)
+                    {
+                        <span class="estado-badge @(Model.Estado == 0 ? "estado-borrador" : Model.Estado == 1 ? "estado-confirmada" : Model.Estado == 2 ? "estado-cancelada" : "estado-convertida")">
+                            @(Model.Estado == 0 ? "Borrador" : Model.Estado == 1 ? "Confirmada" : Model.Estado == 2 ? "Cancelada" : "Convertida")
+                        </span>
+                    }
+                </div>
+
+                <!-- FORMULARIO DE PRODUCTOS PARA DESKTOP/TABLET -->
+                <div class="product-adder-desktop d-md-block">
+                    <h6 class="mb-2"><i class="fas fa-cart-plus me-1"></i> Agregar Producto</h6>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-3">
+                            <input type="text" id="inputProductoDesktop" class="form-control-mobile"
+                                   placeholder="Buscar producto..." autocomplete="off" />
+                        </div>
+                        <div class="col-md-2">
+                            <select id="selectBodegaDesktop" class="form-control-mobile">
+                                <option value="">Bodega</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select id="selectUnidadDesktop" class="form-control-mobile">
+                                <option value="">Unidad</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <input type="number" id="inputCantidadDesktop" class="form-control-mobile"
+                                   min="0.01" value="1" step="0.01" title="Cantidad" />
+                        </div>
+                        <div class="col-md-1">
+                            <input type="number" id="inputPrecioDesktop" class="form-control-mobile"
+                                   placeholder="Precio" min="0" step="0.01" />
+                        </div>
+                        <div class="col-md-1">
+                            <button type="button" id="btnAgregarDetalleDesktop" class="btn-touch btn-touch-primary w-100">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile">Fecha</label>
+                        <input type="date" class="form-control-mobile" asp-for="FechaCreacion" required />
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile">Vendedor</label>
+                        <input type="text" class="form-control-mobile" value="@User.Identity?.Name" readonly />
+                    </div>
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">Observaciones</label>
+                    <textarea class="form-control-mobile" asp-for="Observaciones"
+                              rows="3" placeholder="Notas adicionales..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Cliente -->
+        <div id="tab-cliente" class="tab-content">
+            <div class="mobile-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-user"></i>
+                        Datos del Cliente
+                    </h3>
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">Seleccionar Cliente</label>
+                    <div class="d-flex gap-1">
+                        <div class="select-with-search flex-grow-1">
+                            <input type="text" id="inputBuscarCliente" class="select-search-input"
+                                   placeholder="Buscar por nombre, teléfono o código..."
+                                   value="@(Model.Cliente != null ? $"{Model.Cliente.Nombre} {Model.Cliente.Apellido}" : "")" />
+                            <i class="fas fa-search select-search-icon"></i>
+                            <input type="hidden" asp-for="IdCliente" id="hiddenIdCliente" />
+                        </div>
+                        <button type="button" class="btn-touch btn-touch-secondary btn-touch-sm"
+                                onclick="abrirModalClientes()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="clienteSeleccionado" class="@(Model.IdCliente > 0 ? "" : "hidden")">
+                    <div class="grid-2">
+                        <div class="form-group-mobile">
+                            <label class="form-label-mobile">Nombre</label>
+                            <input type="text" class="form-control-mobile" id="inputClienteNombre"
+                                   value="@(Model.Cliente != null ? $"{Model.Cliente.Nombre} {Model.Cliente.Apellido}" : "")" readonly />
+                        </div>
+
+                        <div class="form-group-mobile">
+                            <label class="form-label-mobile">Email</label>
+                            <input type="email" class="form-control-mobile" id="inputClienteEmail"
+                                   value="@(Model.Cliente?.Email ?? "")" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Productos -->
+        <div id="tab-productos" class="tab-content">
+            <div class="mobile-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-boxes"></i>
+                        Productos Agregados
+                    </h3>
+                    <span class="badge bg-primary" id="contadorProductos">0 items</span>
+                </div>
+
+                <div class="swipe-hint">
+                    <i class="fas fa-arrows-left-right"></i> Desliza para ver más columnas
+                </div>
+
+                <div class="table-responsive-mobile">
+                    <table class="table-mobile">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Bodega</th>
+                                <th>Unidad</th>
+                                <th>Cant.</th>
+                                <th>Precio</th>
+                                <th>Total</th>
+                                <th width="60">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detallePreventasBody">
+                            <!-- Filas dinámicas -->
+                            @if (Model.Detalles != null && Model.Detalles.Count > 0)
+                            {
+                                for (int i = 0; i < Model.Detalles.Count; i++)
+                                {
+                                    <tr data-index="@i">
+                                        <td>
+                                            <div class="d-flex flex-column">
+                                                <strong>@Model.Detalles[i].NombreProducto</strong>
+                                                <small class="text-muted">Código: @Model.Detalles[i].IdProducto</small>
+                                            </div>
+                                            <input type="hidden" name="Detalles[@i].IdProducto" value="@Model.Detalles[i].IdProducto" />
+                                            <input type="hidden" name="Detalles[@i].NombreProducto" value="@Model.Detalles[i].NombreProducto" />
+                                        </td>
+                                        <td>
+                                            <div>@Model.Detalles[i].NombreBodega</div>
+                                            <input type="hidden" name="Detalles[@i].IdBodega" value="@Model.Detalles[i].IdBodega" />
+                                            <input type="hidden" name="Detalles[@i].NombreBodega" value="@Model.Detalles[i].NombreBodega" />
+                                        </td>
+                                        <td>
+                                            <div>@Model.Detalles[i].NombreUnidadMedida</div>
+                                            <input type="hidden" name="Detalles[@i].IdUnidadMedida" value="@Model.Detalles[i].IdUnidadMedida" />
+                                            <input type="hidden" name="Detalles[@i].NombreUnidadMedida" value="@Model.Detalles[i].NombreUnidadMedida" />
+                                        </td>
+                                        <td>
+                                            <input type="number" name="Detalles[@i].Cantidad"
+                                                   value="@Model.Detalles[i].Cantidad"
+                                                   class="form-control-mobile input-cantidad"
+                                                   min="0.01" step="0.01" />
+                                        </td>
+                                        <td>
+                                            <input type="number" name="Detalles[@i].Precio"
+                                                   value="@Model.Detalles[i].Precio"
+                                                   class="form-control-mobile input-precio"
+                                                   min="0" step="0.01" />
+                                        </td>
+                                        <td class="td-subtotal">
+                                            @((Model.Detalles[i].Cantidad * Model.Detalles[i].Precio).ToString("0.00"))
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn-touch btn-touch-danger btn-touch-sm btn-eliminar-detalle">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr id="empty-state">
+                                    <td colspan="7" class="text-center py-4">
+                                        <i class="fas fa-box-open fa-2x text-muted mb-2"></i>
+                                        <p class="text-muted">No hay productos agregados</p>
+                                        <button type="button" class="btn-touch btn-touch-primary btn-touch-sm"
+                                                onclick="cambiarTab('tab-general')">
+                                            <i class="fas fa-plus me-1"></i> Agregar Productos
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Totales -->
+        <div id="tab-totales" class="tab-content">
+            <div class="mobile-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-calculator"></i>
+                        Resumen de la Preventa
+                    </h3>
+                </div>
+
+                <div class="total-mobile">
+                    <div class="total-label">TOTAL PREVENTA</div>
+                    <div class="total-value" id="montoTotal">0.00</div>
+                    <input type="hidden" asp-for="Total" id="Total" />
+                </div>
+
+                <div class="mt-2">
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile">Notas Internas</label>
+                        <textarea class="form-control-mobile" id="notasInternas"
+                                  rows="2" placeholder="Notas para el equipo..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección fija para agregar productos (solo en móvil) -->
+        <div class="product-adder-sticky d-md-none">
+            <div class="mb-2">
+                <small class="text-muted d-block mb-1"><i class="fas fa-cart-plus me-1"></i> Agregar Producto</small>
+                <div class="product-input-group">
+                    <input type="text" id="inputProductoMobile" class="form-control-mobile"
+                           placeholder="Buscar..." autocomplete="off" />
+
+                    <input type="number" id="inputCantidadMobile" class="form-control-mobile"
+                           min="0.01" value="1" step="0.01" title="Cantidad" />
+
+                    <input type="number" id="inputPrecioMobile" class="form-control-mobile"
+                           placeholder="Precio" min="0" step="0.01" />
+
+                    <button type="button" id="btnAgregarDetalleMobile" class="btn-touch btn-touch-primary">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Opciones avanzadas (se expanden con toggle) -->
+            <div id="opcionesAvanzadasMobile" class="hidden mt-1">
+                <div class="grid-2">
+                    <div class="form-group-mobile mb-1">
+                        <select id="selectBodegaMobile" class="form-control-mobile">
+                            <option value="">Bodega</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group-mobile mb-1">
+                        <select id="selectUnidadMobile" class="form-control-mobile">
+                            <option value="">Unidad</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-1 text-center">
+                    <button type="button" id="btnToggleAvanzadas" class="btn-touch btn-touch-secondary btn-touch-sm w-100">
+                        <i class="fas fa-chevron-up me-1"></i> Ocultar opciones
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botón para mostrar opciones avanzadas -->
+            <div class="mt-1 text-center" id="btnMostrarAvanzadasContainer">
+                <button type="button" id="btnMostrarAvanzadas" class="btn-touch btn-touch-secondary btn-touch-sm">
+                    <i class="fas fa-chevron-down me-1"></i> Más opciones
+                </button>
+            </div>
+        </div>
+
+        <!-- Botones de acción principales -->
+        <div class="mobile-card mt-2">
+            <div class="d-flex flex-column gap-2">
+                <!-- Checkbox para imprimir ticket -->
+                <div class="form-group-mobile">
+                    <div class="d-flex align-center justify-between">
+                        <label class="form-label-mobile mb-0">
+                            <i class="fas fa-print me-1"></i>
+                            Imprimir comprobante
+                        </label>
+                        <label class="checkbox-custom">
+                            <input type="checkbox" id="ImprimirTicketCheckbox" checked />
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                </div>
+
+                @if (Model.Id > 0 && Model.Estado == 0)
+                {
+                    <div class="d-flex gap-1">
+                        <button type="button" class="btn-touch btn-touch-success w-100" onclick="confirmarPreventa()">
+                            <i class="fas fa-check-circle me-1"></i>
+                            Confirmar Preventa
+                        </button>
+                        <button type="button" class="btn-touch btn-touch-danger w-100" onclick="cancelarPreventa()">
+                            <i class="fas fa-times-circle me-1"></i>
+                            Cancelar
+                        </button>
+                    </div>
+                }
+
+                <div class="d-flex gap-1">
+                    <button type="submit" class="btn-touch btn-touch-primary w-100">
+                        <i class="fas fa-save me-1"></i>
+                        @(Model.Id > 0 ? "Actualizar" : "Guardar") Preventa
+                    </button>
+
+                    <button type="button" class="btn-touch btn-touch-secondary w-100"
+                            onclick="location.href='@Url.Action("Index")'">
+                        <i class="fas fa-times me-1"></i>
+                        @(Model.Id > 0 ? "Volver" : "Cancelar")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Modal para seleccionar cliente -->
+    <div id="modalClientes" class="modal-mobile">
+        <div class="modal-content-mobile">
+            <div class="mobile-card mb-0">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-users"></i>
+                        Seleccionar Cliente
+                    </h3>
+                    <button type="button" onclick="cerrarModalClientes()" class="btn-touch btn-touch-danger btn-touch-sm">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="form-group-mobile">
+                    <input type="text" id="modalBuscarCliente" class="form-control-mobile"
+                           placeholder="Buscar cliente..." />
+                </div>
+
+                <div id="listaClientes" style="max-height: 300px; overflow-y: auto;">
+                    <!-- Lista de clientes dinámica -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loader Modal Compacto -->
+    <div class="modal fade" id="loaderModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center py-3">
+                    <div class="spinner-grow text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 mb-0">Procesando...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal PDF Compacto para Ticket -->
+<div class="modal fade" id="modalComprobante" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h5 class="modal-title">Comprobante de Preventa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" id="btnCerrarModal"></button>
+            </div>
+            <div class="modal-body p-2">
+                <iframe id="iframeComprobante" src="" width="100%" height="500px" style="border:0;"></iframe>
+            </div>
+            <div class="modal-footer py-1">
+                <button id="btnDescargarPDF" type="button" class="btn btn-success btn-sm">
+                    <i class="fas fa-download me-1"></i> Descargar
+                </button>
+                <button id="btnImprimirPDF" type="button" class="btn btn-primary btn-sm">
+                    <i class="fas fa-print me-1"></i> Imprimir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link href="~/lib/jqueryui/jquery-ui.min.css" rel="stylesheet" />
+<script src="~/lib/jqueryui/jquery-ui.min.js"></script>
+@section Scripts {
+    <script>
+        // Variables globales
+        let currentTab = 'tab-general';
+        let productosCount = @(Model.Detalles?.Count ?? 0);
+        let currentProducto = null;
+        let currentIndex = @(Model.Detalles?.Count ?? 0);
+
+        // Inicialización
+        $(document).ready(function () {
+            initTabs();
+            initProductos();
+            initEventListeners();
+            initToggleAvanzadas();
+            actualizarBadges();
+            calcularTotal();
+
+            // Si ya hay productos, mostrar indicador
+            if (productosCount > 0) {
+                $('[data-tab="tab-productos"]').addClass('has-products');
+            }
+
+            // Configurar checkbox para imprimir ticket
+            $('#ImprimirTicketCheckbox').change(function() {
+                $('#hiddenImprimirTicket').val($(this).is(':checked'));
+            });
+
+            // Cargar preferencia guardada
+            const savedPrevia = localStorage.getItem('preventa_imprimir_ticket');
+            if (savedPrevia === 'false') {
+                $('#ImprimirTicketCheckbox').prop('checked', false);
+                $('#hiddenImprimirTicket').val('false');
+            }
+
+            // Guardar preferencia al cambiar
+            $('#ImprimirTicketCheckbox').change(function() {
+                localStorage.setItem('preventa_imprimir_ticket', $(this).is(':checked'));
+            });
+        });
+
+        // Sistema de tabs
+        function initTabs() {
+            $('.tab-button').on('click', function() {
+                const tabId = $(this).data('tab');
+                cambiarTab(tabId);
+            });
+        }
+
+        function cambiarTab(tabId) {
+            $('.tab-content').removeClass('active');
+            $('.tab-button').removeClass('active');
+            $(`#${tabId}`).addClass('active');
+            $(`[data-tab="${tabId}"]`).addClass('active');
+            currentTab = tabId;
+
+            if (window.innerWidth < 768) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Toggle opciones avanzadas móvil
+        function initToggleAvanzadas() {
+            $('#btnMostrarAvanzadas').click(function() {
+                $('#opcionesAvanzadasMobile').removeClass('hidden');
+                $('#btnMostrarAvanzadasContainer').addClass('hidden');
+            });
+
+            $('#btnToggleAvanzadas').click(function() {
+                $('#opcionesAvanzadasMobile').addClass('hidden');
+                $('#btnMostrarAvanzadasContainer').removeClass('hidden');
+            });
+        }
+
+        // Gestión de productos
+        function initProductos() {
+            const urlAutoCompleteProducto = '@Url.Action("AutoCompleteProductoVenta", "Venta")';
+            const urlObtenerBodegasUnidadesProducto = '@Url.Action("ObtenerBodegasUnidadesProducto", "Venta")';
+
+            // Configurar autocomplete para DESKTOP
+            $("#inputProductoDesktop").autocomplete({
+                source: function(request, response) {
+                    $.ajax({
+                        url: urlAutoCompleteProducto,
+                        data: { query: request.term },
+                        dataType: "json",
+                        success: function(data) {
+                            response($.map(data, function(item) {
+                                return {
+                                    label: item.descripcion,
+                                    value: item.descripcion,
+                                    id: item.id,
+                                    precio: item.precio
+                                };
+                            }));
+                        }
+                    });
+                },
+                select: function(event, ui) {
+                    currentProducto = ui.item;
+                    $("#inputProductoDesktop").val(ui.item.value);
+                    $("#inputPrecioDesktop").val(ui.item.precio);
+                    cargarBodegasUnidades(ui.item.id, "desktop");
+                    return false;
+                },
+                minLength: 2
+            });
+
+            // Configurar autocomplete para MOBILE
+            $("#inputProductoMobile").autocomplete({
+                source: function(request, response) {
+                    $.ajax({
+                        url: urlAutoCompleteProducto,
+                        data: { query: request.term },
+                        dataType: "json",
+                        success: function(data) {
+                            response($.map(data, function(item) {
+                                return {
+                                    label: item.descripcion,
+                                    value: item.descripcion,
+                                    id: item.id,
+                                    precio: item.precio
+                                };
+                            }));
+                        }
+                    });
+                },
+                select: function(event, ui) {
+                    currentProducto = ui.item;
+                    $("#inputProductoMobile").val(ui.item.value);
+                    $("#inputPrecioMobile").val(ui.item.precio);
+                    cargarBodegasUnidades(ui.item.id, "mobile");
+                    $('#opcionesAvanzadasMobile').removeClass('hidden');
+                    $('#btnMostrarAvanzadasContainer').addClass('hidden');
+                    return false;
+                },
+                minLength: 2
+            });
+
+            // Evento para botones de agregar
+            $('#btnAgregarDetalleDesktop').click(function() {
+                agregarProducto("desktop");
+            });
+
+            $('#btnAgregarDetalleMobile').click(function() {
+                agregarProducto("mobile");
+            });
+        }
+
+        function cargarBodegasUnidades(idProducto, tipo) {
+            const urlObtenerBodegasUnidadesProducto = '@Url.Action("ObtenerBodegasUnidadesProducto", "Venta")';
+
+            $.ajax({
+                url: urlObtenerBodegasUnidadesProducto,
+                type: "GET",
+                data: { idProducto: idProducto },
+                dataType: "json",
+                success: function(data) {
+                    let bodegaSelect, unidadSelect;
+
+                    if (tipo === "desktop") {
+                        bodegaSelect = $("#selectBodegaDesktop");
+                        unidadSelect = $("#selectUnidadDesktop");
+                    } else {
+                        bodegaSelect = $("#selectBodegaMobile");
+                        unidadSelect = $("#selectUnidadMobile");
+                    }
+
+                    bodegaSelect.empty().append('<option value="">Bodega</option>');
+                    unidadSelect.empty().append('<option value="">Unidad</option>');
+
+                    if (data.bodegas && data.bodegas.length > 0) {
+                        $.each(data.bodegas, function(i, bodega) {
+                            bodegaSelect.append($('<option>', {
+                                value: bodega.id,
+                                text: bodega.nombre
+                            }));
+                        });
+                        bodegaSelect.val(data.bodegas[0].id);
+                    }
+
+                    if (data.unidades && data.unidades.length > 0) {
+                        $.each(data.unidades, function(i, unidad) {
+                            unidadSelect.append($('<option>', {
+                                value: unidad.id,
+                                text: unidad.value,
+                                'data-precio': unidad.precioUni
+                            }));
+                        });
+                        unidadSelect.val(data.unidades[0].id);
+
+                        const precioUnidad = unidadSelect.find('option:selected').data('precio');
+                        if (precioUnidad) {
+                            if (tipo === "desktop") {
+                                $("#inputPrecioDesktop").val(precioUnidad);
+                            } else {
+                                $("#inputPrecioMobile").val(precioUnidad);
+                            }
+                        }
+                    }
+
+                    unidadSelect.off('change').on('change', function() {
+                        const precio = $(this).find('option:selected').data('precio') || 0;
+                        if (tipo === "desktop") {
+                            $("#inputPrecioDesktop").val(precio);
+                        } else {
+                            $("#inputPrecioMobile").val(precio);
+                        }
+                    });
+                },
+                error: function() {
+                    mostrarAlerta("Error al cargar bodegas y unidades", 'danger');
+                }
+            });
+        }
+
+        function agregarProducto(tipo) {
+            let idProd, descripcion, idBodega, nombreBodega, idUnidad, nombreUnidad, cantidad, precio;
+
+            if (tipo === "desktop") {
+                idProd = currentProducto ? currentProducto.id : "";
+                descripcion = $("#inputProductoDesktop").val();
+                idBodega = $("#selectBodegaDesktop").val();
+                nombreBodega = $("#selectBodegaDesktop option:selected").text();
+                idUnidad = $("#selectUnidadDesktop").val();
+                nombreUnidad = $("#selectUnidadDesktop option:selected").text();
+                cantidad = parseFloat($("#inputCantidadDesktop").val()) || 1;
+                precio = parseFloat($("#inputPrecioDesktop").val()) || 0;
+            } else {
+                idProd = currentProducto ? currentProducto.id : "";
+                descripcion = $("#inputProductoMobile").val();
+                idBodega = $("#selectBodegaMobile").val();
+                nombreBodega = $("#selectBodegaMobile option:selected").text();
+                idUnidad = $("#selectUnidadMobile").val();
+                nombreUnidad = $("#selectUnidadMobile option:selected").text();
+                cantidad = parseFloat($("#inputCantidadMobile").val()) || 1;
+                precio = parseFloat($("#inputPrecioMobile").val()) || 0;
+            }
+
+            // Validaciones
+            if (!idProd || !descripcion) {
+                mostrarAlerta('Seleccione un producto válido', 'warning');
+                return;
+            }
+
+            if (!idBodega || idBodega === "") {
+                mostrarAlerta('Seleccione una bodega', 'warning');
+                return;
+            }
+
+            if (!idUnidad || idUnidad === "") {
+                mostrarAlerta('Seleccione una unidad', 'warning');
+                return;
+            }
+
+            if (cantidad <= 0) {
+                mostrarAlerta('La cantidad debe ser mayor a cero', 'warning');
+                return;
+            }
+
+            if (precio <= 0) {
+                mostrarAlerta('El precio debe ser mayor a cero', 'warning');
+                return;
+            }
+
+            const subtotal = cantidad * precio;
+            const index = currentIndex++;
+
+            const fila = `
+                <tr data-index="${index}">
+                    <td>
+                        <div class="d-flex flex-column">
+                            <strong>${descripcion}</strong>
+                            <small class="text-muted">Código: ${idProd}</small>
+                        </div>
+                        <input type="hidden" name="Detalles[${index}].IdProducto" value="${idProd}" />
+                        <input type="hidden" name="Detalles[${index}].NombreProducto" value="${descripcion}" />
+                    </td>
+                    <td>
+                        <div>${nombreBodega}</div>
+                        <input type="hidden" name="Detalles[${index}].IdBodega" value="${idBodega}" />
+                        <input type="hidden" name="Detalles[${index}].NombreBodega" value="${nombreBodega}" />
+                    </td>
+                    <td>
+                        <div>${nombreUnidad}</div>
+                        <input type="hidden" name="Detalles[${index}].IdUnidadMedida" value="${idUnidad}" />
+                        <input type="hidden" name="Detalles[${index}].NombreUnidadMedida" value="${nombreUnidad}" />
+                    </td>
+                    <td>
+                        <input type="number" name="Detalles[${index}].Cantidad"
+                               value="${cantidad}" class="form-control-mobile input-cantidad"
+                               min="0.01" step="0.01" />
+                    </td>
+                    <td>
+                        <input type="number" name="Detalles[${index}].Precio"
+                               value="${precio}" class="form-control-mobile input-precio"
+                               min="0" step="0.01" />
+                    </td>
+                    <td class="td-subtotal">
+                        ${subtotal.toFixed(2)}
+                    </td>
+                    <td>
+                        <button type="button" class="btn-touch btn-touch-danger btn-touch-sm btn-eliminar-detalle">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+            if ($('#empty-state').length) {
+                $('#empty-state').remove();
+            }
+            $('#detallePreventasBody').append(fila);
+            productosCount++;
+            limpiarFormularioProducto(tipo);
+            actualizarBadges();
+            calcularTotal();
+
+            // Solo cambia de tab en móvil
+            if (window.innerWidth < 768) {
+                cambiarTab('tab-productos');
+            }
+
+            mostrarAlerta('Producto agregado correctamente', 'success');
+        }
+
+        function limpiarFormularioProducto(tipo) {
+            if (tipo === "desktop") {
+                $("#inputProductoDesktop").val("");
+                $("#inputPrecioDesktop").val("");
+                $("#selectBodegaDesktop").empty().append('<option value="">Bodega</option>');
+                $("#selectUnidadDesktop").empty().append('<option value="">Unidad</option>');
+                $("#inputCantidadDesktop").val(1);
+                currentProducto = null;
+            } else {
+                $("#inputProductoMobile").val("");
+                $("#inputPrecioMobile").val("");
+                $("#selectBodegaMobile").empty().append('<option value="">Bodega</option>');
+                $("#selectUnidadMobile").empty().append('<option value="">Unidad</option>');
+                $("#inputCantidadMobile").val(1);
+                $('#opcionesAvanzadasMobile').addClass('hidden');
+                $('#btnMostrarAvanzadasContainer').removeClass('hidden');
+                currentProducto = null;
+            }
+        }
+
+        // Event listeners
+        function initEventListeners() {
+            $(document).on('click', '.btn-eliminar-detalle', function() {
+                $(this).closest('tr').remove();
+                productosCount = Math.max(0, productosCount - 1);
+                currentIndex--;
+
+                if (productosCount === 0) {
+                    $('#detallePreventasBody').html(`
+                        <tr id="empty-state">
+                            <td colspan="7" class="text-center py-4">
+                                <i class="fas fa-box-open fa-2x text-muted mb-2"></i>
+                                <p class="text-muted">No hay productos agregados</p>
+                            </td>
+                        </tr>
+                    `);
+                }
+
+                actualizarBadges();
+                calcularTotal();
+            });
+
+            $(document).on('input', '.input-cantidad, .input-precio', function() {
+                const $row = $(this).closest('tr');
+                recalcularFila($row);
+                calcularTotal();
+            });
+        }
+
+        // Cálculos
+        function recalcularFila($row) {
+            const cantidad = parseFloat($row.find('.input-cantidad').val()) || 0;
+            const precio = parseFloat($row.find('.input-precio').val()) || 0;
+            const subtotal = cantidad * precio;
+            $row.find('.td-subtotal').text(subtotal.toFixed(2));
+        }
+
+        function calcularTotal() {
+            let total = 0;
+            $('#detallePreventasBody tr:not(#empty-state)').each(function() {
+                const $row = $(this);
+                const cantidad = parseFloat($row.find('.input-cantidad').val()) || 0;
+                const precio = parseFloat($row.find('.input-precio').val()) || 0;
+                total += cantidad * precio;
+            });
+
+            $('#montoTotal').text(total.toFixed(2));
+            $('#Total').val(total.toFixed(2));
+            actualizarBadges();
+        }
+
+        function actualizarBadges() {
+            const total = parseFloat($('#Total').val()) || 0;
+            $('#tab-badge-productos').text(productosCount);
+            $('#contadorProductos').text(productosCount + ' items');
+
+            const $tabProductos = $('[data-tab="tab-productos"]');
+            if (productosCount > 0) {
+                $tabProductos.addClass('has-products');
+            } else {
+                $tabProductos.removeClass('has-products');
+            }
+        }
+
+        // Funciones para clientes
+        const urlBuscarClientes = '@Url.Action("BuscarClientesVenta", "Cliente")';
+
+        function abrirModalClientes() {
+            let filtro = $('#inputBuscarCliente').val() || "";
+            cargarClientes(filtro);
+            const $modal = $('#modalClientes');
+            $modal.addClass('active');
+            if ($modal.is(':hidden')) $modal.show();
+            $('#modalBuscarCliente').val('');
+        }
+
+        function cerrarModalClientes() {
+            const $modal = $('#modalClientes');
+            $modal.removeClass('active');
+            if ($modal.is(':visible')) $modal.hide();
+        }
+
+        function cargarClientes(filtro = "") {
+            const $lista = $('#listaClientes');
+            $lista.empty();
+
+            $.ajax({
+                url: urlBuscarClientes,
+                method: 'GET',
+                data: {
+                    Telefono: filtro,
+                    Nombre_Cliente_Like: filtro,
+                    Apellido_Cliente_Like: filtro,
+                    Estado_Like: 1
+                },
+                success: function (clientes) {
+                    if (!clientes || clientes.length === 0) {
+                        $lista.append('<div class="p-2 text-muted">No se encontraron clientes.</div>');
+                        return;
+                    }
+
+                    clientes.forEach(cliente => {
+                        const telefono = cliente.telefono ?? '';
+                        const email = cliente.email ?? '';
+                        const direccion = cliente.direccion ?? '';
+
+                        const item = `
+                            <div class="mobile-card mb-1 cliente-item"
+                                 data-id="${cliente.id}"
+                                 data-nombre="${(cliente.nombre ?? '')} ${(cliente.apellido ?? '')}".trim()
+                                 data-telefono="${telefono}"
+                                 data-email="${email}"
+                                 data-direccion="${direccion}">
+
+                                <div class="d-flex justify-between align-center">
+                                    <div>
+                                        <strong>${cliente.nombre ?? ''} ${cliente.apellido ?? ''}</strong>
+                                        <div class="text-muted small">${telefono || 'Sin teléfono'}</div>
+                                    </div>
+                                    <button type="button" class="btn-touch btn-touch-primary btn-touch-sm btn-seleccionar-cliente">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+
+                        $lista.append(item);
+                    });
+
+                    $('.btn-seleccionar-cliente').off('click').on('click', function () {
+                        const $card = $(this).closest('.cliente-item');
+                        seleccionarCliente($card);
+                        cerrarModalClientes();
+                    });
+
+                    $('#modalBuscarCliente').off('input').on('input', function () {
+                        const search = $(this).val().toLowerCase();
+                        $('.cliente-item').each(function () {
+                            $(this).toggle($(this).text().toLowerCase().includes(search));
+                        });
+                    });
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    console.error("Error cargando clientes:", textStatus, errorThrown, jqXHR.responseText);
+                    mostrarAlerta("Error cargando clientes: " + textStatus, 'danger');
+                }
+            });
+        }
+
+        function seleccionarCliente($card) {
+            const cliente = {
+                id: $card.data('id'),
+                nombre: $card.data('nombre'),
+                telefono: $card.data('telefono'),
+                email: $card.data('email'),
+                direccion: $card.data('direccion')
+            };
+
+            $('#hiddenIdCliente').val(cliente.id);
+            $('#inputBuscarCliente').val(cliente.nombre);
+            $('#inputClienteNombre').val(cliente.nombre);
+            $('#inputClienteTelefono').val(cliente.telefono);
+            $('#inputClienteEmail').val(cliente.email);
+            $('#inputClienteDireccion').val(cliente.direccion);
+
+            $('#clienteSeleccionado').removeClass('hidden');
+        }
+
+        // Utilidades
+        function mostrarAlerta(mensaje, tipo = 'info') {
+            $('.alert').remove();
+
+            const icon = tipo === 'success' ? 'fa-check-circle' :
+                        tipo === 'warning' ? 'fa-exclamation-triangle' :
+                        tipo === 'danger' ? 'fa-times-circle' : 'fa-info-circle';
+
+            const alerta = `
+                <div class="alert alert-${tipo} alert-dismissible fade show" role="alert"
+                     style="margin: 1rem; position: fixed; top: 80px; right: 1rem; z-index: 1050; min-width: 300px;">
+                    <i class="fas ${icon} me-2"></i>
+                    ${mensaje}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            $('body').append(alerta);
+            setTimeout(() => $('.alert').alert('close'), 4000);
+        }
+
+        // Funciones específicas de preventa
+        function confirmarPreventa() {
+            if (confirm('¿Está seguro de confirmar esta preventa?')) {
+                $('#Estado').val(1);
+                $('#formPreventa').submit();
+            }
+        }
+
+        function cancelarPreventa() {
+            if (confirm('¿Está seguro de cancelar esta preventa?')) {
+                $('#Estado').val(2);
+                $('#formPreventa').submit();
+            }
+        }
+
+        // Validación del formulario y manejo del ticket
+        $('#formPreventa').submit(function(e) {
+            e.preventDefault();
+
+            if (productosCount === 0) {
+                mostrarAlerta('Debe agregar al menos un producto', 'warning');
+                cambiarTab('tab-productos');
+                return;
+            }
+
+            const total = parseFloat($('#Total').val()) || 0;
+            if (total <= 0) {
+                mostrarAlerta('El total debe ser mayor a cero', 'warning');
+                return;
+            }
+
+            $('#loaderModal').modal('show');
+
+            $.ajax({
+                type: 'POST',
+                url: $(this).attr('action'),
+                data: $(this).serialize(),
+                success: function(data) {
+                    $('#loaderModal').modal('hide');
+
+                    if (data.success) {
+                        const imprimirTicket = $('#ImprimirTicketCheckbox').is(':checked');
+
+                        if (imprimirTicket && data.urlTicket) {
+                            // Mostrar el ticket en modal
+                            $('#iframeComprobante').attr('src', data.urlTicket);
+                            $('#modalComprobante').modal('show');
+
+                            // Configurar botones del modal
+                            $('#btnImprimirPDF').off('click').on('click', function() {
+                                document.getElementById('iframeComprobante').contentWindow.print();
+                            });
+
+                            $('#btnDescargarPDF').off('click').on('click', function() {
+                                const src = $('#iframeComprobante').attr('src');
+                                if (src) window.open(src, '_blank');
+                            });
+
+                            // Cuando se cierra el modal, redirigir a la lista
+                            $('#modalComprobante').off('hidden.bs.modal').on('hidden.bs.modal', function() {
+                                window.location.href = '@Url.Action("Index")';
+                            });
+                        } else {
+                            // Si no se imprime ticket, redirigir directamente
+                            mostrarAlerta('Preventa guardada exitosamente', 'success');
+                            setTimeout(function() {
+                                window.location.href = '@Url.Action("Index")';
+                            }, 1500);
+                        }
+                    } else {
+                        mostrarAlerta(data.message || 'Error al procesar la preventa', 'danger');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#loaderModal').modal('hide');
+                    mostrarAlerta('Error de conexión con el servidor: ' + error, 'danger');
+                }
+            });
+        });
+    </script>
+}

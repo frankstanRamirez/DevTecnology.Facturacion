@@ -1,0 +1,36 @@
+﻿@model TurnoCajaMantDTO
+
+<div class="row mt-3">
+    <div class="col-md-6" id="montoAperturaRow">
+        <label asp-for="MontoApertura" class="form-label"></label>
+        <input asp-for="MontoApertura" id="MontoApertura" class="form-control" type="number" step="0.01" />
+        <span asp-validation-for="MontoApertura" class="text-danger"></span>
+    </div>
+
+    <partial name="_DesgloseDenominaciones" model="Model" for-esAbrirTurno="true" for-esCerrarTurno="false" />
+
+</div>
+<div class="mt-4 border rounded p-3 bg-gray-200">
+    <h6 class="px-2 text-black mb-3 fw-bold">Resumen de Apertura</h6>
+    <div class="row">
+        <div class="col-md-6 mb-md-0">
+            <label class="text-muted mb-1">Fecha de Apertura</label>
+            <input type="text" class="form-control-plaintext p-0 m-0" value="@Model.FechaApertura.ToString("dd/MM/yyyy HH:mm")" readonly />
+        </div>
+        <div class="col-md-6">
+            <label class="text-muted">Fondo Inicial:</label>
+            <h5><span id="fondoInicialSpan" class="text-success">$@Model.MontoApertura.ToString("N2")</span></h5>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("MontoApertura")?.addEventListener("input", function(e){
+        const valor = parseFloat(e.target.value) || 0;
+        document.getElementById("fondoInicialSpan").textContent = `$${valor.toFixed(2)}`;
+    });
+
+    @* Indicamos al partial de desglose que es apertura *@
+    ViewData["EsAbrirTurno"] = true;
+    ViewData["EsCerrarTurno"] = false;
+</script>

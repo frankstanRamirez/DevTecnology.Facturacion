@@ -1,0 +1,121 @@
+﻿@model IEnumerable<ClienteTelefonoMantDTO>
+@{
+    ClienteTelefonoMantDTO modelValid = new ClienteTelefonoMantDTO();
+}
+<div class="col-md-5">
+    <table id="tb_ClienteTelefonos" class="table table-bordered" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Telefonos</th>
+                <th style="text-align:right">
+                    @if (ViewBag.ActionsUI.Accion != 3 && ViewBag.ActionsUI.Accion != 4)
+                    {
+                        <button id="btnNuevo_ClienteTelefonos" title="Agregar" class="btn btn-success btn-sm w-100 w-sm-auto mb-2 mb-sm-0 mx-sm-1" type="button">
+                            <i class="fa fa-user-plus"></i>
+                        </button>
+                    }
+                </th>
+            </tr>
+        </thead>
+        <tbody id="tbBody_ClienteTelefonos" data-namelist="Telefono">
+            <tr id="tbTrClone_ClienteTelefonos" style="display:none">
+                <td style="display:none"><input type="hidden" class="form-control" data-nameprop="Id" /></td>
+                <td style="display:none"><input type="hidden" class="form-control" data-nameprop="IdCliente" /></td>
+                <td style="display:none"><input type="hidden" class="form-control" value="1" data-nameprop="Accion_aux" /></td>
+                <td>
+                    <input asp-for="@modelValid.Telefono" class="form-control" data-nameprop="Telefono">
+                    <span asp-validation-for="@modelValid.Telefono" class="text-danger"></span>
+                </td>
+                <td>
+                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-end">
+                        <button data-eliminartbitem class="btn btn-danger btn-sm w-100 w-sm-auto mb-2 mb-sm-0 mx-sm-1" type="button" title="Quitar">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            @if (Model != null)
+            {
+                foreach (var item in Model)
+                {
+                    <tr data-list="disabled" data-listkey="@item.Id">
+                        <td style="display:none"><input type="hidden" class="form-control" data-nameprop="Id" value="@item.Id" /></td>
+                        <td style="display:none"><input type="hidden" class="form-control" value="0" data-nameprop="Accion_aux" /></td>
+                        <td style="display:none"><input type="hidden" class="form-control" disabled data-nameprop="IdCliente" value="@item.IdCliente" /></td>
+                        <td>
+                            <input asp-for="@item.Telefono" class="form-control" disabled data-nameprop="Telefono" value="@item.Telefono" data-tbvalue="@item.Telefono" required>
+                            <span asp-validation-for="@item.Telefono" class="text-danger"></span>
+                        </td>
+                        <td>
+                            @if (ViewBag.ActionsUI.Accion != 3 && ViewBag.ActionsUI.Accion != 4)
+                            {
+                                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-end">
+                                    <button data-btnkey="@item.Id" onclick="modificarFila_ClienteTelefonos(this)" class="btn btn-info btn-sm w-100 w-sm-auto mb-2 mb-sm-0 mx-sm-1" type="button" title="Editar">
+                                        <i class="fa fa-user-edit"></i>
+                                    </button>
+                                    @if (ViewBag.ActionsUI.Accion == 1 || ViewBag.ActionsUI.Accion == 2)
+                                    {
+                                        <button data-btnkey="@item.Id" onclick="eliminarFila_ClienteTelefonos(this)" class="btn btn-danger btn-sm w-100 w-sm-auto mb-2 mb-sm-0 mx-sm-1" type="button" title="Quitar">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(function () {
+        $("#btnNuevo_ClienteTelefonos").click(function () {
+            let tr = document.createElement("tr");
+            tr.setAttribute("data-list", "active");
+            document.querySelector("#tbBody_ClienteTelefonos").appendChild(tr);
+            tr.innerHTML = document.querySelector("#tbTrClone_ClienteTelefonos").outerHTML;
+            $(tr).find("button[data-eliminartbitem]").click(function () {
+                $(tr).remove();
+            });
+        });
+        eventsValidForm.push(() => {
+            var nameList = $("#tbBody_ClienteTelefonos").attr("data-namelist");
+            var index = -1;
+            $("#tbBody_ClienteTelefonos tr[data-list='active']").each(function () {
+                index++;
+                $(this).find("*[data-nameprop]").each(function () {
+                    var nameProp = $(this).attr("data-nameprop");
+                    var name = nameList + "[" + index + "]." + nameProp;
+                    $(this).attr("name", name);
+                });
+            });
+        });
+    });
+    function modificarFila_ClienteTelefonos(pBtn) {
+        var fila = $("#tbBody_ClienteTelefonos tr[data-listkey='" + $(pBtn).attr("data-btnkey") + "']");
+        var status = $(fila).attr("data-list");
+        if (status == "disabled") {
+            $(fila).attr("data-list", "active");
+            $(fila).find("*[data-nameprop]").removeAttr("disabled");
+            $(fila).find("*[data-nameprop='Accion_aux']").val("2");
+        }
+        else if (status == "active") {
+            $(fila).attr("data-list", "disabled");
+
+            $(fila).find("*[data-nameprop]").attr("disabled", "disabled");
+            $(fila).find("*[data-nameprop='Accion_aux']").val("0");
+            $(fila).find("*[name]").attr("name", "");
+            $(fila).find("*[data-tbvalue]").each(function () {
+                $(this).val($(this).attr("data-tbvalue"));
+            });
+        }
+    }
+    function eliminarFila_ClienteTelefonos(pBtn) {
+        var fila = $("#tbBody_ClienteTelefonos tr[data-listkey='" + $(pBtn).attr("data-btnkey") + "']");
+        $(fila).hide();
+        $(fila).attr("data-list", "active");
+        $(fila).find("*[data-nameprop='Accion_aux']").val("3");
+    }
+</script>

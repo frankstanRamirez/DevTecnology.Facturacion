@@ -1,0 +1,1277 @@
+﻿@model IEnumerable<VentaMantDTO>
+@{
+    ViewData["Title"] = "Buscar Venta";
+    var tipoSeleccionado = ViewBag.Venta_Tipo_Like?.ToString();
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<style>
+    /* Base mobile-first */
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #6c757d;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --light-bg: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    /* Layout principal */
+    .venta-index-container {
+        min-height: 100vh;
+        background-color: #f5f7fb;
+        padding: 0;
+    }
+
+    /* Header sticky */
+    .venta-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        padding: 1rem;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        margin-bottom: 1rem;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .header-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .header-title i {
+            color: var(--primary-color);
+        }
+
+    /* Mobile Cards */
+    .mobile-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+    /* Formularios mobile-friendly */
+    .form-group-mobile {
+        margin-bottom: 1rem;
+    }
+
+    .form-label-mobile {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: #495057;
+    }
+
+    .form-control-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+    }
+
+        .form-control-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    /* Botones optimizados para touch */
+    .btn-touch {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        cursor: pointer;
+        text-decoration: none !important;
+    }
+
+    .btn-touch-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .btn-touch-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+            color: white;
+        }
+
+    .btn-touch-success {
+        background: var(--success-color);
+        color: white;
+    }
+
+        .btn-touch-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+            color: white;
+        }
+
+    .btn-touch-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+        .btn-touch-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+            color: white;
+        }
+
+    /* Action buttons */
+    .btn-action {
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 36px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-decoration: none !important;
+    }
+
+    .btn-action-warning {
+        background: rgba(243, 156, 18, 0.1);
+        color: var(--warning-color);
+        border: 1px solid rgba(243, 156, 18, 0.2);
+    }
+
+        .btn-action-warning:hover {
+            background: var(--warning-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(243, 156, 18, 0.2);
+        }
+
+    .btn-action-info {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+        border: 1px solid rgba(52, 152, 219, 0.2);
+    }
+
+        .btn-action-info:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+        }
+
+    .btn-action-danger {
+        background: rgba(231, 76, 60, 0.1);
+        color: var(--danger-color);
+        border: 1px solid rgba(231, 76, 60, 0.2);
+    }
+
+        .btn-action-danger:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.2);
+        }
+
+    /* Tablas responsive */
+    .table-responsive-mobile {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius-sm);
+        background: white;
+        box-shadow: var(--shadow);
+    }
+
+    .table-mobile {
+        min-width: 600px;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .table-mobile thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .table-mobile th {
+            font-weight: 600;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-mobile td {
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table-mobile tr:hover td {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .table-mobile tr:last-child td {
+            border-bottom: none;
+        }
+
+    /* Mobile list cards */
+    .mobile-list-card {
+        background: white;
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        transition: all 0.2s;
+        display: none; /* Ocultas por defecto, se mostrarán con JS */
+    }
+
+        .mobile-list-card.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .mobile-list-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: var(--primary-color);
+        }
+
+    .venta-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 0.5rem;
+    }
+
+    .venta-correlativo {
+        font-weight: 600;
+        color: var(--primary-color);
+        font-size: 1rem;
+    }
+
+    .venta-fecha {
+        font-size: 0.85rem;
+        color: var(--secondary-color);
+        background: var(--light-bg);
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        white-space: nowrap;
+    }
+
+    .venta-details {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .venta-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6c757d;
+    }
+
+        .venta-detail-item i {
+            color: var(--primary-color);
+            width: 16px;
+        }
+
+    .venta-total {
+        font-weight: 600;
+        color: var(--success-color);
+        font-size: 1rem;
+    }
+
+    .venta-estado {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+
+    .venta-anulada {
+        background: rgba(231, 76, 60, 0.1);
+        color: var(--danger-color);
+    }
+
+    .venta-activa {
+        background: rgba(46, 204, 113, 0.1);
+        color: var(--success-color);
+    }
+
+    .venta-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* Badge para estados */
+    .badge-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Search form */
+    .search-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    /* No results */
+    .no-results {
+        text-align: center;
+        padding: 2rem;
+        color: #6c757d;
+        display: none;
+    }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border-color);
+        }
+
+        .no-results.active {
+            display: block;
+        }
+
+    /* Tipo venta badges */
+    .tipo-contado {
+        background: rgba(46, 204, 113, 0.1);
+        color: var(--success-color);
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .tipo-credito {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Paginación móvil */
+    .mobile-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding: 1rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .pagination-info {
+        font-size: 0.85rem;
+        color: var(--secondary-color);
+        margin: 0 0.5rem;
+    }
+
+    /* Media Queries para Tablet */
+    @@media (min-width: 768px) {
+        .venta-index-container {
+            padding: 1.5rem;
+        }
+
+        .venta-header {
+            position: relative;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-card {
+            padding: 1.5rem;
+        }
+
+        .search-form-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .venta-details {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .mobile-pagination {
+            display: none; /* Ocultar paginación móvil en tablet/desktop */
+        }
+    }
+
+    /* Media Queries para Desktop */
+    @@media (min-width: 1024px) {
+        .venta-index-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+    }
+
+    /* Utilidades */
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-center {
+        align-items: center;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .gap-1 {
+        gap: 0.5rem;
+    }
+
+    .gap-2 {
+        gap: 1rem;
+    }
+
+    .mb-1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 1rem;
+    }
+
+    .mt-2 {
+        margin-top: 1rem;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .text-end {
+        text-align: right;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    /* Alerts mejorados */
+    .alert-mobile {
+        padding: 1rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+    }
+
+    /* Animations */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.3s ease;
+    }
+
+   /*  @@media (max-width: 767px) {
+        #mobile-cards-container {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .mobile-list-card {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+    } */
+</style>
+
+@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+{
+    <script>
+        alert("@ViewBag.ErrorMessage");
+    </script>
+}
+
+<div class="venta-index-container">
+    <!-- Header con título -->
+    <div class="venta-header">
+        <div class="header-content">
+            <h5 class="header-title">
+                <i class="fas fa-shopping-cart"></i>
+                Buscar Ventas
+            </h5>
+            @Html.ActionLinkIfPermiso(
+            "➕ Nueva Venta",
+                        "Create",
+                        new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO },
+                        new { @class = "btn-touch btn-touch-success" },
+                        "CREAR_VENTA"
+                        )
+        </div>
+    </div>
+
+    <!-- Card de búsqueda -->
+    <div class="mobile-card animate-fade-in">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-search"></i>
+                Buscar Ventas
+            </h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="search-form-grid">
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-hashtag"></i> Correlativo
+                    </label>
+                    <input type="text" class="form-control-mobile"
+                           name="Venta_Corrlativo_Like"
+                           value="@ViewBag.Venta_Corrlativo_Like"
+                           placeholder="Ej: V00123" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-calendar-alt"></i> Fecha Inicio
+                    </label>
+                    <input type="date" name="FechaInicio"
+                           class="form-control-mobile"
+                           value="@ViewBag.FechaInicio" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-calendar-alt"></i> Fecha Final
+                    </label>
+                    <input type="date" name="FechaFinal"
+                           class="form-control-mobile"
+                           value="@ViewBag.FechaFinal" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-credit-card"></i> Tipo de Venta
+                    </label>
+                    <select name="Venta_Tipo_Like" class="form-control-mobile">
+                        <option value="">-- Seleccione --</option>
+                        <option value="1" selected="@(tipoSeleccionado == "1")">💵 Contado</option>
+                        <option value="2" selected="@(tipoSeleccionado == "2")">💳 Crédito</option>
+                    </select>
+                </div>
+
+                <div class="form-group-mobile d-flex align-center">
+                    <button type="submit" class="btn-touch btn-touch-primary w-100">
+                        <i class="fas fa-search me-1"></i>
+                        Buscar
+                    </button>
+                </div>
+                
+                <div class="form-group-mobile d-flex align-center">
+                    <button type="submit" class="btn-touch btn-touch-secondary w-100" formtarget="_blank" formaction="@Url.Action("ExportarPdf")">
+                        <i class="fas fa-file-pdf me-1"></i>
+                        Generar Reporte
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Card de resultados -->
+    <div class="mobile-card animate-fade-in">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-list"></i>
+                Listado de Ventas
+                <span class="badge-status" style="background: var(--light-bg); color: var(--secondary-color);">
+                    @Model.Count() registros
+                </span>
+            </h3>
+        </div>
+        <div class="card-body">
+            <!-- Contenedor para tarjetas móviles con paginación -->
+            <div id="mobile-cards-container" class="d-block d-md-none">
+                <!-- Las tarjetas se generarán dinámicamente con JavaScript -->
+            </div>
+
+            <!-- Vista de escritorio (tabla) -->
+            <div class="d-none d-md-block">
+                <div class="table-responsive-mobile">
+                    <table id="tbVentas" class="table-mobile">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag me-1"></i>Correlativo</th>
+                                <th><i class="fas fa-calendar me-1"></i>Fecha</th>
+                                <th><i class="fas fa-user me-1"></i>Cliente</th>
+                                <th><i class="fas fa-money-bill-wave me-1"></i>Tipo</th>
+                                <th class="text-end"><i class="fas fa-dollar-sign me-1"></i>Total</th>
+                                <th class="text-end"><i class="fas fa-tag me-1"></i>Estado</th>
+                                <th class="text-center"><i class="fas fa-cogs me-1"></i>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var venta in Model)
+                            {
+                                <tr data-venta-id="@venta.Id">
+                                    <td>
+                                        <span class="badge-status" style="background: rgba(67, 97, 238, 0.1); color: var(--primary-color);">
+                                            @venta.Correlativo
+                                        </span>
+                                    </td>
+                                    <td class="fw-medium">@venta.FechaVenta.ToString("yyyy-MM-dd")</td>
+                                    <td>@(venta.Cliente?.Nombre ?? "Anónimo")</td>
+                                    <td>
+                                        <span class="@(venta.CondicionOperacion == 1 ? "tipo-contado" : "tipo-credito")">
+                                            @if (venta.CondicionOperacion == 1)
+                                            {
+                                                <i class="fas fa-money-bill-wave me-1"></i>
+                                                
+                                                                                    }
+                                            else
+                                            {
+                                                <i class="fas fa-credit-card me-1"></i>
+                                                
+                                                                                }
+                                        </span>
+                                    </td>
+                                    <td class="text-end fw-bold" style="color: var(--success-color);">
+                                        @venta.MontoTotalOperacion.ToString("C")
+                                    </td>
+                                    <td class="text-end">
+                                        @if (venta.Invalidacion == 0)
+                                        {
+                                            <span class="venta-estado venta-activa">
+                                                <i class="fas fa-check-circle me-1"></i>Activa
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="venta-estado venta-anulada">
+                                                <i class="fas fa-ban me-1"></i>Anulada
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-1 justify-content-center">
+                                            @if (venta.Invalidacion == 0 && User.HasClaim("Permiso", "ANULAR_VENTA"))
+                                            {
+                                                <button type="button"
+                                                        class="btn-action btn-action-warning btn-anular-venta"
+                                                        data-id="@venta.Id"
+                                                        title="Anular Venta">
+                                                    <i class="fas fa-ban"></i>
+                                                    <span class="d-none d-lg-inline">Anular</span>
+                                                </button>
+                                            }
+
+                                            @if (venta.TieneDTE)
+                                            {
+                                                <imprimir-documento venta-id="@venta.Id" class="btn-action btn-action-info">
+                                                    <i class="fas fa-print"></i>
+                                                    <span class="d-none d-lg-inline">DTE</span>
+                                                </imprimir-documento>
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Action("ImprimirTicket", "Venta", new { id = venta.Id })"
+                                                   class="btn-action btn-action-info"
+                                                   target="_blank"
+                                                   title="Imprimir Ticket">
+                                                    <i class="fas fa-print"></i>
+                                                    <span class="d-none d-lg-inline">Ticket</span>
+                                                </a>
+                                            }
+                                            @if (!venta.TieneFacturaElectronica && venta.Invalidacion == 0)
+                                            {
+                                                <a href="@Url.Action("GuardarFacturaElectronicaContigencia", new { id = venta.Id })"
+                                                   target="_blank"
+                                                   class="btn btn-primary btn-sm">
+                                                    Contingencia
+                                                </a>
+                                            }
+
+                                           
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paginación móvil (se mostrará solo en móvil) -->
+        <div id="mobile-pagination" class="mobile-pagination d-none">
+            <button id="prev-page" class="btn-action btn-action-info" disabled>
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span id="page-info" class="pagination-info">Página 1 de 1</span>
+            <button id="next-page" class="btn-action btn-action-info" disabled>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+@* Token anti-forgery oculto para AJAX *@
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Datos de las ventas para usar en la paginación móvil
+            var ventasData = [
+                @foreach (var venta in Model)
+                {
+                        var clienteNombre = venta.Cliente?.Nombre ?? "Anónimo";
+                        clienteNombre = clienteNombre.Replace("\"", "\\\"").Replace("'", "\\'");
+
+                        <text>
+                        {
+                            id: @venta.Id,
+                            correlativo: "@Html.Raw(venta.Correlativo)",
+                            fecha: "@venta.FechaVenta.ToString("yyyy-MM-dd")",
+                            cliente: "@Html.Raw(clienteNombre)",
+                            tipoVenta: @venta.CondicionOperacion,
+                            total: @venta.MontoTotalOperacion,
+                            invalidacion: @venta.Invalidacion,
+                            tieneFacturaElectronica: @(venta.TieneFacturaElectronica ? "true" : "false"),
+                            tieneDTE: @(venta.TieneDTE ? "true" : "false"),
+                            tienePermisoAnular: @(User.HasClaim("Permiso", "ANULAR_VENTA") ? "true" : "false")
+                        },
+                        </text>
+                }
+            ];
+
+            // Detectar si es móvil
+            var isMobile = window.innerWidth < 768;
+
+            // Variables para paginación móvil
+            var currentPage = 1;
+            var itemsPerPage = 5;
+            var totalPages = Math.ceil(ventasData.length / itemsPerPage);
+
+            // FUNCIÓN PRINCIPAL: Mostrar/ocultar vista según dispositivo
+            function toggleViewByDevice() {
+                if (isMobile) {
+                    console.log('Vista móvil detectada - Registros:', ventasData.length);
+
+                    // Ocultar tabla de escritorio
+                    $('.d-none.d-md-block').hide();
+
+                    // Mostrar contenedor móvil
+                    $('#mobile-cards-container').show();
+                    $('#mobile-cards-container').css('display', 'block');
+
+                    // Mostrar paginación móvil si es necesario
+                    if (totalPages > 1) {
+                        $('#mobile-pagination').removeClass('d-none');
+                        $('#mobile-pagination').css('display', 'flex');
+                    }
+
+                    // Generar primera página
+                    showMobilePage(1);
+                } else {
+                    // Mostrar tabla de escritorio
+                    $('.d-none.d-md-block').show();
+
+                    // Ocultar contenedor móvil
+                    $('#mobile-cards-container').hide();
+                    $('#mobile-pagination').addClass('d-none');
+                }
+            }
+
+            // Inicializar DataTable para escritorio
+            var desktopTable = $('#tbVentas').DataTable({
+                paging: true,
+                pageLength: 10,
+                searching: false,
+                ordering: true,
+                order: [[1, 'desc']],
+                lengthChange: true,
+                lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                language: {
+                    url: '/es-ES.json',
+                    lengthMenu: "Mostrar _MENU_ ventas",
+                    zeroRecords: "No se encontraron ventas",
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ ventas",
+                    infoEmpty: "Mostrando 0 a 0 de 0 ventas",
+                    infoFiltered: "(filtrado de _MAX_ ventas totales)",
+                    paginate: {
+                        first: "Primero",
+                        last: "Último",
+                        next: "Siguiente",
+                        previous: "Anterior"
+                    }
+                },
+                responsive: true,
+                columnDefs: [
+                    {
+                        orderable: true,
+                        targets: [0, 1, 2, 3, 4, 5]
+                    },
+                    {
+                        orderable: false,
+                        targets: [6]
+                    }
+                ],
+                initComplete: function() {
+                    $('.dataTables_wrapper').addClass('animate-fade-in');
+
+                    // Personalizar controles de DataTable
+                    $('.dataTables_length select').addClass('form-control-mobile').css({
+                        'width': 'auto',
+                        'display': 'inline-block'
+                    });
+
+                    $('.dataTables_paginate .paginate_button').addClass('btn-action');
+
+                    // Solo inicializar vista móvil si es necesario
+                    if (isMobile) {
+                        toggleViewByDevice();
+                    }
+                }
+            });
+
+            // Función para generar tarjeta móvil
+            function generateMobileCard(venta) {
+                var tipoClass = venta.tipoVenta == 1 ? 'tipo-contado' : 'tipo-credito';
+                var tipoText = venta.tipoVenta == 1 ? 'Contado' : 'Crédito';
+                var estadoClass = venta.invalidacion == 0 ? 'venta-activa' : 'venta-anulada';
+                var estadoText = venta.invalidacion == 0 ? 'Activa' : 'Anulada';
+                var accionesHTML = '';
+                    if (venta.invalidacion == 0 && venta.tienePermisoAnular) {
+                        accionesHTML += `
+                            <button type="button"
+                                    class="btn-action btn-action-warning btn-anular-venta"
+                                    data-id="${venta.id}"
+                                    title="Anular Venta">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                        `;
+                    }
+                    if (venta.tieneDTE) {
+                        accionesHTML += `
+                            <a href="@Url.Action("ImprimirTicketDTE", "FE")?id=${venta.id}"
+                               class="btn-action btn-action-info btn-imprimir-dte"
+                               data-id="${venta.id}"
+                               target="_blank"
+                               title="Imprimir DTE">
+                                <i class="fas fa-print"></i>
+                                <span class="d-none d-lg-inline">DTE</span>
+                            </a>
+                        `;
+                    } else {
+                        accionesHTML += `
+                            <a href="@Url.Action("ImprimirTicket", "Venta")?id=${venta.id}"
+                               class="btn-action btn-action-info"
+                               target="_blank"
+                               title="Imprimir Ticket">
+                                <i class="fas fa-print"></i>
+                            </a>
+                        `;
+                    }
+                           if (!venta.tieneFacturaElectronica && venta.invalidacion === 0) {
+            accionesHTML += `
+                <a href="@Url.Action("GuardarFacturaElectronicaContigencia", "Venta")?id=${venta.id}"
+                   target="_blank"
+                   class="btn-action btn-action-primary"
+                   title="Contingencia">
+                    <i class="fas fa-file-invoice"></i>
+                </a>
+            `;
+        }
+
+
+
+                return `
+                    <div class="mobile-list-card" data-venta-id="${venta.id}"
+                         style="display: block !important; opacity: 1 !important; visibility: visible !important;">
+                        <div class="venta-info-row">
+                            <div class="venta-correlativo">
+                                <i class="fas fa-receipt me-1"></i>
+                                ${venta.correlativo}
+                            </div>
+                            <div class="venta-fecha">
+                                ${venta.fecha}
+                            </div>
+                        </div>
+
+                        <div class="venta-details">
+                            <div class="venta-detail-item">
+                                <i class="fas fa-user"></i>
+                                <span>${venta.cliente}</span>
+                            </div>
+                            <div class="venta-detail-item">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span class="${tipoClass}">${tipoText}</span>
+                            </div>
+                            <div class="venta-detail-item">
+                                <i class="fas fa-dollar-sign"></i>
+                                <span class="venta-total">${formatCurrency(venta.total)}</span>
+                            </div>
+                            <div class="venta-detail-item">
+                                <i class="fas fa-tag"></i>
+                                <span class="venta-estado ${estadoClass}">${estadoText}</span>
+                            </div>
+                        </div>
+
+                        <div class="venta-actions">
+                            ${accionesHTML}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Función para formatear moneda
+            function formatCurrency(amount) {
+                return '$' + parseFloat(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+            }
+
+            // Función para mostrar página específica en móvil
+            function showMobilePage(page) {
+                console.log('Mostrando página móvil:', page, 'de', totalPages);
+
+                var container = $('#mobile-cards-container');
+                container.empty();
+
+                var startIndex = (page - 1) * itemsPerPage;
+                var endIndex = Math.min(startIndex + itemsPerPage, ventasData.length);
+
+                if (ventasData.length === 0) {
+                    container.html(`
+                        <div class="no-results active">
+                            <i class="fas fa-shopping-cart"></i>
+                            <p class="mb-0">No se encontraron ventas</p>
+                        </div>
+                    `);
+                    $('#mobile-pagination').addClass('d-none');
+                    return;
+                }
+
+                console.log('Mostrando registros del', startIndex + 1, 'al', endIndex);
+
+                // Mostrar tarjetas SOLO de la página actual
+                for (var i = startIndex; i < endIndex; i++) {
+                    var card = generateMobileCard(ventasData[i]);
+                    container.append(card);
+                }
+
+                // Asegurar que todas las tarjetas sean visibles
+                container.find('.mobile-list-card').css({
+                    'display': 'block',
+                    'opacity': '1',
+                    'visibility': 'visible'
+                });
+
+                // Actualizar controles de paginación
+                updateMobilePagination(page);
+
+                // Mostrar/ocultar paginación según sea necesario
+                if (totalPages > 1) {
+                    $('#mobile-pagination').removeClass('d-none');
+                    $('#mobile-pagination').css('display', 'flex');
+                } else {
+                    $('#mobile-pagination').addClass('d-none');
+                }
+            }
+
+            // Función para actualizar controles de paginación móvil
+            function updateMobilePagination(page) {
+                currentPage = page;
+                totalPages = Math.ceil(ventasData.length / itemsPerPage);
+
+                // Actualizar información de página
+                $('#page-info').text(`Página ${page} de ${totalPages}`);
+
+                // Habilitar/deshabilitar botones
+                $('#prev-page').prop('disabled', page === 1);
+                $('#next-page').prop('disabled', page === totalPages);
+
+                // Asegurar visibilidad de los botones
+                if (totalPages > 1) {
+                    $('#prev-page').show();
+                    $('#next-page').show();
+                }
+            }
+
+            // Event listeners para paginación móvil
+            $('#prev-page').on('click', function() {
+                if (currentPage > 1) {
+                    showMobilePage(currentPage - 1);
+                    $('html, body').animate({
+                        scrollTop: $('#mobile-cards-container').offset().top - 20
+                    }, 300);
+                }
+            });
+
+            $('#next-page').on('click', function() {
+                if (currentPage < totalPages) {
+                    showMobilePage(currentPage + 1);
+                    $('html, body').animate({
+                        scrollTop: $('#mobile-cards-container').offset().top - 20
+                    }, 300);
+                }
+            });
+
+            // Redimensionar ventana
+            $(window).resize(function() {
+                var newIsMobile = window.innerWidth < 768;
+
+                // Solo reaccionar si cambia el estado móvil/escritorio
+                if (newIsMobile !== isMobile) {
+                    isMobile = newIsMobile;
+                    toggleViewByDevice();
+
+                    if (isMobile) {
+                        console.log('Cambiando a vista móvil');
+                    } else {
+                        console.log('Cambiando a vista escritorio');
+                    }
+                }
+            });
+
+            // Tooltips
+            const tooltipTriggerList = document.querySelectorAll('[title]');
+            [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
+
+            // Anular venta con SweetAlert y AJAX (para ambas vistas)
+            $(document).on('click', '.btn-anular-venta', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const ventaId = $(this).data('id');
+                const token = $('input[name="__RequestVerificationToken"]').val();
+
+                Swal.fire({
+                    title: '¿Anular venta?',
+                    text: "Esta acción no se puede deshacer.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, anular',
+                    cancelButtonText: 'Cancelar',
+                    reverseButtons: true,
+                    confirmButtonColor: '#f39c12',
+                    cancelButtonColor: '#6c757d'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("AnularVenta", "Venta")',
+                            type: 'POST',
+                            data: { id: ventaId, __RequestVerificationToken: token },
+                            beforeSend: function() {
+                                Swal.fire({
+                                    title: 'Anulando...',
+                                    text: 'Por favor espere',
+                                    allowOutsideClick: false,
+                                    didOpen: () => {
+                                        Swal.showLoading()
+                                    }
+                                });
+                            },
+                            success: function () {
+                                Swal.fire({
+                                    title: '¡Venta anulada!',
+                                    icon: 'success',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then(() => location.reload());
+                            },
+                            error: function (xhr) {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: xhr.responseText || 'No se pudo anular la venta.',
+                                    icon: 'error'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Resaltar elementos al pasar el mouse
+            $('#tbVentas tbody tr, .mobile-list-card').hover(
+                function () {
+                    if (!$(this).is('.mobile-list-card')) {
+                        $(this).css('cursor', 'pointer');
+                    }
+                    $(this).addClass('hover-active');
+                },
+                function () {
+                    $(this).removeClass('hover-active');
+                }
+            );
+
+            // Añadir estilo CSS para hover y visibilidad móvil
+            $('<style>').text(`
+                #tbVentas tbody tr.hover-active td {
+                    background-color: rgba(67, 97, 238, 0.1) !important;
+                }
+                .mobile-list-card.hover-active {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    border-color: var(--primary-color);
+                }
+
+                /* VISIBILIDAD MÓVIL - IMPORTANTE */
+                @@media (max-width: 767px) {
+                    #mobile-cards-container {
+                        display: block !important;
+                    }
+
+                    .mobile-list-card {
+                        display: block !important;
+                        opacity: 1 !important;
+                        visibility: visible !important;
+                    }
+
+                    #mobile-pagination:not(.d-none) {
+                        display: flex !important;
+                    }
+                }
+
+                /* Estilos personalizados para DataTable */
+                .dataTables_wrapper {
+                    margin-top: 1rem;
+                }
+                .dataTables_length,
+                .dataTables_filter,
+                .dataTables_info,
+                .dataTables_paginate {
+                    margin-bottom: 0.5rem;
+                }
+                .dataTables_paginate .paginate_button {
+                    margin: 0 0.1rem;
+                    padding: 0.25rem 0.5rem;
+                    border-radius: var(--radius-sm);
+                    background: var(--light-bg);
+                    color: var(--secondary-color);
+                    border: 1px solid var(--border-color);
+                }
+                .dataTables_paginate .paginate_button.current {
+                    background: var(--primary-color);
+                    color: white;
+                    border-color: var(--primary-color);
+                }
+                .dataTables_paginate .paginate_button:hover {
+                    background: var(--primary-color);
+                    color: white;
+                    border-color: var(--primary-color);
+                }
+                @@media (max-width: 768px) {
+                    .dataTables_length,
+                    .dataTables_filter {
+                        text-align: left !important;
+                    }
+                    .dataTables_paginate {
+                        text-align: center !important;
+                    }
+
+                    /* Ocultar tabla DataTable en móvil */
+                    .dataTables_wrapper {
+                        display: none !important;
+                    }
+                }
+            `).appendTo('head');
+
+            // Inicializar según el dispositivo actual
+            toggleViewByDevice();
+
+            // Debug info
+            console.log('Total registros:', ventasData.length);
+            console.log('Dispositivo móvil:', isMobile);
+            console.log('Páginas móviles totales:', totalPages);
+        });
+    </script>
+}

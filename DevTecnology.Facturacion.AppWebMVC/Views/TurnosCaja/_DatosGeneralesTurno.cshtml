@@ -1,0 +1,77 @@
+﻿@model TurnoCajaMantDTO
+@{
+    var user = ViewBag.UserName;
+    var cajas = ViewBag.Cajas as List<CajaMantDTO>;
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+    bool esAbrirTurno = action != null && action.Accion == (int)ActionsUI_Enums.ABRIR_TURNO;
+    bool esCerrarTurno = action != null && action.Accion == (int)ActionsUI_Enums.CERRAR_TURNO;
+}
+
+<!-- Cajero -->
+<div class="col-md-6 mb-3">
+    <label asp-for="IdUsuario" class="form-label">
+        <i class="fas fa-user-circle me-1 text-primary"></i> Encargado de Turno
+    </label>
+
+    @if (esAbrirTurno)
+    {
+        <div class="border rounded p-3 bg-white">
+            <strong>@user?.Nombre @user?.Apellido</strong><br />
+            <small class="text-muted">@user?.Rol?.Nombre</small><br />
+            <small class="text-muted">@user?.Sucursal?.Nombre</small>
+        </div>
+        <input type="hidden" asp-for="IdUsuario" value="@user?.Id" />
+    }
+    else if (esCerrarTurno)
+    {
+        <div class="border rounded p-3 bg-white">
+            <strong>@Model.Usuario?.Nombre @Model.Usuario?.Apellido</strong><br />
+            <small class="text-muted">@Model.Usuario?.Sucursal?.Nombre</small>
+        </div>
+    }
+</div>
+
+<!-- Caja -->
+<div class="col-md-6 mb-3">
+    <label asp-for="IdCaja" class="form-label">
+        <i class="fas fa-cash-register me-1 text-success"></i> Caja
+    </label>
+    @if (esAbrirTurno)
+    {
+        if (cajas != null && cajas.Count == 1)
+        {
+            var caja = cajas.First();
+            <div class="border rounded p-3 bg-white">
+                <strong>@caja.Descripcion</strong><br />
+                <small class="text-muted">@caja.Ubicacion</small><br />
+                <small class="text-muted">@caja.Sucursal?.Nombre</small>
+            </div>
+            <input type="hidden" asp-for="IdCaja" value="@caja.Id" />
+        }
+        else if (cajas != null && cajas.Count > 1)
+        {
+            <div class="border rounded p-3 bg-white">
+                <label class="form-label mb-1">Seleccione la Caja</label>
+                <select asp-for="IdCaja" class="form-select">
+                    <option value="" disabled hidden selected>-- Seleccione una caja --</option>
+                    @foreach (var caja in cajas)
+                    {
+                        <option value="@caja.Id">@caja.Descripcion - @caja.Sucursal?.Nombre</option>
+                    }
+                </select>
+                <span asp-validation-for="IdCaja" class="text-danger"></span>
+            </div>
+        }
+    }
+
+    else if (esCerrarTurno)
+    {
+        <div class="border rounded p-3 bg-white">
+            <strong>@Model.Caja?.Descripcion</strong><br />
+            <small class="text-muted">@Model.Caja?.Ubicacion</small><br />
+            <small class="text-muted">@Model.Caja?.Sucursal?.Nombre</small>
+        </div>
+        <input type="hidden" asp-for="IdCaja" value="@Model.Caja?.Id" />
+    }
+</div>
+

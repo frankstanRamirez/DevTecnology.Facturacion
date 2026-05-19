@@ -1,0 +1,34 @@
+﻿@model List<DevTecnology.Facturacion.BL.DTOs.PedidoDTOs.MesaDTOs.MesaMantDTO>
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
+@{
+    ViewData["Title"] = "Mesas - Mesero";
+}
+
+<h2>Mesas - Vista Mesero</h2>
+
+<div id="estadoMesasContainer">
+    @await Html.PartialAsync("_EstadoMesasPartial", Model)
+</div>
+
+@section Scripts {
+    <script>
+        const token = '@Antiforgery.GetAndStoreTokens(Context).RequestToken';
+
+        function cambiarEstadoMesa(idMesa, nuevoEstado) {
+            fetch('/Mesa/CambiarEstado', {
+                method: 'POST',
+                headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+                },
+                body: JSON.stringify({ idMesa: idMesa, nuevoEstado: nuevoEstado })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    alert("Error al cambiar el estado de la mesa.");
+                }
+            });
+        }
+    </script>
+}

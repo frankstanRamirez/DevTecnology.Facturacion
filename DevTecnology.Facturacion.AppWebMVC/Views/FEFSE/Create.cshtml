@@ -1,0 +1,554 @@
+﻿@using DevTecnology.Facturacion.AppWebMVC.Models.FacturacionElectronica.FEFSE
+@model Documento
+@{
+    ViewData["Title"] = "Factura de sujeto excluido";
+}
+
+<style>
+    /* Reutilizando el mismo CSS del diseño de venta */
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #6c757d;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --light-bg: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    /* Layout principal */
+    .factura-container {
+        min-height: 100vh;
+        background-color: #f5f7fb;
+        padding: 1rem;
+    }
+
+    /* Mobile Cards */
+    .mobile-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+    /* Formularios mobile-friendly */
+    .form-group-mobile {
+        margin-bottom: 1rem;
+    }
+
+    .form-label-mobile {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: #495057;
+    }
+
+    .form-control-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+    }
+
+        .form-control-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    /* Grid responsive */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+    }
+
+    /* Botones optimizados para touch */
+    .btn-touch {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px; /* Tamaño mínimo para touch */
+    }
+
+    .btn-touch-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .btn-touch-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+    .btn-touch-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+    .btn-touch-danger {
+        background: var(--danger-color);
+        color: white;
+    }
+
+    .btn-touch-sm {
+        padding: 0.5rem 0.75rem;
+        min-height: 36px;
+        font-size: 0.85rem;
+    }
+
+    /* Contador de productos */
+    .contador-productos {
+        background: var(--primary-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Badge para código */
+    .codigo-badge {
+        background: var(--light-bg);
+        color: var(--secondary-color);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* Media Queries para Tablet y Desktop */
+    @@media (min-width: 768px) {
+        .factura-container {
+            padding: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .mobile-card {
+            padding: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+    }
+
+    /* Utilidades */
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-center {
+        align-items: center;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .gap-1 {
+        gap: 0.5rem;
+    }
+
+    .gap-2 {
+        gap: 1rem;
+    }
+
+    .mb-1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 1rem;
+    }
+
+    .mt-2 {
+        margin-top: 1rem;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    /* Alertas */
+    .alert-mobile {
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        margin: 1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    /* Select2 personalizado */
+    .select2-container--default .select2-selection--single {
+        border: 2px solid var(--border-color) !important;
+        border-radius: var(--radius-sm) !important;
+        height: 48px !important;
+    }
+</style>
+
+<div class="factura-container">
+    <!-- Header -->
+    <div class="mobile-card mb-2">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-file-invoice text-primary"></i>
+                Factura de Sujeto Excluido
+            </h3>
+            <div class="codigo-badge">
+                <i class="fas fa-hashtag"></i>
+                @Model.Identificacion.CodigoGeneracion
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" id="frmCrear" onsubmit="return validForm()">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-mobile mb-2"></div>
+
+        <!-- Datos Generales -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-info-circle"></i>
+                    Datos de la Factura
+                </h3>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">Código de Generación</label>
+                    <input asp-for="Identificacion.CodigoGeneracion" readonly class="form-control-mobile" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">Sujeto Excluido</label>
+                    <select id="slIdSubjectoExcluido" asp-for="IdSubjectoExcluido" class="form-control-mobile">
+                        <partial name="_SelectSubjetoExcluido" model="ViewBag.SubjectosExcluidos" />
+                    </select>
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">Fecha Emisión</label>
+                    <input asp-for="FechaEmision" class="form-control-mobile" type="datetime-local" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">Condición de Operación</label>
+                    <select id="slCondicionOperacion" required asp-for="Resumen.CondicionOperacion" class="form-control-mobile">
+                        <option selected value="1">Contado</option>
+                        <option value="2">A crédito</option>
+                        <option value="3">Otro</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalles de Productos -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-boxes"></i>
+                    Detalles de Productos
+                </h3>
+                <div class="contador-productos" id="contadorProductos">0 items</div>
+            </div>
+
+            <!-- Formulario para agregar productos -->
+            <div class="mb-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label-mobile">Producto</label>
+                        <select id="slIdProducto" name="idProducto" class="form-control-mobile" data-clear>
+                            <partial name="_SelectProducto" model="ViewBag.Productos" />
+                        </select>
+                        <input type="hidden" name="unidadMedida" id="txtUnidadMedida" data-clear />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label-mobile">Unidad</label>
+                        <input type="text" id="txtUnidadMedidaDisplay" readonly class="form-control-mobile" data-clear />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label-mobile">Precio</label>
+                        <input type="text" id="txtPrecio" name="precioUni" class="form-control-mobile" data-clear />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label-mobile">Cantidad</label>
+                        <input type="number" name="cantidad" value="1" id="txtCantidad" class="form-control-mobile" data-clear />
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="button" id="btnAgregar" class="btn-touch btn-touch-primary w-100">
+                            <i class="fas fa-plus me-1"></i> Agregar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de detalles - EL PARTIAL YA INCLUYE LA TABLA COMPLETA -->
+            <div id="divDetCuerpoDocumento">
+                <partial name="_DetCuerpoDocumento" model="Model" />
+            </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="mobile-card mt-2">
+            <div class="d-flex flex-column gap-2">
+                <div class="d-flex gap-1">
+                    <button type="submit" id="btnEnviar" class="btn-touch btn-touch-primary w-100">
+                        <i class="fas fa-save me-1"></i>
+                        Crear Factura
+                    </button>
+
+                    <button type="button" onclick="location.href='@Url.Action("Index", "FE")'"
+                            class="btn-touch btn-touch-secondary w-100">
+                        <i class="fas fa-times me-1"></i>
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="alert alert-danger alert-mobile mt-2" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>¡Error!</strong> @ViewBag.Error.
+            </div>
+        }
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Inicializar Select2
+            $('#slIdSubjectoExcluido').select2({
+                width: '100%',
+                placeholder: "Seleccione un sujeto excluido",
+                theme: 'bootstrap-5'
+            });
+
+            $('#slIdProducto').select2({
+                width: '100%',
+                placeholder: "Seleccione un producto",
+                theme: 'bootstrap-5'
+            });
+
+            // Evento para cambiar producto
+            $('#slIdProducto').on('change', function () {
+                const precio = $('#slIdProducto option:selected').attr("data-precio");
+                const unidadMedida = $('#slIdProducto option:selected').attr("data-unidadmedidad");
+                $("#txtPrecio").val(precio);
+                $("#txtUnidadMedida").val(unidadMedida);
+                $("#txtUnidadMedidaDisplay").val(unidadMedida);
+            });
+
+            // Botón agregar
+            $("#btnAgregar").click(() => {
+                const precio = $("#txtPrecio").val();
+                const cantidad = $("#txtCantidad").val();
+                const idProducto = $("#slIdProducto").val();
+
+                if (isNaN(precio) || isNaN(cantidad) || isNaN(idProducto) || precio <= 0 || cantidad <= 0 || idProducto <= 0) {
+                    mostrarAlerta("Por favor, completa todos los campos: cantidad, precio y producto.", 'warning');
+                    return;
+                }
+
+                // Mostrar loader
+                mostrarLoader();
+
+                $.ajax({
+                    url: '@Url.Action("AddItems")',
+                    dataType: "html",
+                    type: 'POST',
+                    data: $("#frmCrear").serialize(),
+                    success: function(_html) {
+                        $("#divDetCuerpoDocumento").html(_html);
+
+                        // Limpiar formulario
+                        $("#slIdProducto").val("0").trigger("change");
+                        $("#txtCantidad").val(1);
+
+                        actualizarContadorProductos();
+                        ocultarLoader();
+                        mostrarAlerta("Producto agregado correctamente", 'success');
+                    },
+                    error: function() {
+                        ocultarLoader();
+                        mostrarAlerta("Error al agregar el producto", 'danger');
+                    }
+                });
+            });
+
+            // Actualizar contador inicial
+            actualizarContadorProductos();
+        });
+
+        function quitarDetalle(_this) {
+            const numItem = $(_this).attr("data-btnkey");
+
+            if (!confirm('¿Está seguro de eliminar este producto?')) {
+                return;
+            }
+
+            mostrarLoader();
+
+            $.ajax({
+                url: '@Url.Action("DeleteItem")' + '/' + numItem,
+                dataType: "html",
+                type: 'POST',
+                data: $("#frmCrear").serialize(),
+                success: function(_html) {
+                    $("#divDetCuerpoDocumento").html(_html);
+                    actualizarContadorProductos();
+                    ocultarLoader();
+                    mostrarAlerta("Producto eliminado correctamente", 'success');
+                },
+                error: function() {
+                    ocultarLoader();
+                    mostrarAlerta("Error al eliminar el producto", 'danger');
+                }
+            });
+        }
+
+        function noIncluirRenta() {
+            if (!confirm('¿Está seguro de no incluir renta?')) {
+                return;
+            }
+
+            mostrarLoader();
+
+            $.ajax({
+                url: '@Url.Action("NoIncluirRenta")',
+                dataType: "html",
+                type: 'POST',
+                data: $("#frmCrear").serialize(),
+                success: function(_html) {
+                    $("#divDetCuerpoDocumento").html(_html);
+                    actualizarContadorProductos();
+                    ocultarLoader();
+                    mostrarAlerta("Renta excluida correctamente", 'success');
+                },
+                error: function() {
+                    ocultarLoader();
+                    mostrarAlerta("Error al procesar la solicitud", 'danger');
+                }
+            });
+        }
+
+        function actualizarContadorProductos() {
+            const count = $("#divDetCuerpoDocumento table tbody tr").length;
+            $("#contadorProductos").text(count + " items");
+        }
+
+        function validForm() {
+            const count = $("#divDetCuerpoDocumento table tbody tr").length;
+            if (count === 0) {
+                mostrarAlerta("Debe agregar al menos un producto", 'warning');
+                return false;
+            }
+
+            $("#btnEnviar").attr("disabled", "disabled");
+            $("#btnEnviar").html('<i class="fas fa-spinner fa-spin me-1"></i> Procesando...');
+            return true;
+        }
+
+        // Utilidades
+        function mostrarAlerta(mensaje, tipo = 'info') {
+            $('.alert').remove();
+
+            const icon = tipo === 'success' ? 'fa-check-circle' :
+                        tipo === 'warning' ? 'fa-exclamation-triangle' :
+                        tipo === 'danger' ? 'fa-times-circle' : 'fa-info-circle';
+
+            const alerta = `
+                <div class="alert alert-${tipo} alert-dismissible fade show" role="alert"
+                     style="margin: 1rem; position: fixed; top: 80px; right: 1rem; z-index: 1050; min-width: 300px;">
+                    <i class="fas ${icon} me-2"></i>
+                    ${mensaje}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            $('body').append(alerta);
+            setTimeout(() => $('.alert').alert('close'), 4000);
+        }
+
+        function mostrarLoader() {
+            $('<div class="loader-overlay"><div class="spinner"></div></div>').appendTo('body');
+        }
+
+        function ocultarLoader() {
+            $('.loader-overlay').remove();
+        }
+
+        // Estilos para loader
+        $('<style>' +
+          '.loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 9999; display: flex; align-items: center; justify-content: center; }' +
+          '.loader-overlay .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #4361ee; border-radius: 50%; animation: spin 1s linear infinite; }' +
+          '@@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }' +
+          '</style>').appendTo('head');
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

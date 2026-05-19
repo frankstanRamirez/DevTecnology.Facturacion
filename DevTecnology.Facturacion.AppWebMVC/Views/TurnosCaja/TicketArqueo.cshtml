@@ -1,0 +1,143 @@
+﻿@model ArqueoCajaDTO
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket de Arqueo de Caja</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            width: 300px;
+            margin: 0 auto;
+            padding: 15px 5px 5px 5px;
+            font-size: 12px;
+        }
+
+        .header {
+            text-align: left;
+            margin-bottom: 5px;
+        }
+
+            .header h2 {
+                margin: 0;
+                font-size: 16px;
+            }
+
+        .info, .totales {
+            margin-bottom: 5px;
+        }
+
+            .info p, .totales p {
+                margin: 2px 0;
+            }
+
+        .totales p {
+            font-weight: bold;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+            .totales p span {
+                text-align: right;
+                min-width: 80px;
+            }
+
+        @@media print {
+            body {
+                margin: 0;
+                padding: 15px 5px 5px 5px;
+                width: 300px;
+            }
+
+            body, .header, .info, .totales {
+                page-break-inside: avoid !important;
+                word-wrap: break-word;
+            }
+
+            html, body {
+                height: auto;
+                overflow: visible;
+            }
+
+            @@page {
+                size: auto;
+                margin: 0;
+            }
+        }
+
+        .separator {
+            border-top: 1px dashed #000;
+            margin: 5px 0;
+        }
+
+        .fecha-hora {
+            display: flex;
+            justify-content: space-between;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Sucursal:@Model.TurnoCaja?.Caja?.Sucursal?.Nombre</h2>
+        <p>Dirección: @Model.TurnoCaja?.Caja?.Sucursal?.Direccion</p>
+        <p>Tel: @Model.TurnoCaja?.Caja?.Sucursal.Telefono</p>
+        <div class="fecha-hora">
+            <span>Fecha: @Model.FechaHora.ToString("dd/MM/yyyy")</span>
+            <span>Hora: @Model.FechaHora.ToString("HH:mm:ss")</span>
+        </div>
+    </div>
+    <div class="separator"></div>
+
+    <div class="info">
+        <p><strong>Responsable (Turno):</strong> @Model.TurnoCaja?.Usuario.Nombre @Model.TurnoCaja?.Usuario.Apellido</p>
+        <p><strong>Tipo (Arqueo):</strong> @Model.Tipo</p>
+@*         <p><strong>Creado por:</strong> @Model.Usuario.Nombre @Model.Usuario.Apellido</p>*@
+        <p><strong>Caja:</strong> @Model.TurnoCaja?.Caja?.Descripcion #@Model.TurnoCaja?.Caja?.Id</p>
+    </div>
+
+    <div class="separator"></div>
+
+    <div class="totales">
+        <p>Fondo Inicial:<span>$@Model.TurnoCaja?.MontoApertura.ToString("N2")</span></p>
+        <p>Ventas Efectivo:<span>$@Model.TotalVenta.ToString("N2")</span></p>
+        <div class="separator"></div>
+        <p>Total Esperado:<span>$@((Model.TurnoCaja.MontoApertura + Model.TotalVenta).ToString("N2"))</span></p>
+        <p>Total Arqueo:<span>$@Model.MontoContado.ToString("N2")</span></p>
+
+        <div class="separator"></div>
+        @if (Model.Diferencia < 0)
+        {
+            <p>FALTANTE:<span>- $@Math.Abs(Model.Diferencia).ToString("N2")</span></p>
+        }
+        else if (Model.Diferencia > 0)
+        {
+            <p>SOBRANTE:<span>+ $@Model.Diferencia.ToString("N2")</span></p>
+        }
+        else
+        {
+            <p>DIFERENCIA:<span>$0.00</span></p>
+        }
+
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Observacion))
+    {
+        <div class="info">
+            <p><strong>Observación:</strong></p>
+            <p>@Model.Observacion</p>
+        </div>
+    }
+
+    <div class="separator"></div>
+    <p style="text-align:center; font-size:11px; font-weight:bold;">
+        *** FIN DEL ARQUEO ***
+    </p>
+
+</body>
+</html>

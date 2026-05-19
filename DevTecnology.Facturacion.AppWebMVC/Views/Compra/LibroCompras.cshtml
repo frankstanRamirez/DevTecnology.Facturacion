@@ -1,0 +1,132 @@
+﻿@model IEnumerable<LibroCompraDTO>
+@{
+    ViewData["Title"] = "Libro de Compras";
+    Layout = "_Layout";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 text-primary"><i class="fas fa-folder-open"></i> Libro de compras</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="LibroCompras" method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label for="FechaDesde" class="form-label">Desde</label>
+                <input id="FechaDesde" type="date" name="FechaDesde" class="form-control"
+                       value="@Context.Request.Query["FechaDesde"]" />
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="FechaHasta" class="form-label">Hasta</label>
+                <input id="FechaHasta" type="date" name="FechaHasta" class="form-control"
+                       value="@Context.Request.Query["FechaHasta"]" />
+            </div>
+            <div class="col-6 col-md-3">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-search"></i> Consultar
+                </button>
+            </div>
+            <div class="col-6 col-md-3">
+                <button type="submit" class="btn btn-danger" formaction="@Url.Action("ExportarLibroCompras")" formmethod="get">
+                    <i class="fas fa-file-pdf"></i> Generar Reporte
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mb-4">
+    <div class="d-none d-md-block">
+        <table class="table table-striped table-bordered table-hover" id="reporte">
+            <thead class="table-dark">
+                <tr>
+                    <th>Correlativo</th>
+                    <th>Fecha</th>
+                    <th>Número de Contro DTE</th>
+                    <th>Proveedor</th>
+                    <th class="text-end">Total Gravada</th>
+                    <th class="text-end">Total Exenta</th>
+                    <th class="text-end">Total No Sujeto</th>
+                    <th class="text-end">IVA</th>
+                    <th class="text-end">Monto Total</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CorrelativoInterno</td>
+                        <td>@item.FechaCompra.ToString("dd/MM/yyyy")</td>
+                        <td>@item.NumeroControlDTE</td>
+                        <td>@item.NombreProveedor</td>
+                        <td class="text-end">@item.TotalGravado.ToString("C2")</td>
+                        <td class="text-end">@item.TotalExento.ToString("C2")</td>
+                        <td class="text-end">@item.TotalNoSujeto.ToString("C2")</td>
+                        <td class="text-end">@item.IVA.ToString("C2")</td>
+                        <td class="text-end">@item.MontoTotalOperacion.ToString("C2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Tarjetas (solo visibles en móviles) -->
+    <div class="d-block d-md-none">
+        <div class="row g-3">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="col-12">
+                    <h5>No se encontraron resultados</h5>
+                </div>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    <div class="col-12">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body">
+                                <h6 class="card-title text-primary mb-2">
+                                    <i class="fas fa-file-invoice"></i> @item.NumeroControlDTE
+                                </h6>
+                                <p class="mb-1"><strong>Correlativo:</strong> @item.CorrelativoInterno</p>
+                                <p class="mb-1"><strong>Fecha:</strong> @item.FechaCompra.ToString("dd/MM/yyyy")</p>
+                                <p class="mb-1"><strong>Proveedor:</strong> @item.NombreProveedor</p>
+                                <hr />
+                                <p class="mb-1"><strong>Total Gravada:</strong> @item.TotalGravado.ToString("C2")</p>
+                                <p class="mb-1"><strong>Total Exenta:</strong> @item.TotalExento.ToString("C2")</p>
+                                <p class="mb-1"><strong>No Sujeto:</strong> @item.TotalNoSujeto.ToString("C2")</p>
+                                <p class="mb-1"><strong>IVA:</strong> @item.IVA.ToString("C2")</p>
+                                <p class="mb-0 fw-bold text-dark"><strong>Total:</strong> @item.MontoTotalOperacion.ToString("C2")</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#reporte').DataTable({
+                paging: true,
+                searching: false,
+                ordering: false,
+                lengthChange: false,
+                language: {
+                    search: "Buscar:",
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    infoEmpty: "No hay registros disponibles",
+                    lengthMenu: "Mostrar _MENU_ registros",
+                    infoFiltered: "(filtrado de _MAX_ registros totales)",
+                    zeroRecords: "No se encontraron resultados",
+                    paginate: {
+                        next: "Siguiente",
+                        previous: "Anterior"
+                    }
+                }
+            });
+        });
+    </script>
+}

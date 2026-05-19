@@ -1,0 +1,54 @@
+﻿<div class="col-xl-4 col-md-8">
+    <div class="card bg-danger text-white mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Clientes con Pagos Atrasados</h5>
+            <p class="card-text">
+                @if (User.IsInRole("ANALISTA"))
+                {
+                        <span id="pagosAtrasadosAnalista" class="badge bg-light text-primary"></span>
+                }
+                else
+                {
+                        <span id="pagosAtrasadosGeneral" class="badge bg-light text-primary"></span>
+                }
+            </p>
+        </div>
+        <div class="card-footer d-flex align-items-center justify-content-between">
+            <a class="small text-black stretched-link" asp-action="ReestructuraCredito" asp-controller="ResolucionCredito">Ver detalles...</a>
+            <div class="small text-black"><i class="fa fa-angle-right"></i></div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+    @if (User.IsInRole("ANALISTA"))
+    {
+        <text>
+                    fetch(@Url.Action("TotalCreditosMoraA", "Home")')
+                        .then(response => response.json())
+                        .then(data => {
+                            var totalPrestamosAnalista = data.cantidadCreditosMora;
+                            var spanPagosAtrasadosAnalista = document.getElementById('pagosAtrasadosAnalista');
+                            if (spanPagosAtrasadosAnalista) {
+                                spanPagosAtrasadosAnalista.textContent = totalPrestamosAnalista;
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error al obtener los datos:', error);
+                        });
+        </text>
+    }
+            @Url.Action("TotalCreditosMora", "Home")'
+                .then(response => response.json())
+                .then(data => {
+                    var totalPrestamosGeneral = data.cantidadCreditosMora;
+                    var spanPagosAtrasadosGeneral = document.getElementById('pagosAtrasadosGeneral');
+                    if (spanPagosAtrasadosGeneral) {
+                        spanPagosAtrasadosGeneral.textContent = totalPrestamosGeneral;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al obtener los datos:', error);
+                });
+    });
+</script>

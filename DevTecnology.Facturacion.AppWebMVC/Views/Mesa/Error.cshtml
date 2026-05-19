@@ -1,0 +1,10 @@
+﻿@{
+    ViewData["Title"] = "Mesa No Disponible";
+    var mensaje = ViewBag.ErrorMessage ?? "La mesa no está disponible en este momento.";
+}
+
+<div class="d-flex flex-column justify-content-center align-items-center vh-100 text-center px-3">
+    <h1 class="text-danger mb-3">Mesa No Disponible</h1>
+    <p class="lead">@mensaje</p>
+    <a href="@Url.Action("Index", "Home")" class="btn btn-primary mt-3">Volver al Inicio</a>
+</div>

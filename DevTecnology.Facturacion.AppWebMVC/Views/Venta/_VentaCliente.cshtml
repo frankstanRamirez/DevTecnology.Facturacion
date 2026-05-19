@@ -1,0 +1,205 @@
+﻿@model VentaMantDTO
+
+<!-- ======== Selección de Cliente ======== -->
+<div class="input-group">
+    <select id="selectCliente" asp-for="IdCliente" class="form-select selectpicker cliente-select" data-live-search="true">
+        <option value="">-- Seleccione un Cliente --</option>
+        @if (ViewBag.Clientes != null)
+        {
+            foreach (var cliente in ViewBag.Clientes as List<ClienteMantDTO>)
+            {
+                <option value="@cliente.Id">@cliente.NombreCompleto</option>
+            }
+        }
+    </select>
+
+    <button class="btn btn-primary ms-2" type="button" onclick="toggleDatosClienteAnonimo()">+ Datos</button>
+    <button class="btn btn-success ms-2" type="button" id="btnAbrirModalCliente">
+        <i class="fas fa-user-plus"></i> Nuevo Cliente
+    </button>
+</div>
+
+<!-- Datos Cliente Anónimo -->
+<div id="datosClienteAnonimo" class="border rounded p-3 bg-light" style="display:none;">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="ClienteAnonimoNombre" class="form-label">Nombre Cliente</label>
+            <input type="text" name="ClienteAnonimoNombre" id="ClienteAnonimoNombre" class="form-control" placeholder="Nombre del cliente" />
+        </div>
+        <div class="col-md-6">
+            <label for="ClienteAnonimoCorreo" class="form-label">Correo Cliente</label>
+            <input type="email" name="ClienteAnonimoCorreo" id="ClienteAnonimoCorreo" class="form-control" placeholder="Correo para enviar DTE" />
+        </div>
+    </div>
+    <div class="text-muted fst-italic small mt-2">
+        Estos datos no se guardarán en la base de datos, solo se usan para emitir el DTE.
+    </div>
+</div>
+
+<!-- Modal Nuevo Cliente -->
+<div class="modal fade" id="modalNuevoCliente" tabindex="-1" aria-labelledby="modalNuevoClienteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalNuevoClienteLabel">
+                    <i class="fas fa-user-plus me-2"></i> Nuevo Cliente
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="modalClienteBody">
+                <!-- Se carga partial vía AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(function () {
+        // Abrir modal y cargar partial
+        $('#btnAbrirModalCliente').click(function () {
+            $('#modalClienteBody').load('@Url.Action("CrearModalCliente", "Cliente")', function (response, status, xhr) {
+                if (status === "error") {
+                    Swal.fire('Error', 'No se pudo cargar el formulario: ' + xhr.status + ' ' + xhr.statusText, 'error');
+                    return;
+                }
+                $('#modalNuevoCliente').modal('show');
+                if (typeof window.initClienteModal === 'function') window.initClienteModal();
+            });
+        });
+
+        // Guardar cliente desde modal
+            // Guardar cliente desde modal
+    $(document).on('click', '#btnGuardarClienteModal', function () {
+        var $form = $('#formClienteModal');
+
+        if (typeof window.validFormModal === 'function' && !window.validFormModal()) return;
+
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: $form.serialize(),
+            success: function (result) {
+                // Validaciones del servidor
+                if (typeof result === 'string' && $(result).find('form').length > 0) {
+                    $('#modalClienteBody').html(result);
+                    if (typeof window.initClienteModal === 'function') window.initClienteModal();
+                    return;
+                }
+
+                // Cliente creado exitosamente
+                if (result && result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Cliente creado',
+                        text: result.nombreCompleto,
+                        timer: 5000,
+                        showConfirmButton: false,
+                        timerProgressBar: true
+                    });
+
+                    $('#modalNuevoCliente').modal('hide');
+
+                    const idNuevo = result.id;
+                    const nombreNuevo = result.nombreCompleto;
+
+                    // Obtener el select NATIVO (el <select> real del HTML)
+                    const $selectNativo = $('#selectCliente');
+
+                    // Verificar si ya existe y eliminarlo
+                    $selectNativo.find('option[value="' + idNuevo + '"]').remove();
+
+                    // Crear nueva opción
+                    const $nuevaOpcion = $('<option>', {
+                        value: idNuevo,
+                        text: nombreNuevo
+                    });
+
+                    // Insertarla después del placeholder
+                    $selectNativo.find('option[value=""]').after($nuevaOpcion);
+
+                    // Establecer el valor en el select nativo
+                    $selectNativo.val(idNuevo);
+
+                    // CRÍTICO: Solo refrescar si el selectpicker está inicializado
+                    if (typeof $selectNativo.selectpicker === 'function') {
+                        $selectNativo.selectpicker('val', idNuevo);
+                        $selectNativo.selectpicker('refresh');
+                    }
+
+                    // Dispara evento change
+                    $selectNativo.trigger('change');
+                } else {
+                    Swal.fire('Error', 'Respuesta inesperada del servidor.', 'error');
+                }
+            },
+            error: function (xhr) {
+                Swal.fire('Error', 'No se pudo guardar el cliente: ' + xhr.responseText, 'error');
+            }
+        });
+    });
+        // Mostrar/ocultar cliente anónimo
+        window.toggleDatosClienteAnonimo = function () {
+            $('#datosClienteAnonimo').toggle();
+        };
+    });
+</script>
+
+<style>
+/* ===== Ajuste general del select ===== */
+.cliente-select {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color);
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+/* Placeholder */
+.cliente-select option[value=""] {
+    color: #6c757d !important;
+}
+
+/* ===== Estilos para modo oscuro ===== */
+[data-bs-theme="dark"] .cliente-select {
+    background-color: #2b2b3d;
+    color: #e5e7eb;
+    border-color: #444;
+}
+
+[data-bs-theme="dark"] .cliente-select option[value=""] {
+    color: #9ca3af !important;
+}
+
+/* ===== Estilo del menú desplegable de Bootstrap Select ===== */
+.dropdown-menu {
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Menú en modo claro */
+.dropdown-menu.show {
+    background-color: #ffffff;
+    color: #212529;
+}
+
+/* Menú en modo oscuro */
+[data-bs-theme="dark"] .dropdown-menu.show {
+    background-color: #2b2b3d;
+    color: #e5e7eb;
+    border: 1px solid #3a3a50;
+}
+
+/* Opciones dentro del menú */
+.dropdown-menu li a {
+    color: inherit !important;
+    background: transparent !important;
+}
+
+/* Hover en ambas versiones */
+.dropdown-menu li a:hover {
+    background-color: rgba(59, 130, 246, 0.15) !important;
+}
+
+/* Borde y enfoque */
+.cliente-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+}
+</style>

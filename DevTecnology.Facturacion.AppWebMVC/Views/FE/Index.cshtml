@@ -1,0 +1,93 @@
+﻿@model IEnumerable<FEGOSVDataMantDTO>
+@{
+    ViewData["Title"] = "Buscar Facturas";
+}
+
+
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Buscar Roles</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <form asp-action="Index">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Codigo generacion</label>
+                                <input type="text" class="form-control" name="CodigoGeneracion_Equal" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Buscar" class="btn btn-primary" />                      
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Roles</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="tbRoles" class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>
+                            @Html.DisplayNameFor(model => model.CodigoGeneracion)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.SelloRecibido)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.FhProcesamiento)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.FechaEmision)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Estado)
+                        </th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Nombre)
+                                @Html.DisplayFor(modelItem => item.SelloRecibido)
+                                @Html.DisplayFor(modelItem => item.FhProcesamiento)
+                                @Html.DisplayFor(modelItem => item.FechaEmision)
+                                @Html.DisplayFor(modelItem => item.Estado)
+                            </td>
+                            <td class="botonestabla">
+                               
+                                @Html.ActionLink("Ver", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "btn btn-info" })
+                              
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tbRoles').DataTable({
+                paging: false,
+                searching: false,
+                ordering: false
+            });
+        });
+    </script>
+}
+

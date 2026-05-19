@@ -1,0 +1,8 @@
+﻿@model IEnumerable<CodigoActividadMantDTO>
+<option value="0">Seleccionar</option>
+
+@foreach (var item in Model)
+{
+    <option value="@item.Id">@item.Value</option>
+
+}

@@ -1,0 +1,122 @@
+﻿@model IEnumerable<CajaMantDTO>
+@{
+    ViewData["Title"] = "Buscar Caja";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 text-primary"><i class="fas fa-search"></i> Buscar Caja</h5>
+        @Html.ActionLinkIfPermiso(
+            "➕ Nuevo Caja",
+            "Mant",
+            new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO },
+            new { @class = "btn btn-sm btn-primary" },
+            "CREAR_CAJA"
+        )
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <form asp-action="Index">
+                    <input type="hidden" name="take" id="take" value="10" />
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Nombre</label>
+                                <input type="text" class="form-control" name="Nombre_Caja_Like" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Estado</label>
+                                <select name="Activa_Caja_Like" class="form-select">
+                                    <option value="">Todos</option>
+                                    <option value="1">Activas</option>
+                                    <option value="0">Inactivas</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right mt-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Cajas</h6>
+    </div>
+    <div class="card-body">
+        <!-- Tabla para pantallas grandes -->
+        <div class="table-responsive d-none d-md-block">
+            <table id="tbBodegas" class="table table-bordered table-striped" width="100%" cellspacing="0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.Sucursal.Nombre)</th>
+                        <th>@Html.DisplayNameFor(model => model.Descripcion)</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@(item.Sucursal != null ? item.Sucursal.Nombre : "Sin Sucursal")</td>
+                            <td>@Html.DisplayFor(modelItem => item.Descripcion)</td>
+                            <td class="botonestabla">
+                                @Html.ActionLinkIfPermiso("Modificar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR }, new { @class="btn btn-success btn-sm mr-1"}, "EDITAR_CAJA")
+                                @Html.ActionLinkIfPermiso("Ver","Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class="btn btn-info btn-sm mr-1"}, "VER_CAJA")
+                                @Html.ActionLinkIfPermiso("Eliminar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR }, new { @class="btn btn-danger btn-sm mr-1"}, "ELIMINAR_CAJA")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tarjetas para pantallas pequeñas -->
+        <div class="d-block d-md-none">
+            @foreach (var item in Model)
+            {
+                <div class="card mb-3 border-left-primary shadow-sm">
+                    <div class="card-body">
+                        <p><strong>@Html.DisplayNameFor(model => model.Descripcion):</strong> @item.Descripcion</p>
+                        <p><strong>@Html.DisplayNameFor(model => model.Activa):</strong> @item.Activa</p>
+                        <p><strong>Sucursal:</strong> @(item.Sucursal != null ? item.Sucursal.Nombre : "Sin Sucursal")</p>
+                        <div class="d-flex justify-content-end gap-1 flex-wrap">
+                            @Html.ActionLinkIfPermiso("Nodifiar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR }, new { @class="btn btn-sm btn-success"}, "EDITAR_CAJA")
+                            @Html.ActionLinkIfPermiso("Ver", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class="btn btn-sm btn-info"}, "VER_CAJA")
+                            @Html.ActionLinkIfPermiso("Eliminar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR }, new { @class="btn btn-sm btn-danger"}, "ELIMINAR_CAJA")
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tbBodegas').DataTable({
+                paging: true,
+                searching: false,
+                ordering: true,
+                lengthChange: false,
+            });
+        });
+
+         function abrirModal(btn) {
+            var url = $(btn).data("url");
+            $.get(url, function (res) {
+                $("#modalCaja .modal-body").html(res);
+                $("#modalCaja").modal("show");
+            });
+        }
+    </script>
+}

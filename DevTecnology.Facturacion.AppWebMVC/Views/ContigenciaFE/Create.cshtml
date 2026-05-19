@@ -1,0 +1,159 @@
+﻿@using DevTecnology.Facturacion.AppWebMVC.Models.FacturacionElectronica.Contigencias
+@model ReporteContingencia
+@{
+    ViewData["Title"] = "Contigencia de factura";
+}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Reporte de contingencia</h6>
+    </div>
+    <div class="card-body">
+        <form asp-action="Create" method="post" id="frmCrear" onsubmit=" return validForm()">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>            
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label class="control-label">Código de Generación para contigencia</label>
+                        <input asp-for="Identificacion.CodigoGeneracion" readonly required class="form-control" />
+                        <span asp-validation-for="Identificacion.CodigoGeneracion" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="form-group">
+                        <label class="control-label"> Tipo de Contingencia</label>
+                        <select id="slTipoAnulacion" required asp-for="Motivo.TipoContingencia" class="form-control">
+                            <option value="1">No disponibilidad de sistema del MH</option>
+                            <option value="2">No disponibilidad de sistema del emisor</option>
+                            <option value="3">Falla en el suministro de servicio de Internet del Emisor</option>
+                            <option value="4">Falla en el suministro de servicio de energía eléctrica del emisor que impida la transmisión de los DTE</option>
+                            <option value="5">Otro (deberá digitar un máximo de 500 caracteres explicando el motivo)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="control-label">Motivo de Contigencia</label>
+                        <textarea asp-for="Motivo.MotivoContingencia" maxlength="500" class="form-control"></textarea>
+                        <span asp-validation-for="Motivo.MotivoContingencia" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <fieldset class="border p-3 mb-4">
+                <legend class="w-auto h5">Detalles de factura a enviar en contigencias</legend>
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="form-group">
+                            <label class="control-label">Fecha que inicio de contigencia</label>
+                            <input asp-for="Motivo.FechaInicio" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Fecha que fin de contigencia</label>
+                            <div class="input-group">
+                                <input asp-for="Motivo.FechaFin" class="form-control" required />
+                                <div class="input-group-append">
+                                    <button type="button" id="btnAgregarDTE" class="btn btn-outline-success">Agregar DTEs</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin: 10px;" id="divDetDTEs">
+                    <partial name="_DetDTE" model="Model" />                   
+                </div>
+            </fieldset>                             
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <input type="submit" id="btnEnviar" value="Enviar" class="btn btn-primary" />
+                        <a asp-action="Index" asp-controller="FE" class="btn btn-dark">Cancelar</a>
+
+                    </div>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="alert alert-danger" role="alert">
+                    <strong>¡Error!</strong> @ViewBag.Error.
+                </div>
+            }
+
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="jsonModal" tabindex="-1" role="dialog" aria-labelledby="jsonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jsonModalLabel">Detalle del JSON</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="jsonContent" style="white-space: pre-wrap; background-color: #f8f9fa; padding: 15px; border-radius: 5px;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <a id="downloadJson" class="btn btn-primary" download="documento.json">Descargar JSON</a>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>       
+        function validForm() {
+            $("#btnEnviar").attr("disabled", "disabled");
+            return true;
+        }
+        $("#btnAgregarDTE").click(() => {
+            $.ajax({
+                url: '@Url.Action("AddDTEContigencia")',
+                dataType: "html",
+                type: 'POST',
+                data: $("#frmCrear").serialize(),
+                success: (_html) => {
+                    $("#divDetDTEs").html(_html);
+                }
+            });
+        });
+        function quitarDetalle(_this) {
+            const numItem = $(_this).attr("data-btnkey");
+            $.ajax({
+                url: '@Url.Action("DeleteItem")' + '/' + numItem,
+                dataType: "html",
+                type: 'POST',
+                data: $("#frmCrear").serialize(),
+                success: (_html) => {
+                    $("#divDetDTEs").html(_html);
+                }
+            });
+        }
+        function mostrarJsonEnModal(id) {
+            $.ajax({
+                url: '@Url.Action("DescargarJson", "FE")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    const jsonString = JSON.stringify(data, null, 4);
+                    document.getElementById('jsonContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJson').href = downloadUrl;
+
+                    $('#jsonModal').modal('show');
+                },
+                error: function () {
+                    alert('Hubo un error al obtener el JSON.');
+                }
+            });
+        }
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

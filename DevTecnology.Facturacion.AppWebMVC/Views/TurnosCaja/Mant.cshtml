@@ -1,0 +1,60 @@
+﻿@model TurnoCajaMantDTO
+@{
+    ViewData["Title"] = "Formulario Turno de Caja";
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+    Layout = "_Layout";
+
+    bool esAbrirTurno = action?.Accion == (int)ActionsUI_Enums.ABRIR_TURNO;
+    bool esCerrarTurno = action?.Accion == (int)ActionsUI_Enums.CERRAR_TURNO;
+
+    decimal totalVentasTurno = ViewBag.TotalVentasTurno != null ? (decimal)ViewBag.TotalVentasTurno : 0;
+    var user = ViewBag.UserName;
+}
+
+<div class="card shadow mb-4 animate__animated animate__fadeIn">
+    <div class="card-header bg-gradient-primary text-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold">@action?.ObtenerTitulo("Turno de Caja")</h6>
+    </div>
+    <div class="card-body">
+        <form asp-action="@action?.ObtenerAccion()" onsubmit="return validForm()" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" name="Id" value="@Model.Id" />
+
+            <!-- Datos Generales -->
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="w-auto px-2 text-black small fw-bold">Datos Generales</legend>
+                <div class="row mt-4">
+                    <partial name="_DatosGeneralesTurno" model="Model" />
+                </div>
+
+                <!-- Renderizado según tipo de turno -->
+                @if (esAbrirTurno)
+                {
+                    <partial name="_AbrirTurno" model="Model" />
+                }
+                else if (esCerrarTurno)
+                {
+                    <partial name="_CerrarTurno" model="Model" totalVentasTurno="totalVentasTurno" />
+                }
+
+                <!-- Botones -->
+                <div class="card-footer bg-light text-end mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas @(esAbrirTurno ? "fa-door-open" : "fa-door-closed")"></i>
+                        @action?.ObtenerNombreBoton()
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Cancelar
+                    </a>
+                </div>
+            </fieldset>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        ActionsUI.init('@action?.ObtenerAccionJs()');
+    </script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

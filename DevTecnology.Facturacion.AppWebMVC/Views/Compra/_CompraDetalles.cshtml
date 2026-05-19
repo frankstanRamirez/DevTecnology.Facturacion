@@ -1,0 +1,74 @@
+﻿@model List<DetalleCompraMantDTO>
+
+<!-- Sección para elegir producto -->
+<div class="mb-3 row g-2 align-items-center">
+    <input type="hidden" id="hiddenIdProducto" />
+    <div class="col-md-4">
+        <input type="text" id="inputProducto" class="form-control" placeholder="Producto" autocomplete="off" data-disabledui_eliminar data-disabledui_ver />
+    </div>
+    <div class="col-md-2">
+        <select id="selectBodega" class="form-select" data-disabledui_eliminar data-disabledui_ver>
+            <option value="">Seleccione bodega</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select id="selectUnidad" class="form-select" data-disabledui_eliminar data-disabledui_ver>
+            <option value="">Seleccione unidad</option>
+        </select>
+    </div>
+    <div class="col-md-1">
+        <input type="number" id="inputCantidad" class="form-control" min="0" step="0.01" value="1" data-disabledui_eliminar data-disabledui_ver />
+    </div>
+    <div class="col-md-2">
+        <input type="number" id="inputPrecioUnitario" class="form-control" min="0" step="0.01" data-disabledui_eliminar data-disabledui_ver />
+    </div>
+    <div class="col-md-1">
+        <button type="button" id="btnAgregarDetalle" class="btn btn-primary" data-disabledui_eliminar data-disabledui_ver>Agregar</button>
+    </div>
+</div>
+
+<!-- Tabla responsiva para todos los dispositivos -->
+<div class="table-responsive">
+    <table class="table table-bordered mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unitario</th>
+                <th>Subtotal</th>
+                <th>IVA</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="detalleComprasBody">
+            @if (Model != null)
+            {
+                int index = 0;
+                foreach (var item in Model)
+                {
+                    <tr data-index="@index" >
+                        <td>
+                            <input type="hidden" name="DetalleCompras[@index].IdProducto" value="@item.IdProducto" data-disabledui_eliminar data-disabledui_ver />
+                            <input type="hidden" name="DetalleCompras[@index].TipoImpuesto" value="@item.TipoImpuesto" data-disabledui_eliminar data-disabledui_ver />
+                            @item.Descripcion
+                        </td>
+                        <td>
+                            <input type="number" name="DetalleCompras[@index].Cantidad" value="@item.Cantidad" step="0.01" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                        </td>
+                        <td>
+                            <input type="number" name="DetalleCompras[@index].PrecioUnitario" value="@item.PrecioUnitario" step="0.01" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                        </td>
+                        <td data-disabledui_eliminar data-disabledui_ver>@item.SubTotal.ToString("N2")</td>
+                        <td data-disabledui_eliminar data-disabledui_ver>@item.IvaItem.ToString("N2")</td>
+                        <td>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarDetalle(this)" data-disabledui_eliminar data-disabledui_ver>Eliminar</button>
+                        </td>
+                    </tr>
+                    index++;
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+

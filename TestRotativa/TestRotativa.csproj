@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Rotativa\**" />
+    <Content Remove="Rotativa\**" />
+    <EmbeddedResource Remove="Rotativa\**" />
+    <None Remove="Rotativa\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Views\CrearPdf\Baucher.cshtml~RF97d95a.TMP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="6.0.11" />
+    <PackageReference Include="Rotativa.AspNetCore" Version="1.2.0" />
+  </ItemGroup>
+
+</Project>

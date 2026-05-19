@@ -1,0 +1,8 @@
+﻿@model IEnumerable<DepartamentoDTO>
+
+@foreach (var departamento in Model)
+{
+    <option value="@departamento.Nombre" selected="@((departamento.Nombre == ViewBag.DepartamentoSeleccionado) ? "selected" : null)">@departamento.Nombre</option>
+}
+
+

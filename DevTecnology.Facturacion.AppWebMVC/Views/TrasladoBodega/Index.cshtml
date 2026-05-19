@@ -1,0 +1,144 @@
+﻿@using System.Text.Encodings.Web
+@model IEnumerable<TrasladoBodegaMantDTO>
+
+@{
+    ViewData["Title"] = "Traslados de Bodega";
+    var bodegas = ViewBag.Bodegas as List<BodegaMantDTO> ?? new List<BodegaMantDTO>();
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 text-primary"><i class="fas fa-exchange-alt"></i> Buscar Traslado</h5>
+        @Html.ActionLinkIfPermiso(
+            "➕ Nuevo Traslado", 
+            "Mant", 
+            new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO }, 
+            new { @class = "btn btn-sm btn-primary" },
+                "CREAR_TRASLADO"
+        )
+    </div>
+    <div class="card-body">
+        <form asp-action="Index" method="get">
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label>Bodega Origen</label>
+                        <select name="idBodegaOrigen" class="form-control">
+                            <option value="">-- Todas --</option>
+                            @foreach (var bodega in bodegas)
+                            {
+                                <option value="@bodega.Id">@bodega.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label>Bodega Destino</label>
+                        <select name="idBodegaDestino" class="form-control">
+                            <option value="">-- Todas --</option>
+                            @foreach (var bodega in bodegas)
+                            {
+                                <option value="@bodega.Id">@bodega.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2 text-right mt-4">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Listado de Traslados</h6>
+    </div>
+    <div class="card-body">
+        <!-- Tabla para pantallas grandes -->
+        <div class="table-responsive d-none d-md-block">
+            <table id="tbTraslados" class="table table-bordered table-striped" width="100%" cellspacing="0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Bodega Origen</th>
+                        <th>Bodega Destino</th>
+                        <th>Fecha</th>
+                        <th>Responsable</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@(item.BodegaOrigen != null ? item.BodegaOrigen.Nombre : "N/A")</td>
+                                <td>@(item.BodegaDestino != null ? item.BodegaDestino.Nombre : "N/A")</td>
+                                <td>@item.FechaTraslado.ToString("dd/MM/yyyy")</td>
+                                <td>@(item.Usuario != null ? item.Usuario.Email : "N/A")</td>
+                                <td class="botonestabla">
+                                    @Html.ActionLinkIfPermiso("Modificar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR }, new {@class="btn btn-success btn-sm mr-1"}, "EDITAR_TRASLADO")
+                                    @Html.ActionLinkIfPermiso("Ver", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class="btn btn-info btn-sm mr-1"}, "VER_TRASLADO")
+                                    @Html.ActionLinkIfPermiso("Eliminar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR }, new { @class="btn btn-danger btn-sm mr-1"}, "ELIMINAR_TRASLADO")
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center">No se encontraron traslados.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tarjetas para pantallas pequeñas -->
+        <div class="d-block d-md-none">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <div class="card mb-3 border-left-primary shadow-sm">
+                        <div class="card-body">
+                            <p><strong>Origen:</strong> @(item.BodegaOrigen != null ? item.BodegaOrigen.Nombre : "N/A")</p>
+                            <p><strong>Destino:</strong> @(item.BodegaDestino != null ? item.BodegaDestino.Nombre : "N/A")</p>
+                            <p><strong>Fecha:</strong> @item.FechaTraslado.ToString("dd/MM/yyyy")</p>
+                            <div class="d-flex justify-content-end gap-1 flex-wrap">
+                                @Html.ActionLinkIfPermiso("Modificar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR }, new { @class="btn btn-sm btn-success"}, "EDITAR_TRASLADO")
+
+                                @Html.ActionLinkIfPermiso("Ver", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "btn btn-sm btn-info"}, "VER_TRASLADO")
+
+                                @Html.ActionLinkIfPermiso("Eliminar", "Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR }, new { @class="btn btn-sm btn-danger"}, "ELMINAR_TRASLADO")
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-center">No se encontraron traslados.</p>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tbTraslados').DataTable({
+                paging: true,
+                searching: false,
+                ordering: true,
+                lengthChange: false,
+            });
+        });
+    </script>
+}

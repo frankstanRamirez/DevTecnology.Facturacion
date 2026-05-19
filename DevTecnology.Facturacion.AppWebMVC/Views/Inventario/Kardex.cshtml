@@ -1,0 +1,160 @@
+﻿@model IEnumerable<DevTecnology.Facturacion.BL.DTOs.InventarioDTOs.KardexProductoDTO>
+@{
+    ViewData["Title"] = "Kardex de Producto";
+    var producto = ViewBag.Producto;
+    var bodega = ViewBag.Bodega;
+    var productos = ViewBag.Productos as IEnumerable<DevTecnology.Facturacion.BL.DTOs.FacturacionElectronica.FEFSEDTOs.ProductoMantDTO>;
+    var bodegas = ViewBag.Bodegas as IEnumerable<DevTecnology.Facturacion.BL.DTOs.BodegaDTOs.BodegaMantDTO>;
+}
+
+<h2>Kardex de Producto</h2>
+
+<form asp-action="Kardex" method="get" class="row g-3 mb-4">
+    <div class="col-md-6">
+        <label for="idProducto" class="form-label">Producto</label>
+        <select id="idProducto" name="idProducto" class="form-select" required>
+            <option value="">Seleccione un producto</option>
+            @foreach (var p in productos)
+            {
+                if (producto != null && p.Id == producto.Id)
+                {
+                    <option value="@p.Id" selected>@p.Codigo - @p.Descripcion</option>
+                }
+                else
+                {
+                    <option value="@p.Id">@p.Codigo - @p.Descripcion</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-md-6">
+        <label for="idBodega" class="form-label">Bodega</label>
+        <select id="idBodega" name="idBodega" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var b in bodegas)
+            {
+                if (ViewBag.IdBodega != null && b.Id == (int)ViewBag.IdBodega)
+                {
+                    <option value="@b.Id" selected>@b.Nombre</option>
+                }
+                else
+                {
+                    <option value="@b.Id">@b.Nombre</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-12">
+        @Html.ActionLinkIfPermiso(
+                 "Consultar",
+                 "Kardex",
+                 new { idProducto = "", idBodega = "" },
+                 new { @class = "btn btn-primary", id = "btnConsultar" },
+                 "CONSULTAR_KARDEX"
+                 )
+    </div>
+</form>
+
+<script>
+    document.getElementById("btnConsultar")?.addEventListener("click", function (e) {
+        e.preventDefault();
+
+        const idProducto = document.getElementById("idProducto").value;
+        const idBodega = document.getElementById("idBodega").value;
+
+        if (!idProducto) {
+            alert("Seleccione un producto antes de consultar.");
+            return;
+        }
+
+        const baseUrl = this.getAttribute("href").split("?")[0];
+        const url = `${baseUrl}?idProducto=${idProducto}&idBodega=${idBodega}`;
+        window.location.href = url;
+    });
+</script>
+
+
+@if (producto != null)
+{
+    <div class="mb-3">
+        <strong>Producto:</strong> @producto.Descripcion <br />
+        <strong>Código:</strong> @producto.Codigo <br />
+        <strong>Bodega:</strong> @bodega
+    </div>
+}
+
+<table class="table table-striped table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Fecha</th>
+            <th>Referencia</th>
+            <th>Tipo Movimiento</th>
+            <th class="text-end">Cantidad</th>
+            <th class="text-end">Precio Unitario</th>
+            <th class="text-end">Total</th>
+            <th class="text-end">Saldo Cantidad</th>
+            <th class="text-end">Saldo Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@item.Referencia</td>
+                    <td>@item.TipoMovimiento</td>
+                    <td class="text-end">@item.Cantidad.ToString("N2")</td>
+                    <td class="text-end">@item.PrecioUnitario.ToString("C2")</td>
+                    <td class="text-end">@item.Total.ToString("C2")</td>
+                    <td class="text-end">@item.SaldoCantidad.ToString("N2")</td>
+                    <td class="text-end">@item.SaldoValor.ToString("C2")</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="8" class="text-center">No hay movimientos para este producto.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (producto != null)
+{
+    <div class="mt-3">
+        <a class="btn btn-danger" asp-action="KardexPDF" asp-route-idProducto="@producto.Id" asp-route-idBodega="@ViewBag.IdBodega" target="_blank">
+            <i class="fas fa-file-pdf"></i> Exportar a PDF
+        </a>
+    </div>
+}
+
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 8px;
+        text-align: left;
+        border: 1px solid #dee2e6;
+    }
+
+    th {
+        background-color: #343a40;
+        color: white;
+    }
+
+    td.text-end {
+        text-align: right;
+    }
+
+    .form-label {
+        font-weight: bold;
+    }
+</style>

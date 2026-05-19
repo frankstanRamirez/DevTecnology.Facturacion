@@ -1,0 +1,167 @@
+﻿@model IEnumerable<ProveedorMantDTO>
+
+@{
+    ViewData["Title"] = "Buscar Proveedores";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+
+
+
+<!-- ===== Buscador Proveedores ===== -->
+<div class="card shadow mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-search"></i> Buscar Proveedores</span>
+        @Html.ActionLinkIfPermiso(
+                 "➕ Nuevo Proveedor",
+                 "Mant",
+                 new { Id = 0, Accion = (int)ActionsUI_Enums.NUEVO },
+                 new { @class = "btn btn-success btn-sm rounded-pill d-flex align-items-center gap-1", title = "Nuevo Proveedor" },
+                 "CREAR_PROVEEDOR")
+    </div>
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3">
+            <div class="col-12 col-md-3">
+                <label>NIT</label>
+                <input type="text" name="NIT_Proveedor_Like" class="form-control" placeholder="Ej: 0614-060562-001-0" />
+            </div>
+            <div class="col-12 col-md-3">
+                <label>Nombre</label>
+                <input type="text" name="Nombre_Proveedor_Like" class="form-control" placeholder="Nombre del proveedor" />
+            </div>
+            <div class="col-12 col-md-3">
+                <label>Nombre Comercial</label>
+                <input type="text" name="NombreComercial_Proveedor_Like" class="form-control" placeholder="Nombre Comercial" />
+            </div>
+            <div class="col-12 col-md-3">
+                <label>Estado</label>
+                <select name="Estado" class="form-control">
+                    <option value="1">Activo</option>
+                    <option value="0">Inactivo</option>
+                </select>
+            </div>
+            <div class="col-12 text-end mt-3">
+                <button type="submit" class="btn btn-success rounded-pill px-4">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== Lista Proveedores ===== -->
+<div class="card shadow mb-4">
+    <div class="card-header">
+        <span><i class="fas fa-list"></i> Lista de Proveedores</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive d-none d-md-block">
+            <table id="tbProveedores" class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>NIT</th>
+                        <th>Nombre</th>
+                        <th>Nombre Comercial</th>
+                        <th>Correo</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.NIT</td>
+                            <td>@item.Nombre</td>
+                            <td>@item.NombreComercial</td>
+                            <td>@item.Correo</td>
+                            <td>@(item.Estado == 1 ? "Activo" : "Inactivo")</td>
+                            <td class="text-center">
+                                @if (User.HasClaim("Permiso", "EDITAR_PROVEEDOR"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR })"
+                                       class="btn btn-success btn-icon me-1" title="Modificar">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </a>
+                                }
+                                @if (User.HasClaim("Permiso", "VER_PROVEEDOR"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER })"
+                                       class="btn btn-info btn-icon me-1" title="Ver">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                }
+                                @if (User.HasClaim("Permiso", "ELIMINAR_PROVEEDOR"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR })"
+                                       class="btn btn-danger btn-icon" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tarjetas móviles -->
+        <div class="d-block d-md-none">
+            @foreach (var item in Model)
+            {
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-user"></i> @item.Nombre</h5>
+                        <p class="mb-1"><strong>NIT:</strong> @item.NIT</p>
+                        <p class="mb-1"><strong>Nombre Comercial:</strong> @item.NombreComercial</p>
+                        <p class="mb-1"><strong>Correo:</strong> @item.Correo</p>
+                        <p class="mb-1"><strong>Estado:</strong> @(item.Estado == 1 ? "Activo" : "Inactivo")</p>
+                        <div>
+                            @if (User.HasClaim("Permiso", "EDITAR_PROVEEDOR"))
+                            {
+                                <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR })"
+                                   class="btn btn-success btn-icon me-1" title="Modificar">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </a>
+                            }
+                            @if (User.HasClaim("Permiso", "VER_PROVEEDOR"))
+                            {
+                                <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER })"
+                                   class="btn btn-info btn-icon me-1" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            }
+                            @if (User.HasClaim("Permiso", "ELIMINAR_PROVEEDOR"))
+                            {
+                                <form asp-action="Mant" asp-route-id="@item.Id" asp-route-Accion="@ActionsUI_Enums.ELIMINAR" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-icon" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            $('#tbProveedores').DataTable({
+                paging: true,
+                searching: false,
+                ordering: true,
+                lengthChange: false,
+                language: { url: '/es-ES.json' }
+            });
+        });
+    </script>
+}

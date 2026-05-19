@@ -1,0 +1,157 @@
+﻿@model TrasladoBodegaMantDTO
+@{
+    ViewData["Title"] = "Formulario Traslado de Bodega";
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI ?? new ActionsUI(); // <- fallback
+    Layout = "_Layout";
+
+    var bodegas = ViewBag.Bodegas as List<BodegaMantDTO> ?? new List<BodegaMantDTO>();
+    var productos = ViewBag.Productos as List<ProductoMantDTO> ?? new List<ProductoMantDTO>();
+    var productosJson = System.Text.Json.JsonSerializer.Serialize(productos.Select(p => new { p.Id, p.Descripcion }));
+}
+
+<div class="card shadow mb-4 animate__animated animate__fadeIn">
+    <div class="card-header bg-gradient-primary text-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold">@action.ObtenerTitulo("Traslado de Bodega")</h6>
+    </div>
+    <div class="card-body">
+        <div class="col-md-12">
+            <form asp-action="@action.ObtenerAccion()" onsubmit="return validForm()">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row">
+                    <!-- Bodega Origen -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="IdBodegaOrigen" class="control-label">Bodega Origen</label>
+                            <select asp-for="IdBodegaOrigen" class="form-control" asp-items="@(new SelectList(bodegas, "Id", "Nombre"))">
+                                <option value="">-- Seleccione bodega origen --</option>
+                            </select>
+                            <span asp-validation-for="IdBodegaOrigen" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <input type="hidden" asp-for="IdUsuario" value="@ViewBag.UsuarioId" />
+
+                    <!-- Bodega Destino -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="IdBodegaDestino" class="control-label">Bodega Destino</label>
+                            <select asp-for="IdBodegaDestino" class="form-control" asp-items="@(new SelectList(bodegas, "Id", "Nombre"))">
+                                <option value="">-- Seleccione bodega destino --</option>
+                            </select>
+                            <span asp-validation-for="IdBodegaDestino" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Referencia y Motivo -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Referencia" class="control-label"></label>
+                            <input asp-for="Referencia" class="form-control" />
+                            <span asp-validation-for="Referencia" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Motivo" class="control-label"></label>
+                            <input asp-for="Motivo" class="form-control" />
+                            <span asp-validation-for="Motivo" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observaciones -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label asp-for="Observaciones" class="control-label"></label>
+                            <textarea asp-for="Observaciones" class="form-control"></textarea>
+                            <span asp-validation-for="Observaciones" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <!-- Detalles: Productos y Cantidades -->
+                <h6>Productos a Trasladar</h6>
+                <table class="table table-bordered" id="detalleTraslado">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Detalles != null && Model.Detalles.Any())
+                        {
+                            for (int i = 0; i < Model.Detalles.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <select name="Detalles[@i].IdProducto" class="form-control" asp-items="@(new SelectList(productos, "Id", "Descripcion", Model.Detalles[i].IdProducto))">
+                                            <option value="">-- Seleccione producto --</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="Detalles[@i].Cantidad" class="form-control" value="@Model.Detalles[i].Cantidad" min="1" />
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+                <button type="button" class="btn btn-secondary mb-3" onclick="addRow()"><i class="fas fa-plus"></i> Agregar Producto</button>
+
+                <div class="form-group text-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> @action.ObtenerNombreBoton()
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Cancelar
+                    </a>
+                </div>
+
+                <span class="text-danger">@ViewBag.Error</span>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        ActionsUI.init('@action.ObtenerAccionJs()');
+
+        // Funciones para agregar/eliminar filas dinámicamente
+        var productosOptions = @Html.Raw(productosJson);
+
+        function addRow() {
+            var index = $('#detalleTraslado tbody tr').length;
+            var opts = '<option value="">-- Seleccione producto --</option>';
+            productosOptions.forEach(p => {
+                opts += `<option value="${p.Id}">${p.Descripcion}</option>`;
+            });
+
+            $('#detalleTraslado tbody').append(`
+                        <tr>
+                            <td><select name="Detalles[${index}].IdProducto" class="form-control">${opts}</select></td>
+                            <td><input type="number" name="Detalles[${index}].Cantidad" class="form-control" min="1" /></td>
+                            <td class="text-center"><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)"><i class="fas fa-trash-alt"></i></button></td>
+                        </tr>
+                    `);
+        }
+
+        function removeRow(btn) {
+            $(btn).closest('tr').remove();
+        }
+
+    </script>
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

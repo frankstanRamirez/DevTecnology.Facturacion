@@ -1,0 +1,822 @@
+﻿@model IEnumerable<ClienteMantDTO>
+@{
+    ViewData["Title"] = "Buscar Cliente";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<style>
+    /* Base mobile-first */
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #6c757d;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --light-bg: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    /* Layout principal */
+    .cliente-index-container {
+        min-height: 100vh;
+        background-color: #f5f7fb;
+        padding: 0;
+    }
+
+    /* Header sticky */
+    .cliente-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        padding: 1rem;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        margin-bottom: 1rem;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .header-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .header-title i {
+            color: var(--primary-color);
+        }
+
+    /* Mobile Cards */
+    .mobile-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+    /* Formularios mobile-friendly */
+    .form-group-mobile {
+        margin-bottom: 1rem;
+    }
+
+    .form-label-mobile {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: #495057;
+    }
+
+    .form-control-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+    }
+
+        .form-control-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    /* Botones optimizados para touch */
+    .btn-touch {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        cursor: pointer;
+        text-decoration: none !important;
+    }
+
+    .btn-touch-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .btn-touch-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+            color: white;
+        }
+
+    .btn-touch-success {
+        background: var(--success-color);
+        color: white;
+    }
+
+        .btn-touch-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+            color: white;
+        }
+
+    .btn-touch-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+        .btn-touch-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+            color: white;
+        }
+
+    /* Action buttons */
+    .btn-action {
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 36px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-decoration: none !important;
+    }
+
+    .btn-action-success {
+        background: rgba(46, 204, 113, 0.1);
+        color: var(--success-color);
+        border: 1px solid rgba(46, 204, 113, 0.2);
+    }
+
+        .btn-action-success:hover {
+            background: var(--success-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.2);
+        }
+
+    .btn-action-info {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+        border: 1px solid rgba(52, 152, 219, 0.2);
+    }
+
+        .btn-action-info:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+        }
+
+    .btn-action-danger {
+        background: rgba(231, 76, 60, 0.1);
+        color: var(--danger-color);
+        border: 1px solid rgba(231, 76, 60, 0.2);
+    }
+
+        .btn-action-danger:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.2);
+        }
+
+    /* Tablas responsive */
+    .table-responsive-mobile {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius-sm);
+        background: white;
+        box-shadow: var(--shadow);
+    }
+
+    .table-mobile {
+        min-width: 600px;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .table-mobile thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .table-mobile th {
+            font-weight: 600;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-mobile td {
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table-mobile tr:hover td {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .table-mobile tr:last-child td {
+            border-bottom: none;
+        }
+
+    /* Mobile list cards */
+    .mobile-list-card {
+        background: white;
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        transition: all 0.2s;
+    }
+
+        .mobile-list-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: var(--primary-color);
+        }
+
+    .client-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .client-name {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 1rem;
+    }
+
+    .client-id {
+        font-size: 0.75rem;
+        color: var(--secondary-color);
+        background: var(--light-bg);
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+    }
+
+    .client-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .client-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6c757d;
+    }
+
+        .client-detail-item i {
+            color: var(--primary-color);
+            width: 16px;
+        }
+
+    .client-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* Badge para estados */
+    .badge-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Search form */
+    .search-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    /* No results */
+    .no-results {
+        text-align: center;
+        padding: 2rem;
+        color: #6c757d;
+    }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border-color);
+        }
+
+    /* Media Queries para Tablet */
+    @@media (min-width: 768px) {
+        .cliente-index-container {
+            padding: 1.5rem;
+        }
+
+        .cliente-header {
+            position: relative;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-card {
+            padding: 1.5rem;
+        }
+
+        .search-form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .client-details {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    /* Media Queries para Desktop */
+    @@media (min-width: 1024px) {
+        .cliente-index-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .search-form-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    /* Utilidades */
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-center {
+        align-items: center;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .gap-1 {
+        gap: 0.5rem;
+    }
+
+    .gap-2 {
+        gap: 1rem;
+    }
+
+    .mb-1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 1rem;
+    }
+
+    .mt-2 {
+        margin-top: 1rem;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    /* Alerts mejorados */
+    .alert-mobile {
+        padding: 1rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+    }
+
+    /* Animations */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.3s ease;
+    }
+</style>
+
+@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+{
+    <script>alert("@ViewBag.ErrorMessage");</script>
+}
+
+<div class="cliente-index-container">
+    <!-- Header con título -->
+    <div class="cliente-header">
+        <div class="header-content">
+            <h5 class="header-title">
+                <i class="fas fa-users"></i>
+                Buscar Clientes
+            </h5>
+            @Html.ActionLinkIfPermiso(
+            "➕ Nuevo Cliente",
+                        "Mant",
+                        new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO },
+                        new { @class = "btn-touch btn-touch-success" },
+                        "CREAR_CLIENTES"
+                        )
+        </div>
+    </div>
+
+    <!-- Card de búsqueda -->
+    <div class="mobile-card animate-fade-in">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-search"></i>
+                Buscar Clientes
+            </h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="search-form-grid">
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-phone"></i> Teléfono
+                    </label>
+                    <input type="text" name="Telefono" class="form-control-mobile"
+                           placeholder="Ingrese teléfono" value="@Context.Request.Query["Telefono"]" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-user"></i> Nombre
+                    </label>
+                    <input type="text" name="Nombre_Cliente_Like" class="form-control-mobile"
+                           placeholder="Ingrese nombre" value="@Context.Request.Query["Nombre_Cliente_Like"]" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-user"></i> Apellido
+                    </label>
+                    <input type="text" name="Apellido_Cliente_Like" class="form-control-mobile"
+                           placeholder="Ingrese apellido" value="@Context.Request.Query["Apellido_Cliente_Like"]" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-user-tag"></i> Tipo Cliente
+                    </label>
+                    <select name="TipoCliente" class="form-control-mobile">
+                        <option value="">Todos</option>
+                        <option value="0" selected="@(Context.Request.Query["TipoCliente"] == "0")">No Contribuyente</option>
+                        <option value="1" selected="@(Context.Request.Query["TipoCliente"] == "1")">Contribuyente</option>
+                    </select>
+                </div>
+
+                <div class="form-group-mobile d-flex align-center">
+                    <button type="submit" class="btn-touch btn-touch-primary w-100">
+                        <i class="fas fa-search me-1"></i>
+                        Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Card de resultados -->
+    <div class="mobile-card animate-fade-in">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-list"></i>
+                Lista de Clientes
+                <span class="badge-status" style="background: var(--light-bg); color: var(--secondary-color);">
+                    @Model.Count() registros
+                </span>
+            </h3>
+        </div>
+        <div class="card-body">
+            <!-- Vista de escritorio (tabla) -->
+            <div class="d-none d-md-block">
+                <div class="table-responsive-mobile">
+                    <table id="tbClientes" class="table-mobile">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag me-1"></i>Correlativo</th>
+                                <th><i class="fas fa-address-card me-1"></i>DUI</th>
+                                <th><i class="fas fa-phone me-1"></i>Teléfono</th>
+                                <th><i class="fas fa-user me-1"></i>Nombre</th>
+                                <th><i class="fas fa-user me-1"></i>Apellido</th>
+                                <th class="text-center"><i class="fas fa-cogs me-1"></i>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr data-client-id="@item.Id" style="cursor: pointer;">
+                                    <td>
+                                        <span class="badge-status" style="background: rgba(67, 97, 238, 0.1); color: var(--primary-color);">
+                                            @item.Correlativo
+                                        </span>
+                                    </td>
+                                    <td>@item.DUI</td>
+                                    <td>
+                                        @if (item.Telefono?.FirstOrDefault()?.Telefono != null)
+                                        {
+                                            <span class="client-detail-item">
+                                                <i class="fas fa-phone"></i>
+                                                @item.Telefono.FirstOrDefault()?.Telefono
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>@item.Nombre</td>
+                                    <td>@item.Apellido</td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-1 justify-content-center">
+                                            @if (User.HasClaim("Permiso", "EDITAR_CLIENTES"))
+                                            {
+                                                <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR })"
+                                                   class="btn-action btn-action-success" title="Modificar">
+                                                    <i class="fas fa-pencil-alt"></i>
+                                                    <span class="d-none d-lg-inline">Editar</span>
+                                                </a>
+                                            }
+                                            @if (User.HasClaim("Permiso", "VER_CLIENTES"))
+                                            {
+                                                <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER })"
+                                                   class="btn-action btn-action-info" title="Ver">
+                                                    <i class="fas fa-eye"></i>
+                                                    <span class="d-none d-lg-inline">Ver</span>
+                                                </a>
+                                            }
+                                            @if (User.HasClaim("Permiso", "ELIMINAR_CLIENTES"))
+                                            {
+                                                <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR })"
+                                                   class="btn-action btn-action-danger" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                    <span class="d-none d-lg-inline">Eliminar</span>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-4">
+                                        <div class="no-results">
+                                            <i class="fas fa-user-slash"></i>
+                                            <p class="mb-0">No se encontraron clientes</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Vista móvil (tarjetas) -->
+            <div class="d-block d-md-none">
+                @if (Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="mobile-list-card" data-client-id="@item.Id">
+                            <div class="client-info-row">
+                                <div class="client-name">
+                                    <i class="fas fa-user me-1"></i>
+                                    @item.Nombre @item.Apellido
+                                </div>
+                                <div class="client-id">
+                                    #@item.Correlativo
+                                </div>
+                            </div>
+
+                            <div class="client-details">
+                                <div class="client-detail-item">
+                                    <i class="fas fa-address-card"></i>
+                                    <span>@item.DUI</span>
+                                </div>
+                                <div class="client-detail-item">
+                                    <i class="fas fa-phone"></i>
+                                    <span>@(item.Telefono?.FirstOrDefault()?.Telefono ?? "-")</span>
+                                </div>
+                                <div class="client-detail-item">
+                                    <i class="fas fa-user-tag"></i>
+                                    <span>@(item.TipoCliente == 1 ? "Contribuyente" : "No Contribuyente")</span>
+                                </div>
+                            </div>
+
+                            <div class="client-actions">
+                                @if (User.HasClaim("Permiso", "EDITAR_CLIENTES"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR })"
+                                       class="btn-action btn-action-success" title="Modificar">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </a>
+                                }
+                                @if (User.HasClaim("Permiso", "VER_CLIENTES"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER })"
+                                       class="btn-action btn-action-info" title="Ver">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                }
+                                @if (User.HasClaim("Permiso", "ELIMINAR_CLIENTES"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR })"
+                                       class="btn-action btn-action-danger" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="no-results">
+                        <i class="fas fa-user-slash"></i>
+                        <p class="mb-0">No se encontraron clientes</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        $(document).ready(function () {
+            // Inicializar DataTable
+            $('#tbClientes').DataTable({
+                paging: true,
+                searching: false,
+                ordering: true,
+                lengthChange: false,
+                language: {
+                    url: '/es-ES.json'
+                },
+                responsive: true,
+                columnDefs: [
+                    { orderable: true, targets: [0, 1, 2, 3, 4] },
+                    { orderable: false, targets: [5] }
+                ],
+                initComplete: function() {
+                    $('.dataTables_wrapper').addClass('animate-fade-in');
+                }
+            });
+
+            // Manejar clic en filas para seleccionar cliente
+            $('#tbClientes tbody, .mobile-list-card').on('click', function (e) {
+                // Evitar que se active si se hace clic en un botón o enlace
+                if ($(e.target).closest('a, button, input, select, textarea').length > 0) {
+                    return;
+                }
+
+                const element = $(this);
+                let id = element.data('client-id');
+
+                if (!id && element.is('tr')) {
+                    id = element.data('client-id');
+                }
+
+                if (id) {
+                    // Obtener nombre del cliente
+                    let nombre = "";
+                    if (element.is('tr')) {
+                        const nombreCell = element.find('td:nth-child(4)');
+                        const apellidoCell = element.find('td:nth-child(5)');
+                        if (nombreCell.length && apellidoCell.length) {
+                            nombre = nombreCell.text().trim() + ' ' + apellidoCell.text().trim();
+                        }
+                    } else if (element.is('.mobile-list-card')) {
+                        nombre = element.find('.client-name').text().trim().replace('👤 ', '');
+                    }
+
+                    // Solo enviar mensaje si tenemos un ID válido
+                    if (id > 0 && nombre) {
+                        if (window.parent && window.parent !== window) {
+                            window.parent.postMessage({
+                                type: "clienteSeleccionado",
+                                id: id,
+                                nombre: nombre
+                            }, "*");
+                        }
+                    } else {
+                        console.warn("No se pudo obtener el ID o nombre del cliente");
+                    }
+                }
+            });
+
+            // Resaltar elementos al pasar el mouse
+            $('#tbClientes tbody tr, .mobile-list-card').hover(
+                function () {
+                    if (!$(this).is('.mobile-list-card')) {
+                        $(this).css('cursor', 'pointer');
+                    }
+                    $(this).addClass('hover-active');
+                },
+                function () {
+                    $(this).removeClass('hover-active');
+                }
+            );
+
+            // Añadir estilo CSS para hover
+            $('<style>').text(`
+                #tbClientes tbody tr.hover-active td {
+                    background-color: rgba(67, 97, 238, 0.1) !important;
+                }
+                .mobile-list-card.hover-active {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    border-color: var(--primary-color);
+                }
+            `).appendTo('head');
+        });
+    </script>
+}

@@ -1,0 +1,34 @@
+﻿@model DevTecnology.Facturacion.AppWebMVC.Models.FacturaElectronica.Documento
+
+@{
+    Layout = null;
+}
+
+<h2>Crear Registro</h2>
+
+<form asp-action="TestGuardar" method="post">
+    <div>
+        <label for="Receptor_Nombre">Nombre:</label>
+        <input type="text" id="Receptor_Nombre" name="Receptor.Nombre" value="Juan Pérez" class="form-control" />
+    </div>
+    <div>
+        <label for="Receptor_TipoDocumento">Tipo Documento:</label>
+        <input type="text" id="Receptor_TipoDocumento" name="Receptor.TipoDocumento" value="DUI" class="form-control" />
+    </div>
+    <div>
+        <label for="Receptor_NumDocumento">Número Documento:</label>
+        <input type="text" id="Receptor_NumDocumento" name="Receptor.NumDocumento" value="12345678-9" class="form-control" />
+    </div>
+    <div>
+        <label for="Receptor_Correo">Correo Electrónico:</label>
+        <input type="email" id="Receptor_Correo" name="Receptor.Correo" value="alguienExample@gmail.com" class="form-control" />
+    </div>
+    <div>
+        <label for="Receptor_Telefono">Teléfono:</label>
+        <input type="text" id="Receptor_Telefono" name="Receptor.Telefono" value="2" class="form-control" />
+    </div>
+
+    <div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+</form>

@@ -1,0 +1,29 @@
+﻿@model VentaMantDTO
+
+<div class="row">
+    <div class="col-md-1">
+        <label>T. No Sujeto</label>
+        <input asp-for="TotalNoSujeto" name="TotalNoSujeto" class="form-control" readonly />
+    </div>
+    <div class="col-md-1">
+        <label>T. Exenta</label>
+        <input asp-for="TotalExenta" name="TotalExenta" class="form-control" readonly />
+    </div>
+    <div class="col-md-2">
+        <label>T. Gravada</label>
+        <input asp-for="TotalGravada" name="TotalGravada" class="form-control" readonly />
+    </div>
+    <div class="col-md-2">
+        <label>T. IVA</label>
+        <input asp-for="TotalIVA" name="TotalIVA" class="form-control" readonly />
+    </div>
+    <div class="col-md-2">
+        <label>T. Descuento</label>
+        <input id="inputTotalDescuento" class="form-control" readonly />
+    </div>
+
+    <div class="col-md-2 mt-2">
+        <label>Monto Total Operación</label>
+        <input asp-for="MontoTotalOperacion" name="MontoTotalOperacion" class="form-control" readonly />
+    </div>
+</div>

@@ -1,0 +1,114 @@
+﻿@model TurnoCajaMantDTO
+@{
+    bool esAbrirTurno = ViewData["esAbrirTurno"] as bool? ?? false;
+    bool esCerrarTurno = ViewData["esCerrarTurno"] as bool? ?? false;
+
+    decimal totalVentasTurno = ViewData["totalVentasTurno"] as decimal? ?? 0m;
+}
+
+<div class="col-md-6 mb-3">
+    <a id="toggleDesgloseBtn" class="btn btn-white" onclick="mostrarDesglose()">
+        <i class="fas fa-coins me-1"></i> Desglose por Denominación
+    </a>
+</div>
+
+<div id="desglose" class="mt-3" style="display:none;">
+    <h6 class="text-center">@((esAbrirTurno ? "Fondos de Apertura" : "Fondos de Cierre"))</h6>
+ Billetes 
+<h6 class="mt-3 mb-2">Billetes</h6>
+<div class="row g-3">
+    @foreach (var valor in new[] { 100, 50, 20, 10, 5, 2, 1 })
+    {
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <label for="billete@valor" class="form-label">$@valor</label>
+            <input id="billete@valor" type="number" class="form-control denominacion" data-valor="@valor" min="0" value="0" />
+        </div>
+    }
+</div>
+ Monedas 
+<h6 class="mt-4 mb-2">Monedas</h6>
+<div class="row g-3">
+    @foreach (var valor in new[] { 0.50m, 0.25m, 0.10m, 0.05m, 0.01m })
+    {
+        var id = "moneda" + valor.ToString("F2").Replace(".", "");
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <label for="@id" class="form-label">$@valor</label>
+            <input id="@id" type="number" class="form-control denominacion" data-valor="@valor" min="0" value="0" />
+        </div>
+    }
+</div>
+ Total calculado 
+<div class="border rounded p-3 mb-3 bg-gray-200 mt-3">
+        <label class="form-label-plaintext d-flex justify-content-between mb-0 align-items-center">
+            Total Contado:
+            <span id="totalCalculado" class="px-3 py-1 bg-black text-white rounded">$0.00</span>
+        </label>
+    </div>
+</div>
+
+<script>
+    const montoAperturaRow = document.getElementById("montoAperturaRow");
+    const montoContadoRow = document.getElementById("montoContadoRow");
+
+    function mostrarDesglose() {
+        const div = document.getElementById("desglose");
+        const toggleBtn = document.getElementById("toggleDesgloseBtn");
+        const estaMostrando = div.style.display === "block";
+
+        if (estaMostrando) {
+            div.style.display = "none";
+            if (montoAperturaRow) montoAperturaRow.style.display = "block";
+            if (montoContadoRow) montoContadoRow.style.display = "block";
+            toggleBtn.innerHTML = '<i class="fas fa-coins me-1"></i> Desglose por Denominación';
+        } else {
+            div.style.display = "block";
+            if (montoAperturaRow) montoAperturaRow.style.display = "none";
+            if (montoContadoRow) montoContadoRow.style.display = "none";
+            toggleBtn.innerHTML = '<i class="fas fa-keyboard me-1"></i> Monto Manual';
+        }
+
+        calcularTotal();
+    }
+
+    function calcularTotal() {
+        let total = 0;
+        document.querySelectorAll(".denominacion").forEach(input => {
+            const cantidad = parseFloat(input.value) || 0;
+            const valor = parseFloat(input.getAttribute("data-valor"));
+            total += cantidad * valor;
+        });
+
+        document.getElementById("totalCalculado").textContent = `$${total.toFixed(2)}`;
+
+        const inputApertura = document.getElementById("MontoApertura");
+        const inputCierre = document.getElementById("MontoContado");
+
+        if (inputApertura) {
+            inputApertura.value = total.toFixed(2);
+            document.getElementById("fondoInicialSpan").textContent = `$${total.toFixed(2)}`;
+        }
+
+        if (inputCierre) {
+            inputCierre.value = total.toFixed(2);
+            document.getElementById("fondoCierreSpan").textContent = `$${total.toFixed(2)}`;
+
+            const totalVentas = parseFloat("@totalVentasTurno") || 0;
+            const montoApertura = parseFloat("@Model.MontoApertura") || 0;
+            const diferencia = total - (montoApertura + totalVentas);
+
+            const diffSpan = document.getElementById("diferenciaSpan");
+            const diffContainer = document.getElementById("diferenciaContainer");
+            if (diffSpan && diffContainer) {
+                const signo = diferencia > 0 ? "+" : diferencia < 0 ? "-" : "";
+                diffSpan.textContent = `${signo}$${Math.abs(diferencia).toFixed(2)}`;
+                diffContainer.className = "alert " + (diferencia > 0 ? "alert-success" : diferencia < 0 ? "alert-danger" : "alert-secondary");
+            }
+        }
+    }
+
+    document.addEventListener("input", function (e) {
+        if (e.target.classList.contains("denominacion")) {
+            calcularTotal();
+        }
+    });
+</script>

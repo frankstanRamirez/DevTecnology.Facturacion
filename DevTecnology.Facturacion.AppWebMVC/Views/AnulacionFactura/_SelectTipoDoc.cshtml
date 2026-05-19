@@ -1,0 +1,5 @@
+﻿@model IEnumerable<TipoDocumentoMantDTO>
+@foreach (var item in Model)
+{
+    <option value="@item.Id.ToString().PadLeft(2,'0')">@item.Value</option>
+}

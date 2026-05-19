@@ -1,0 +1,125 @@
+﻿@model IEnumerable<ClienteDireccionMantDTO>
+@{
+    ClienteDireccionMantDTO modelValid = new ClienteDireccionMantDTO();
+}
+<div class="col-md-7">
+    <div>
+        <table id="tb_ClienteDirecciones" class="table table-bordered" width="100%" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Direccion</th>
+                    <th style="text-align:right">
+                        @if (ViewBag.ActionsUI.Accion != 3 && ViewBag.ActionsUI.Accion != 4)
+                        {
+                            <button id="btnNuevo_ClienteDireccion" title="Agregar" class="btn btn-success btn-sm w-100 w-sm-auto mb-2 mb-sm-0 mx-sm-1" type="button">
+                                <i class="fa fa-user-plus"></i>
+                            </button>
+                        }
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="tbBody_ClienteDireccion" data-namelist="ClienteDireccion">
+                <tr id="tbTrClone_ClienteDireccion" style="display:none">
+                    <td style="display:none"><input type="hidden" class="form-control" data-nameprop="Id" /></td>
+                    <td style="display:none"><input type="hidden" class="form-control" data-nameprop="IdCliente" /></td>
+                    <td style="display:none"><input type="hidden" class="form-control" value="1" data-nameprop="Accion_aux" /></td>
+                    <td>
+                        <textarea asp-for="@modelValid.Direccion" class="form-control" data-nameprop="Direccion"></textarea>
+                        <span asp-validation-for="@modelValid.Direccion" class="text-danger"></span>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-end">
+                            <button data-eliminartbitem class="btn btn-danger btn-sm w-100 w-sm-auto mb-2 mb-sm-0 mx-sm-1" type="button" title="Quitar">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                @if (Model != null)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr data-list="disabled" data-listkey="@item.Id">
+                            <td style="display:none"><input type="hidden" class="form-control" data-nameprop="Id" value="@item.Id" /></td>
+                            <td style="display:none"><input type="hidden" class="form-control" value="0" data-nameprop="Accion_aux" /></td>
+                            <td style="display:none"><input type="hidden" class="form-control" disabled data-nameprop="IdCliente" value="@item.IdCliente" /></td>
+                            <td>
+                                <textarea asp-for="@item.Direccion" class="form-control" disabled data-nameprop="Direccion" value="@item.Direccion" data-tbvalue="@item.Direccion" required></textarea>
+                                <span asp-validation-for="@item.Direccion" class="text-danger"></span>
+                            </td>
+                            <td>
+                                @if (ViewBag.ActionsUI.Accion != 3 && ViewBag.ActionsUI.Accion != 4)
+                                {
+                                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-end">
+                                        <button data-btnkey="@item.Id" onclick="modificarFila_ClienteDireccion(this)" class="btn btn-info btn-sm w-100 w-sm-auto mb-2 mb-sm-0 mx-sm-1" type="button" title="Editar">
+                                            <i class="fa fa-user-edit"></i>
+                                        </button>
+                                        @if (ViewBag.ActionsUI.Accion == 1 || ViewBag.ActionsUI.Accion == 2)
+                                        {
+                                            <button data-btnkey="@item.Id" onclick="eliminarFila_ClienteDireccion(this)" class="btn btn-danger btn-sm w-100 w-sm-auto mb-2 mb-sm-0 mx-sm-1" type="button" title="Quitar">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        $("#btnNuevo_ClienteDireccion").click(function () {
+            let tr = document.createElement("tr");
+            tr.setAttribute("data-list", "active");
+            document.querySelector("#tbBody_ClienteDireccion").appendChild(tr);
+            tr.innerHTML = document.querySelector("#tbTrClone_ClienteDireccion").outerHTML;
+            $(tr).find("button[data-eliminartbitem]").click(function () {
+                $(tr).remove();
+            });
+        });
+
+        eventsValidForm.push(() => {
+            var nameList = $("#tbBody_ClienteDireccion").attr("data-namelist");
+            var index = -1;
+            $("#tbBody_ClienteDireccion tr[data-list='active']").each(function () {
+                index++;
+                $(this).find("*[data-nameprop]").each(function () {
+                    var nameProp = $(this).attr("data-nameprop");
+                    var name = nameList + "[" + index + "]." + nameProp;
+                    $(this).attr("name", name);
+                });
+            });
+        });
+    });
+
+    function modificarFila_ClienteDireccion(pBtn) {
+        var fila = $("#tbBody_ClienteDireccion tr[data-listkey='" + $(pBtn).attr("data-btnkey") + "']");
+        var status = $(fila).attr("data-list");
+        if (status == "disabled") {
+            $(fila).attr("data-list", "active");
+            $(fila).find("*[data-nameprop]").removeAttr("disabled");
+            $(fila).find("*[data-nameprop='Accion_aux']").val("2");
+        } else if (status == "active") {
+            $(fila).attr("data-list", "disabled");
+            $(fila).find("*[data-nameprop]").attr("disabled", "disabled");
+            $(fila).find("*[data-nameprop='Accion_aux']").val("0");
+            $(fila).find("*[name]").attr("name", "");
+            $(fila).find("*[data-tbvalue]").each(function () {
+                $(this).val($(this).attr("data-tbvalue"));
+            });
+        }
+    }
+
+    function eliminarFila_ClienteDireccion(pBtn) {
+        var fila = $("#tbBody_ClienteDireccion tr[data-listkey='" + $(pBtn).attr("data-btnkey") + "']");
+        $(fila).hide();
+        $(fila).attr("data-list", "active");
+        $(fila).find("*[data-nameprop='Accion_aux']").val("3");
+    }
+</script>

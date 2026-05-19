@@ -1,0 +1,616 @@
+﻿@using DevTecnology.Facturacion.AppWebMVC.Models.FacturacionElectronica
+@model DocumentoCCFE
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprobante de Crédito Fiscal Electrónico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            background-color: #FFFFFF;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+        }
+
+        .header {
+            padding: 15px 0;
+            border-bottom: 2px solid #000;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            width: 150px;
+        }
+
+            .logo img {
+                max-width: 100%;
+                height: auto;
+            }
+
+        .title {
+            flex: 1;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+            .title h1 {
+                font-size: 16px;
+                font-weight: bold;
+                margin-bottom: 5px;
+                text-transform: uppercase;
+            }
+
+            .title h2 {
+                font-size: 14px;
+                font-weight: bold;
+                color: #0066cc;
+            }
+
+        .header-spacer {
+            width: 150px;
+        }
+
+        .info-document {
+            background-color: #f5f5f5;
+            border: 2px solid #4472C4;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+            .info-document h3 {
+                font-size: 12px;
+                font-weight: bold;
+                margin-bottom: 10px;
+                text-align: center;
+                color: #000;
+            }
+
+        .info-document-content {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .info-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 30px;
+        }
+
+        .qr-section {
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+            .qr-section p {
+                font-size: 10px;
+                font-weight: bold;
+                margin-bottom: 5px;
+                color: #333;
+            }
+
+            .qr-section img {
+                width: 120px;
+                height: 120px;
+                display: inline-block;
+            }
+
+        .info-item {
+            font-size: 10px;
+        }
+
+            .info-item strong {
+                font-weight: bold;
+            }
+
+        .party-box {
+            border: 2px solid #4472C4;
+            background-color: #f9f9f9;
+        }
+
+            .party-box h3 {
+                background-color: #d0d0d0;
+                padding: 8px;
+                font-size: 11px;
+                font-weight: bold;
+                text-align: center;
+                border-bottom: 1px solid #4472C4;
+            }
+
+        .party-content {
+            padding: 10px;
+        }
+
+            .party-content p {
+                margin-bottom: 5px;
+                font-size: 10px;
+                line-height: 1.4;
+            }
+
+        .section-box {
+            border: 2px solid #4472C4;
+            background-color: #f9f9f9;
+            margin: 15px 0;
+        }
+
+            .section-box h3 {
+                background-color: #d0d0d0;
+                padding: 8px;
+                font-size: 11px;
+                font-weight: bold;
+                text-align: center;
+                border-bottom: 1px solid #4472C4;
+            }
+
+        .section-content {
+            padding: 10px;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 10px;
+        }
+
+            .items-table thead {
+                background-color: #d0d0d0;
+            }
+
+            .items-table th {
+                border: 1px solid #000;
+                padding: 8px 5px;
+                font-weight: bold;
+                text-align: center;
+                font-size: 9px;
+            }
+
+            .items-table td {
+                border: 1px solid #999;
+                padding: 6px 5px;
+                text-align: center;
+            }
+
+            .items-table tbody tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
+
+
+        .totals-section {
+            background-color: #f0f0f0;
+            border: 1px solid #999;
+            padding: 8px;
+            margin: 15px 0;
+            margin-left: auto; /* Alinea a la derecha */
+            width: 50%; /* Ocupa solo la mitad del ancho */
+        }
+
+        
+
+            .totals-section h3 {
+                text-align: center;
+                margin-bottom: 8px;
+                font-size: 11px;
+                font-weight: bold;
+            }
+
+        .totals-table {
+            width: 100%; /* Ocupa el 100% del contenedor (que ahora es la mitad) */
+            border-collapse: collapse;
+            font-size: 9px;
+            margin-left: auto; /* Alinea la tabla a la derecha dentro del contenedor */
+        }
+
+            .totals-table td {
+                padding: 3px 10px;
+                border: 1px solid #ccc;
+                background-color: #fff;
+            }
+
+                .totals-table td:first-child {
+                    text-align: left;
+                    width: 70%;
+                }
+
+                .totals-table td:last-child {
+                    text-align: right;
+                    font-weight: bold;
+                    width: 30%;
+                }
+
+            .totals-table tr.total-final td {
+                background-color: #4472C4;
+                color: white;
+                font-weight: bold;
+            }
+
+        .footer-info {
+            margin-top: 10px;
+        }
+
+            .footer-info table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 10px;
+            }
+
+            .footer-info td {
+                border: 1px solid #999;
+                padding: 5px 8px;
+            }
+
+                .footer-info td:first-child {
+                    font-weight: bold;
+                    width: 200px;
+                    background-color: #f0f0f0;
+                }
+
+        .simple-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+            margin: 10px 0;
+        }
+
+            .simple-table th {
+                background-color: #d0d0d0;
+                border: 1px solid #999;
+                padding: 6px;
+                text-align: center;
+                font-weight: bold;
+            }
+
+            .simple-table td {
+                border: 1px solid #999;
+                padding: 6px;
+                background-color: #fff;
+            }
+
+        .watermark-banner {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: red;
+            border: 2px solid red;
+            padding: 6px;
+            margin: 10px 0;
+            background-color: #ffe6e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ENCABEZADO -->
+        <div class="header">
+            <div class="header-top">
+                <div class="logo">
+                    <img src="@User.Claims.FirstOrDefault(c => c.Type == "ImagenURL")?.Value" alt="Logo" />
+                </div>
+
+                <div class="title">
+                    <h1>DOCUMENTO TRIBUTARIO ELECTRÓNICO</h1>
+                    <h2>COMPROBANTE DE CRÉDITO FISCAL</h2>
+                </div>
+
+                <div class="header-spacer"></div>
+            </div>
+        </div>
+       @*  <div class="watermark-banner">
+            DOCUMENTO DE PRUEBA — NO TIENE NINGUNA VALIDEZ
+        </div> *@
+
+        <!-- INFORMACIÓN DEL DOCUMENTO -->
+        <div class="info-document">
+            <h3>Información del documento</h3>
+            <div class="info-document-content">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Código de Generación:</strong> @Model.Identificacion.CodigoGeneracion
+                    </div>
+                    <div class="info-item">
+                        <strong>Modelo de Facturación:</strong>
+                        @if (Model.Identificacion.TipoModelo == 1)
+                        {
+                            @:Previo
+                        }
+                        else if (Model.Identificacion.TipoModelo == 2)
+                        {
+                            @:Diferido
+                        }
+                    </div>
+                    <div class="info-item">
+                        <strong>Número de Control:</strong> @Model.Identificacion.NumeroControl
+                    </div>
+                    <div class="info-item">
+                        <strong>Tipo de Transmisión:</strong>
+                        @if (Model.Identificacion.TipoOperacion == 1)
+                        {
+                            @:Normal
+                        }
+                        else if (Model.Identificacion.TipoOperacion == 2)
+                        {
+                            @:Contingencia
+                        }
+                    </div>
+                    <div class="info-item">
+                        <strong>Sello de recepción:</strong> @Model.Sello
+                    </div>
+                    <div class="info-item">
+                        <strong>Fecha y Hora de Generación:</strong> @Model.Identificacion.FecEmi @Model.Identificacion.HorEmi
+                    </div>
+                </div>
+                <div class="qr-section">
+                    <p>Consulta MH:</p>
+                    @if (!string.IsNullOrEmpty(Model.QRCodeBase64))
+                    {
+                        <img src="data:image/png;base64,@Model.QRCodeBase64" alt="Código QR" />
+                    }
+                    else
+                    {
+                        <p style="font-size: 9px; margin-top: 5px;">QR no disponible</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- EMISOR Y RECEPTOR -->
+        <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+            <tr>
+                <th style="width: 49%; background-color: #d0d0d0; border: 2px solid #4472C4; padding: 8px; font-size: 11px; font-weight: bold; text-align: center;">EMISOR</th>
+                <th style="width: 2%;"></th>
+                <th style="width: 49%; background-color: #d0d0d0; border: 2px solid #4472C4; padding: 8px; font-size: 11px; font-weight: bold; text-align: center;">RECEPTOR</th>
+            </tr>
+            <tr>
+                <td style="border: 2px solid #4472C4; background-color: #f9f9f9; padding: 10px; vertical-align: top;">
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Nombre o razón social:</strong> @Model.Emisor.Nombre</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>NIT:</strong> @Model.Emisor.Nit</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>NRC:</strong> @Model.Emisor.Nrc</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Actividad Económica:</strong> @Model.Emisor.DescActividad</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Dirección:</strong> @Model.Emisor.Direccion.Complemento, @Model.Emisor.Direccion.Municipio, @Model.Emisor.Direccion.Departamento</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Teléfono:</strong> @Model.Emisor.Telefono</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Correo electrónico:</strong> @Model.Emisor.Correo</p>
+                </td>
+                <td></td>
+                <td style="border: 2px solid #4472C4; background-color: #f9f9f9; padding: 10px; vertical-align: top;">
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Nombre o razón social:</strong> @Model.Receptor.Nombre</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>NIT:</strong> @Model.Receptor.NIT</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>NRC:</strong> @Model.Receptor.Nrc</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Actividad Económica:</strong> @Model.Receptor.DescActividad</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Dirección:</strong> @Model.Receptor.Direccion.Complemento, @Model.Receptor.Direccion.Municipio, @Model.Receptor.Direccion.Departamento</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Teléfono:</strong> @Model.Receptor.Telefono</p>
+                    <p style="margin-bottom: 5px; font-size: 10px; line-height: 1.4;"><strong>Correo electrónico:</strong> @Model.Receptor.Correo</p>
+                </td>
+            </tr>
+        </table>
+
+        <!-- VENTA A CUENTAS DE TERCEROS -->
+        @if (Model.VentaTercero != null)
+        {
+            <div class="section-box">
+                <h3>Venta a Cuentas de Terceros</h3>
+                <div class="section-content">
+                    <table class="simple-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">NIT</th>
+                                <th style="width: 75%;">Nombre o Razón Social</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- DOCUMENTOS RELACIONADOS -->
+        @if (Model.DocumentoRelacionado != null)
+        {
+            <div class="section-box">
+                <h3>Documentos Relacionados</h3>
+                <div class="section-content">
+                    <table class="simple-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Tipo Documento</th>
+                                <th style="width: 35%;">Num Documento</th>
+                                <th style="width: 35%;">Fecha Documento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@Model.DocumentoRelacionado.TipoDocumento</td>
+                                <td>@Model.DocumentoRelacionado.NumeroDocumento</td>
+                                <td>@Model.DocumentoRelacionado.FechaEmision</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- OTROS DOCUMENTOS ASOCIADOS -->
+        @if (Model.OtrosDocumentos != null)
+        {
+            <div class="section-box">
+                <h3>Otros Documentos Asociados</h3>
+                <div class="section-content">
+                    <table class="simple-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Identificación de Documento</th>
+                                <th style="width: 70%;">Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- DETALLE DE PRODUCTOS O SERVICIOS -->
+        <div class="section-box">
+            <h3>Detalle de Productos o Servicios</h3>
+            <div class="section-content">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Cantidad</th>
+                            <th>Unidad</th>
+                            <th>Descripción</th>
+                            <th>Precio<br>Unitario</th>
+                            <th>Otros Montos<br>no Afectos</th>
+                            <th>Descuento<br>por Item</th>
+                            <th>Ventas No<br>Sujetas</th>
+                            <th>Ventas<br>Exentas</th>
+                            <th>Ventas<br>Gravadas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.CuerpoDocumento)
+                        {
+                            <tr>
+                                <td>@item.NumItem</td>
+                                <td>@item.Cantidad</td>
+                                <td>@item.UnidadMedida</td>
+                                <td style="text-align: left;">@item.Descripcion</td>
+                                <td>$@item.PrecioUni.ToString("F5")</td>
+                                <td>$@item.NoGravado.ToString("F2")</td>
+                                <td>$@item.MontoDescu.ToString("F2")</td>
+                                <td>$@item.VentaNoSuj.ToString("F2")</td>
+                                <td>$@item.VentaExenta.ToString("F2")</td>
+                                <td>$@item.VentaGravada.ToString("F2")</td>
+                            </tr>
+                        }
+                        <tr style="background-color: #f0f0f0;">
+                            <td colspan="7" style="text-align: right;"><strong>Suma de Ventas:</strong></td>
+                            <td><strong>$@Model.Resumen.TotalNoSuj.ToString("F2")</strong></td>
+                            <td><strong>$@Model.Resumen.TotalExenta.ToString("F2")</strong></td>
+                            <td><strong>$@Model.Resumen.TotalGravada.ToString("F2")</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RESUMEN DE TOTALES -->
+        <div class="totals-section">
+            <h3>Resumen total de operaciones:</h3>
+            <table class="totals-table">
+                <tr>
+                    <td>Suma Total de Operaciones:</td>
+                    <td>$@Model.Resumen.MontoTotalOperacion.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>(-) Desc., Rebajas ventas no sujetas:</td>
+                    <td>$@Model.Resumen.DescuNoSuj.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>(-) Desc., Rebajas ventas exentas:</td>
+                    <td>$@Model.Resumen.DescuExenta.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>(-) Desc., Rebajas ventas gravadas:</td>
+                    <td>$@Model.Resumen.DescuGravada.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>(+) IVA (13%):</td>
+                    <td>$@((Model.Resumen.TotalGravada * 0.13m).ToString("F2"))</td>
+                </tr>
+                <tr>
+                    <td>Sub-Total:</td>
+                    <td>$@Model.Resumen.SubTotal.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>(+) IVA Percibido:</td>
+                    <td>$@Model.Resumen.IvaPerci1.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>(-) IVA Retenido:</td>
+                    <td>$@Model.Resumen.IvaRete1.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>(-) Retención Renta:</td>
+                    <td>$@Model.Resumen.ReteRenta.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>Monto Total de la Operación:</td>
+                    <td>$@Model.Resumen.MontoTotalOperacion.ToString("F2")</td>
+                </tr>
+                <tr>
+                    <td>Total Otros Montos no Afectos:</td>
+                    <td>$@Model.Resumen.TotalNoGravado.ToString("F2")</td>
+                </tr>
+                <tr class="total-final">
+                    <td>Total a Pagar:</td>
+                    <td>$@Model.Resumen.TotalPagar.ToString("F2")</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- INFORMACIÓN ADICIONAL -->
+        <div class="footer-info">
+            <table>
+                <tr>
+                    <td>Valor en letras:</td>
+                    <td>@Model.Resumen.TotalLetras</td>
+                </tr>
+                <tr>
+                    <td>Condición de la Operación:</td>
+                    <td>
+                        @if (Model.Resumen.CondicionOperacion == 1)
+                        {
+                            @:CONTADO
+                        }
+                        else if (Model.Resumen.CondicionOperacion == 2)
+                        {
+                            @:A crédito
+                        }
+                        else if (Model.Resumen.CondicionOperacion == 3)
+                        {
+                            @:Otro
+                        }
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+
+    </div>
+</body>
+</html>

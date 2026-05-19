@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Reporte de Inventario";
+    var sucursales = ViewBag.Sucursales as SelectList;
+    var bodegas = ViewBag.Bodegas as SelectList;
+}
+
+<div class="container mt-4">
+    <h4 class="mb-4 text-center"><i class="fas fa-warehouse me-2 text-primary"></i>Filtro de Inventario</h4>
+
+    <form method="get" asp-action="GenerarReportePDF" target="_blank" class="row g-3 align-items-center justify-content-center">
+
+        <!-- Sucursal -->
+        <div class="col-12 col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-primary text-white"><i class="fas fa-store"></i></span>
+                <select id="IdSucursal" name="IdSucursal" class="form-select">
+                    <option value="">-- Todas las Sucursales --</option>
+                    @foreach (var item in sucursales)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <!-- Bodega -->
+        <div class="col-12 col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-success text-white"><i class="fas fa-boxes"></i></span>
+                <select id="IdBodega" name="IdBodega" class="form-select">
+                    <option value="">-- Todas las Bodegas --</option>
+                    @foreach (var item in bodegas)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <!-- Botón más pequeño y con color menos agresivo -->
+        <div class="col-12 col-md-2 d-grid">
+            <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="fas fa-file-pdf me-2"></i> Generar PDF
+            </button>
+        </div>
+
+    </form>
+</div>
+
+
+
+<!-- Font Awesome CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

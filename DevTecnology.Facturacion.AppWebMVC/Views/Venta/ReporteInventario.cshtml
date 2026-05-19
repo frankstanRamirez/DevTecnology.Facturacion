@@ -1,0 +1,83 @@
+﻿@model InventarioReporteViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Reporte de Inventario</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #eee;
+        }
+
+        .total {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Reporte de Inventario Vendido</h2>
+    <p>Fecha de generación: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Bodega</th>
+                <th>Tipo</th>
+                <th>Observaciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Detalles)
+            {
+                <tr>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@item.Producto</td>
+                    <td>@item.Cantidad</td>
+                    <td>@item.Bodega</td>
+                    <td>@item.TipoMovimiento</td>
+                    <td>@item.Observaciones</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <br />
+    <h4>Totales por producto:</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Total Vendido</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var total in Model.Totales)
+            {
+                <tr class="total">
+                    <td>@total.Producto</td>
+                    <td>@total.TotalCantidad</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,281 @@
+﻿@model SucursalMantDTO
+@{
+    ViewData["Title"] = "Formulario Sucursal";
+    ActionsUI action = ViewBag.ActionUI as ActionsUI;
+    Layout = "_Layout";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">@action.ObtenerTitulo("Sucursal")</h6>
+    </div>
+    <div class="card-body">
+        <div class="col-md-12">
+            <form asp-action="@action.ObtenerAccion()" id="formSucursal" onsubmit="return validarYEnviar(event)">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Codigo" class="control-label"></label>
+                            <input asp-for="Codigo" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                            <span asp-validation-for="Codigo" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Nombre" class="control-label"></label>
+                            <input asp-for="Nombre" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                            <span asp-validation-for="Nombre" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Direccion" class="control-label"></label>
+                            <textarea asp-for="Direccion" class="form-control" rows="2" data-disabledui_eliminar data-disabledui_ver></textarea>
+                            <span asp-validation-for="Direccion" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Telefono" class="control-label"></label>
+                            <input asp-for="Telefono" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                            <span asp-validation-for="Telefono" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección de Logo Mejorada -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card mt-3 border shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title font-weight-bold mb-3">
+                                    <i class="fas fa-image me-2"></i>Logo de la Sucursal
+                                </h6>
+                                <div class="row align-items-center">
+                                    <!-- Vista Previa -->
+                                    <div class="col-md-4 text-center">
+                                        <div class="position-relative d-inline-block">
+                                            <img id="imgPreview"
+                                                 src="@(!string.IsNullOrEmpty(Model.ImagenBase64)
+                                                                                                        ? "data:image/png;base64," + Model.ImagenBase64
+                                                                                                        : Url.Content("~/images/no-image.png"))"
+                                                 alt="Vista previa del logo"
+                                                 class="img-thumbnail shadow-sm border rounded"
+                                                 style="max-height: 200px; max-width: 100%; object-fit: contain;" />
+
+                                            @if (!string.IsNullOrEmpty(Model.ImagenBase64))
+                                            {
+                                                <button type="button"
+                                                        id="btnEliminarImagen"
+                                                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2"
+                                                        title="Eliminar imagen"
+                                                        data-disabledui_eliminar data-disabledui_ver>
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                        <p class="small text-muted mt-2 mb-0">Vista previa</p>
+                                    </div>
+
+                                    <!-- Controles de Carga -->
+                                    <div class="col-md-8">
+                                        <div class="form-group mb-3">
+                                            <label for="LogoFile" class="form-label fw-bold">
+                                                Seleccionar logo
+                                            </label>
+                                            <input type="file"
+                                                   id="LogoFile"
+                                                   class="form-control"
+                                                   accept="image/png,image/jpeg,image/jpg"
+                                                   data-disabledui_eliminar data-disabledui_ver />
+                                            <small class="form-text text-muted mt-1 d-block">
+                                                <i class="fas fa-info-circle"></i>
+                                                Formatos permitidos: JPG, PNG. Tamaño máximo: 2MB.
+                                            </small>
+                                            <span id="errorImagen" class="text-danger"></span>
+                                        </div>
+
+                                        <!-- Campo oculto para enviar la imagen como Base64 -->
+                                        <input type="hidden" id="ImagenBase64" name="ImagenBase64" value="@Model.ImagenBase64" />
+
+                                        <!-- Información de la imagen actual -->
+                                        <div id="infoImagen" class="alert alert-info p-2 small" style="display: none;">
+                                            <strong>Archivo seleccionado:</strong>
+                                            <span id="nombreArchivo"></span>
+                                            (<span id="tamanoArchivo"></span>)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <br />
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>@action.ObtenerNombreBoton()
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-times me-1"></i>Cancelar
+                    </a>
+                </div>
+
+                <span class="text-danger">@ViewBag.Error</span>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        ActionsUI.init('@action.ObtenerAccionJs()');
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function() {
+            const maxSizeBytes = 2 * 1024 * 1024; // 2MB
+            let imagenEliminada = false;
+
+            // Manejar selección de archivo
+            $('#LogoFile').on('change', function(e) {
+                const file = e.target.files[0];
+
+                if (!file) {
+                    return;
+                }
+
+                // Validar tamaño
+                if (file.size > maxSizeBytes) {
+                    $('#errorImagen').text('El archivo es demasiado grande. Máximo 2MB.');
+                    $(this).val('');
+                    return;
+                }
+
+                // Validar tipo
+                if (!file.type.match('image/jpeg') && !file.type.match('image/png')) {
+                    $('#errorImagen').text('Solo se permiten imágenes JPG o PNG.');
+                    $(this).val('');
+                    return;
+                }
+
+                $('#errorImagen').text('');
+
+                // Mostrar información del archivo
+                $('#nombreArchivo').text(file.name);
+                $('#tamanoArchivo').text(formatBytes(file.size));
+                $('#infoImagen').show();
+
+                // Leer archivo y convertir a Base64
+                const reader = new FileReader();
+
+                reader.onload = function(event) {
+                    const base64String = event.target.result.split(',')[1]; // Remover el prefijo data:image/...;base64,
+
+                    // Actualizar vista previa
+                    $('#imgPreview').attr('src', event.target.result);
+
+                    // Guardar en campo oculto
+                    $('#ImagenBase64').val(base64String);
+
+                    // Mostrar botón de eliminar si no existe
+                    if ($('#btnEliminarImagen').length === 0) {
+                        const btnEliminar = $('<button>', {
+                            type: 'button',
+                            id: 'btnEliminarImagen',
+                            class: 'btn btn-danger btn-sm position-absolute top-0 end-0 m-2',
+                            title: 'Eliminar imagen',
+                            html: '<i class="fas fa-times"></i>'
+                        });
+                        $('#imgPreview').parent().append(btnEliminar);
+                    }
+
+                    imagenEliminada = false;
+                };
+
+                reader.onerror = function() {
+                    $('#errorImagen').text('Error al leer el archivo.');
+                };
+
+                reader.readAsDataURL(file);
+            });
+
+            // Manejar eliminación de imagen
+            $(document).on('click', '#btnEliminarImagen', function() {
+                Swal.fire({
+                    title: '¿Eliminar logo?',
+                    text: 'Se eliminará el logo de la sucursal',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Limpiar campos
+                        $('#LogoFile').val('');
+                        $('#ImagenBase64').val('');
+                        $('#imgPreview').attr('src', '@Url.Content("~/images/no-image.png")');
+                        $('#infoImagen').hide();
+                        $(this).remove();
+                        imagenEliminada = true;
+
+                        Swal.fire('Eliminado', 'El logo ha sido marcado para eliminación', 'success');
+                    }
+                });
+            });
+
+            // Función auxiliar para formatear bytes
+            function formatBytes(bytes, decimals = 2) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const dm = decimals < 0 ? 0 : decimals;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+            }
+        });
+
+        // Validación antes de enviar
+        function validarYEnviar(event) {
+            // Primero ejecutar la validación original si existe
+            if (typeof validForm === 'function' && !validForm()) {
+                event.preventDefault();
+                return false;
+            }
+
+            // Validaciones adicionales si son necesarias
+            const codigo = $('#Codigo').val().trim();
+            const nombre = $('#Nombre').val().trim();
+
+            if (!codigo || !nombre) {
+                Swal.fire('Error', 'Complete todos los campos requeridos', 'error');
+                event.preventDefault();
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+
+    @if (action.SiTraerDatos())
+    {
+        <script>
+            $(function () {
+                $("form input[name], form textarea[name]").trigger("blur");
+            });
+        </script>
+    }
+}

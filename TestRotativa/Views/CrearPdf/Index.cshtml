@@ -1,0 +1,277 @@
+﻿@{
+    Layout = null;
+}
+@{
+    <style>
+
+        td, th {
+            vertical-align: bottom;
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-top: 10px;
+            height: 25px;
+            font-size: 12pt;
+        }
+
+        .bordes {
+            border-collapse: collapse;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .tableborde {
+            border: 1px solid black;
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-top: 10px;
+        }
+
+        .linea {
+            border-bottom: 1px solid black;
+        }
+
+        .text {
+            width: auto;
+            text-align: right;
+        }
+
+        p {
+            text-align: center;
+        }
+
+        .text {
+            box-sizing: border-box;
+        }
+
+        label {
+            text-align: center;
+        }
+
+    </style>
+}
+<table class="bordes">
+    <tr>
+        <td colspan="12"> <h3>DATOS PERSONALES</h3></td>
+    </tr>
+    <tr>
+        <td> Nombre:</td>
+        <td class="linea" colspan="6"></td>
+        <td> DUI N°:</td>
+        <td class="linea" colspan="3"></td>
+
+    </tr>
+    <tr>
+        <td>  Extendido en:  </td>
+        <td class="linea" colspan="6"></td>
+        <td> Con fecha:</td>
+        <td class="linea" colspan="3"></td>
+    </tr>
+    <tr>
+        <td>  Edad:  </td>
+        <td class="linea" colspan="2"></td>
+        <td colspan="3">  Lugar y Fecha de nacimiento:  </td>
+        <td class="linea" colspan="6"></td>
+    </tr>
+    <tr>
+        <td>  Nacionalidad:  </td>
+        <td class="linea" colspan="5"></td>
+        <td colspan="2">  Estado Civil:  </td>
+        <td class="linea" colspan="4"></td>
+    </tr>
+    <tr>
+        <td>  N° NIT:  </td>
+        <td class="linea" colspan="2"></td>
+        <td>  Telefono:  </td>
+        <td class="linea" colspan="3"></td>
+        <td>  Celular:  </td>
+        <td class="linea" colspan="4"></td>
+    </tr>
+    <tr>
+        <td colspan="2">  Profesión u oficio:  </td>
+        <td class="linea" colspan="5"></td>
+        <td colspan="2">  Ingreso Mensual $  </td>
+        <td class="linea" colspan="3"></td>
+    </tr>
+    <tr>
+        <td colspan="2">  Dirección de Vivienda:  </td>
+        <td class="linea" colspan="10"></td>
+    </tr>
+    <tr>
+        <td colspan="12"> <h3>DATO DEL NEGOCIO</h3></td>
+    </tr>
+    <tr>
+        <td>  Nombre:  </td>
+        <td class="linea" colspan="10"></td>
+    </tr>
+    <tr>
+        <td>  Tiempo de operar:  </td>
+        <td class="linea" colspan="5"></td>
+        <td>  Dirección:  </td>
+        <td class="linea" colspan="4"></td>
+    </tr>
+    <tr>
+        <td>  Telefono:  </td>
+        <td class="linea" colspan="5"></td>
+        <td>  Celular:  </td>
+        <td class="linea" colspan="4"></td>
+    </tr>
+    <tr>
+        <td>  Ingreso diario $  </td>
+        <td class="linea" colspan="2"></td>
+        <td colspan="2">  Ingreso semanal $  </td>
+        <td class="linea" colspan="2"></td>
+        <td colspan="2">  Ingreso mensual $  </td>
+        <td class="linea" colspan="2"></td>
+    </tr>
+    <tr>
+        <td colspan="12"> <p>Negocio de tipo (tipo de negocio) describa a que se dedica</p></td>
+    </tr>
+    <tr>
+        <td class="linea" colspan="11"></td>
+    </tr>
+    <tr>
+        <td colspan="12"> <h3>DATOS DEL PRESTAMO</h3></td>
+    </tr>
+    <tr>
+        <td>  Monto $  </td>
+        <td class="linea"></td>
+        <td>  Plazo  </td>
+        <td colspan="3" class="linea"></td>
+        <td>  Periodicidad  </td>
+        <td class="linea" colspan="2"></td>
+        <td>  Valor cuota $  </td>
+        <td class="linea" colspan="2"></td>
+    </tr>
+    <tr>
+        <td> Destino del préstamo:  </td>
+        <td class="linea" colspan="11"></td>
+    </tr>
+</table>
+<br>
+<table>
+    <tr>
+        <td colspan="12"> <h3>REFERENCIAS PERSONALES</h3></td>
+    </tr>
+</table>
+
+<table class="bordes" style="margin: 0 auto;">
+    <tr>
+        <th class="tableborde" style="width: 150px;">NOMBRE</th>
+        <th class="tableborde" style="width: 150px;">PARENTESCO</th>
+        <th class="tableborde" style="width: 150px;">DIRECCION</th>
+        <th class="tableborde" style="width: 100px;">TELEFONO</th>
+    </tr>
+    <tr>
+        <td class="tableborde" style="width: 90px; height: 30px;"></td>
+        <td class="tableborde" style="width: 90px; height: 30px;"></td>
+        <td class="tableborde" style="width: 90px; height: 30px;"></td>
+        <td class="tableborde" style="width: 90px; height: 30px;"></td>
+    </tr>
+</table>
+<table>
+    <tr>
+        <td colspan="12"> <h3>REFERENCIAS FAMILIARES</h3></td>
+    </tr>
+</table>
+<table class="bordes" style="margin: 0 auto;">
+    <tr>
+        <th class="tableborde" style="width: 150px;">NOMBRE</th>
+        <th class="tableborde" style="width: 150px;">PARENTESCO</th>
+        <th class="tableborde" style="width: 150px;">DIRECCION</th>
+        <th class="tableborde" style="width: 100px;">TELEFONO</th>
+    </tr>
+    <tr>
+        <td class="tableborde" style="width: 90px; height: 30px;"></td>
+        <td class="tableborde" style="width: 90px; height: 30px;"></td>
+        <td class="tableborde" style="width: 90px; height: 30px;"></td>
+        <td class="tableborde" style="width: 90px; height: 30px;"></td>
+    </tr>
+</table>
+<br>
+<br>
+<br>
+<table class="bordes" style="margin:0 auto;">
+    <tr>
+        <th class="linea"></th>
+    </tr>
+    <tr>
+        <td> Firma Solicitante  </td>
+    </tr>
+</table>
+
+<table>
+    <tr>
+        <td colspan="12"> <h3>RESOLUCION</h3></td>
+    </tr>
+    <tr>
+        <td colspan="5"> En sesión del comité de crédito llevada a cabo el dia:  </td>
+        <td class="linea" colspan="2"></td>
+        <td> de  </td>
+        <td class="linea" colspan="6"></td>
+    </tr>
+    <tr>
+        <td> de 20  </td>
+        <td class="linea"></td>
+        <td> se acuerda:Aprobar  </td>
+        <td class="linea"></td>
+        <td> Denegar  </td>
+        <td class="linea"></td>
+        <td colspan="2"> la solicitud de CREDITO  </td>
+    </tr>
+    <tr>
+        <td colspan="2"> Presentada por:  </td>
+        <td class="linea" colspan="10"></td>
+    </tr>
+    <tr>
+        <td>  Monto $  </td>
+        <td class="linea" colspan="2"></td>
+        <td>  Plazo  </td>
+        <td class="linea" colspan="2"></td>
+        <td>  Periodicidad  </td>
+        <td class="linea" colspan="2"></td>
+        <td>  Valor cuota $  </td>
+        <td class="linea" colspan="2"></td>
+    </tr>
+    <tr>
+        <td colspan="2">  Destino del préstamo:  </td>
+        <td class="linea" colspan="10"></td>
+    </tr>
+    <tr>
+        <td colspan="2"> Sonsonate, a los  </td>
+        <td class="linea" colspan="3"></td>
+        <td colspan="2"> días del mes de  </td>
+        <td class="linea" colspan="2"></td>
+        <td colspan="2"> del 20  </td>
+        <td class="linea" colspan="2"></td>
+    </tr>
+</table>
+<br>
+<br>
+<br>
+<br>
+<div style="width: 70%; margin: 0 auto;">
+    <table class="bordes" style="display: inline-block; width: 30%;">
+        <tr>
+            <th class="linea"></th>
+        </tr>
+        <tr>
+            <td> Presidente  </td>
+        </tr>
+    </table>
+    <table class="bordes" style="display: inline-block; width: 30%;">
+        <tr>
+            <th class="linea"></th>
+        </tr>
+        <tr>
+            <td> Secretario(a) </td>
+        </tr>
+    </table>
+    <table class="bordes" style="display: inline-block; width: 30%;">
+        <tr>
+            <th class="linea"></th>
+        </tr>
+        <tr>
+            <td> Vocal o Suplente  </td>
+        </tr>
+    </table>
+</div>

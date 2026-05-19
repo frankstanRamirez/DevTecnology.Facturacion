@@ -1,0 +1,653 @@
+﻿@model DevTecnology.Facturacion.BL.DTOs.FacturacionElectronica.FEFSEDTOs.SujetoExcluidoMantDTO
+@{
+    ViewData["Title"] = "Form Sujeto Excluido";
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+    Layout = "_Layout";
+}
+
+<style>
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #6c757d;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --info-color: #17a2b8;
+        --light-bg: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    .sujeto-container {
+        min-height: 100vh;
+        background-color: #f5f7fb;
+        padding: 0;
+    }
+
+    .sujeto-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        padding: 1rem;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        margin-bottom: 1rem;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .header-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .header-title i {
+            color: var(--primary-color);
+        }
+
+    .mobile-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+    .form-group-mobile {
+        margin-bottom: 1rem;
+    }
+
+    .form-label-mobile {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: #495057;
+    }
+
+    .form-control-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+    }
+
+        .form-control-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    .form-select-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+    }
+
+        .form-select-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    .btn-touch {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        cursor: pointer;
+    }
+
+    .btn-touch-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .btn-touch-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+    .btn-touch-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+        .btn-touch-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+    .text-danger {
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .required::after {
+        content: " *";
+        color: var(--danger-color);
+    }
+
+    /* Grid responsivo */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+    }
+
+    /* Utilidades */
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-center {
+        align-items: center;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .gap-1 {
+        gap: 0.5rem;
+    }
+
+    .gap-2 {
+        gap: 1rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 1rem;
+    }
+
+    .mt-2 {
+        margin-top: 1rem;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    /* Alertas */
+    .alert-mobile {
+        padding: 1rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+    }
+
+    .alert-danger {
+        background-color: #fee;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+
+    /* Media Queries */
+    @@media (min-width: 768px) {
+        .sujeto-container {
+            padding: 1.5rem;
+        }
+
+        .sujeto-header {
+            position: relative;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-card {
+            padding: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+    }
+
+    @@media (min-width: 1024px) {
+        .sujeto-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+    }
+</style>
+
+<div class="sujeto-container">
+    <!-- Header -->
+    <div class="sujeto-header">
+        <div class="header-content">
+            <h5 class="header-title">
+                <i class="fas fa-user-shield"></i>
+                @action.ObtenerTitulo("Sujeto Excluido")
+            </h5>
+            @if (Model.Id > 0)
+            {
+                <span class="badge" style="background: var(--primary-color); color: white; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem;">
+                    ID: @Model.Id
+                </span>
+            }
+        </div>
+    </div>
+
+    <form asp-action="@action.ObtenerAccion()" onsubmit="return validarFormularioSujeto()">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-mobile"></div>
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <!-- Sección 1: Información Básica -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-info-circle"></i>
+                    Información Básica
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="grid-2">
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="Nombre">
+                            <i class="fas fa-user"></i> Nombre/Razón Social
+                        </label>
+                        <input asp-for="Nombre" class="form-control-mobile"
+                               placeholder="Ingrese el nombre o razón social"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required">
+                            <i class="fas fa-id-card"></i> Tipo de Documento
+                        </label>
+                        <select id="slTipoDocumento" asp-for="IdTipoDocumento" 
+                                class="form-select-mobile"
+                                data-disabledui_eliminar data-disabledui_ver>
+                            <partial name="_SelectTipoDoc" model="ViewBag.TiposDocumento" />
+                        </select>
+                        <span asp-validation-for="IdTipoDocumento" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="NumDocumento">
+                            <i class="fas fa-hashtag"></i> Número de Documento
+                        </label>
+                        <input asp-for="NumDocumento" class="form-control-mobile"
+                               placeholder="Ingrese el número de documento"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="NumDocumento" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="Telefono">
+                            <i class="fas fa-phone-alt"></i> Teléfono
+                        </label>
+                        <input asp-for="Telefono" class="form-control-mobile"
+                               placeholder="0000-0000"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="Telefono" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required" asp-for="Correo">
+                            <i class="fas fa-envelope"></i> Correo Electrónico
+                        </label>
+                        <input asp-for="Correo" class="form-control-mobile"
+                               type="email"
+                               placeholder="ejemplo@dominio.com"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="Correo" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 2: Ubicación -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Ubicación
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="grid-2">
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required">
+                            <i class="fas fa-map-pin"></i> Departamento
+                        </label>
+                        <select id="slDepartamento" asp-for="Departamento" 
+                                class="form-select-mobile"
+                                data-disabledui_eliminar data-disabledui_ver>
+                            <partial name="_SelectDepartamento" model="ViewBag.Departamentos" />
+                        </select>
+                        <span asp-validation-for="Departamento" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile required">
+                            <i class="fas fa-city"></i> Municipio
+                        </label>
+                        <select id="slMunicipio" asp-for="Municipio" 
+                                class="form-select-mobile"
+                                data-disabledui_eliminar data-disabledui_ver>
+                        </select>
+                        <span asp-validation-for="Municipio" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-mobile">
+                        <label class="form-label-mobile" asp-for="Complemento">
+                            <i class="fas fa-map-signs"></i> Complemento/Dirección
+                        </label>
+                        <input asp-for="Complemento" class="form-control-mobile"
+                               placeholder="Detalles adicionales de la ubicación"
+                               data-disabledui_eliminar data-disabledui_ver />
+                        <span asp-validation-for="Complemento" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 3: Actividad Económica -->
+        <div class="mobile-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-briefcase"></i>
+                    Actividad Económica
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile required">
+                        <i class="fas fa-chart-line"></i> Código de Actividad
+                    </label>
+                    <select id="slCodActividad" asp-for="IdCodActividad" 
+                            class="form-select-mobile"
+                            data-disabledui_eliminar data-disabledui_ver>
+                        <partial name="_SelectCodActividad" model="ViewBag.CodigosActividad" />
+                    </select>
+                    <span asp-validation-for="IdCodActividad" class="text-danger"></span>
+                </div>
+                <input asp-for="DescActividad" type="hidden" id="DescActividad" />
+                <div id="descripcion-actividad" class="mt-2 p-2 bg-light rounded" style="font-size: 0.9rem; display: none;">
+                    <i class="fas fa-info-circle text-primary me-1"></i>
+                    <span id="texto-descripcion"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="mobile-card">
+            <div class="d-flex flex-column gap-2">
+                @if (!string.IsNullOrEmpty(ViewBag.Error?.ToString()))
+                {
+                    <div class="alert alert-danger alert-mobile">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>@ViewBag.Error</span>
+                    </div>
+                }
+
+                <div class="d-flex gap-1">
+                    <a asp-action="Index" class="btn-touch btn-touch-secondary w-100">
+                        <i class="fas fa-arrow-left me-1"></i>
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn-touch btn-touch-primary w-100">
+                        <i class="fas fa-save me-1"></i>
+                        @action.ObtenerNombreBoton()
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        ActionsUI.init('@action.ObtenerAccionJs()');
+
+        // Inicializar valores
+        $(function() {
+            $("#slTipoDocumento").val('@Model.IdTipoDocumento');
+            $("#slCodActividad").val('@Model.IdCodActividad');
+
+            // Inicializar Select2 para mejor experiencia
+            $('#slDepartamento, #slMunicipio, #slCodActividad, #slTipoDocumento').select2({
+                width: '100%',
+                theme: 'bootstrap-5',
+                placeholder: 'Seleccione una opción',
+                allowClear: true,
+                dropdownParent: $('body')
+            });
+
+            const municipioSeleccionado = '@Html.Raw(ViewBag.MunicipioSeleccionado)'
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+
+            // Función para cargar municipios
+            function cargarMunicipios(depto) {
+                if (!depto) {
+                    $('#slMunicipio').empty().append('<option value="">Seleccione un municipio</option>');
+                    $('#slMunicipio').val('').trigger('change');
+                    return;
+                }
+
+                $.get('@Url.Action("ObtenerMunicipiosPorDepartamento", "Cliente")', { depto })
+                    .done(function (data) {
+                        const $mun = $('#slMunicipio');
+                        $mun.empty().append('<option value="">Seleccione un municipio</option>');
+
+                        data.forEach(municipio => {
+                            const nombreNormalizado = municipio.nombre
+                                .normalize('NFD')
+                                .replace(/[\u0300-\u036f]/g, '')
+                                .trim();
+
+                            const isSelected = nombreNormalizado === municipioSeleccionado;
+                            $mun.append(
+                                $('<option>', {
+                                    value: municipio.nombre.trim(),
+                                    text: municipio.nombre,
+                                    selected: isSelected
+                                })
+                            );
+                        });
+
+                        $mun.trigger('change');
+                    })
+                    .fail(function() {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'No se pudieron cargar los municipios.',
+                            icon: 'error',
+                            confirmButtonColor: '#4361ee'
+                        });
+                    });
+            }
+
+            // Cargar municipios iniciales
+            cargarMunicipios($('#slDepartamento').val());
+
+            // Evento change para departamento
+            $('#slDepartamento').on('change', function () {
+                cargarMunicipios($(this).val());
+            });
+
+            // Evento change para código de actividad
+            $('#slCodActividad').on('change', function () {
+                const codActividad = $(this).val();
+                const $descDiv = $('#descripcion-actividad');
+                const $textoDesc = $('#texto-descripcion');
+                
+                if (!codActividad) {
+                    $descDiv.hide();
+                    $('#DescActividad').val('');
+                    return;
+                }
+
+                $.get('@Url.Action("ObtenerDescripcionActividad", "SujetoExcluido")', { idCodActividad: codActividad })
+                    .done(function(data) {
+                        if (data.descripcion) {
+                            $('#DescActividad').val(data.descripcion);
+                            $textoDesc.text(data.descripcion);
+                            $descDiv.show();
+                        } else {
+                            $descDiv.hide();
+                        }
+                    })
+                    .fail(function() {
+                        $descDiv.hide();
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'No se pudo obtener la descripción de la actividad.',
+                            icon: 'error',
+                            confirmButtonColor: '#4361ee'
+                        });
+                    });
+            });
+
+            // Mostrar descripción si ya existe
+            if ($('#DescActividad').val()) {
+                $('#texto-descripcion').text($('#DescActividad').val());
+                $('#descripcion-actividad').show();
+            }
+
+            // Ajustes responsivos
+            $(window).on('resize', function() {
+                if ($(window).width() < 768) {
+                    $('.select2-container').css('width', '100%');
+                }
+            }).trigger('resize');
+
+            @if (action.SiTraerDatos())
+            {
+                <text>
+                $(function () { 
+                    $("form input[name]").trigger("blur");
+                });
+                </text>
+            }
+        });
+
+        function validarFormularioSujeto() {
+            const camposRequeridos = ['Nombre', 'NumDocumento', 'Telefono', 'Correo'];
+            let valido = true;
+
+            camposRequeridos.forEach(campo => {
+                const elemento = document.getElementById(campo);
+                if (elemento && !elemento.value.trim()) {
+                    elemento.style.borderColor = 'var(--danger-color)';
+                    valido = false;
+                } else if (elemento) {
+                    elemento.style.borderColor = 'var(--border-color)';
+                }
+            });
+
+            // Validar selects requeridos
+            const selectsRequeridos = ['slTipoDocumento', 'slDepartamento', 'slMunicipio', 'slCodActividad'];
+            selectsRequeridos.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select && !select.value) {
+                    select.style.borderColor = 'var(--danger-color)';
+                    valido = false;
+                } else if (select) {
+                    select.style.borderColor = 'var(--border-color)';
+                }
+            });
+
+            // Validar email
+            const email = $('#Correo').val();
+            const emailPattern = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+            if (email && !emailPattern.test(email)) {
+                $('#Correo').css('border-color', 'var(--danger-color)');
+                valido = false;
+            }
+
+            if (!valido) {
+                Swal.fire({
+                    title: 'Campos incompletos',
+                    text: 'Por favor complete todos los campos requeridos correctamente.',
+                    icon: 'warning',
+                    confirmButtonColor: '#4361ee'
+                });
+            }
+
+            return valido;
+        }
+
+        // Limpiar estilos de error al escribir
+        $(document).on('input change', 'input, select', function() {
+            if ($(this).val().trim()) {
+                $(this).css('border-color', 'var(--border-color)');
+            }
+        });
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

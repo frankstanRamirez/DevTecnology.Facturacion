@@ -1,0 +1,199 @@
+﻿@model VentaMantDTO
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket de Venta</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            width: 300px;
+            margin: 0 auto;
+            padding: 5px;
+            font-size: 12px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+            .header h2 {
+                margin: 0;
+                font-size: 16px;
+            }
+
+        .info, .totales, .qr-container {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+            .info p, .totales p {
+                margin: 2px 0;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 5px;
+        }
+
+        th, td {
+            padding: 2px 3px;
+            text-align: left;
+        }
+
+        th {
+            border-bottom: 1px dashed #000;
+        }
+
+        td {
+            border-bottom: 1px dotted #ccc;
+        }
+
+        .line-through {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .descuento {
+            color: red;
+            font-weight: bold;
+        }
+
+        .total-row {
+            border-top: 1px dashed #000;
+            font-weight: bold;
+        }
+
+        .totales p {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .qr-container img {
+            width: 80px;
+            height: 80px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px dashed #000;
+            margin: 5px 0;
+        }
+        @@media print {
+            body
+
+        {
+            margin: 0;
+            padding: 0;
+            width: 300px;
+        }
+
+        body, .header, .info, .totales, .qr-container, table, tr, td, th {
+            page-break-inside: avoid !important;
+        }
+
+        html, body {
+            height: auto;
+            overflow: visible;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>TIENDA LA BENDICION, S.A.S. DE C.V.</h2>
+        <p style="text-align:left;">Dirección: </p>
+        <p style="text-align:left;">Tel: </p>
+        <p style="text-align:left;">Fecha: @Model.FechaVenta.ToString("dd/MM/yyyy")</p>
+        <p style="text-align:left;">Hora: @Model.FechaVenta.ToString("hh:mm:ss tt")</p>
+    </div>
+
+
+    <hr />
+    @if (Model.Cliente != null)
+    {
+        <div class="info">
+            <p style="text-align:left;">
+                <strong>Cliente:</strong>
+                @(
+                            Model.Cliente == null || string.IsNullOrWhiteSpace(Model.Cliente.Nombre)
+                            ? Model.ClienteAnonimoNombre
+                            : $"{Model.Cliente.Nombre} {Model.Cliente.Apellido}"
+                            )
+        </p>
+    </div>
+        }
+    <div class="info">
+        <p><strong>CASH RECEIPT</strong></p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Descripción</th>
+                <th>Cant.</th>
+                <th>Precio</th>
+                <th>Desc.</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in Model.DetalleVentas)
+            {
+                <tr>
+                    <td>@detalle.Descripcion</td>
+                    <td>@detalle.Cantidad.ToString("0.##")</td>
+                    <td>
+                        @if (detalle.MontoDescuento > 0)
+                        {
+                            <span class="line-through">$@detalle.PrecioUnitario.ToString("N2")</span>
+                            <br />
+                            <span class="descuento">$@detalle.VentaGravada.ToString("N2")</span>
+                        }
+                        else
+                        {
+                            @detalle.PrecioUnitario.ToString("N2")
+                                        }
+                    </td>
+                    <td>
+                        @if (detalle.MontoDescuento > 0)
+                        {
+                            <span class="descuento">@detalle.DescuentoPorcentaje.ToString("0") %</span>
+                        }
+                        else
+                        {
+                            
+                         }
+                    </td>
+                    <td>$@detalle.VentaGravada.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="totales">
+        <hr />
+
+            <p>Total: $@Model.MontoTotalOperacion.ToString("N2")</p>
+        <hr />
+
+        <p>Cash: $@(Model.EntregoCliente?.ToString("N2") ?? "0.00")</p>
+        <p>Change: $@(Model.Cambio?.ToString("N2") ?? "0.00")</p>
+    </div>
+
+    @* <div class="qr-container">
+        <p>Tu opinión es importante,<br />escanea el código</p>
+        <img src="data:image/png;base64,@(Model.QRCodeBase64)" alt="QR Code" />
+        <p>THANK YOU!</p>
+    </div> *@
+    <hr />
+    <p style="text-align:center;font-size:10px;">¡Vuelva pronto!</p>
+</body>
+</html>

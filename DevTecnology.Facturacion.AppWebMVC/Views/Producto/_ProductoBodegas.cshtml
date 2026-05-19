@@ -1,0 +1,53 @@
+﻿@model ProductoMantDTO
+@{
+    var bodegasDisponibles = ViewBag.Bodegas as List<BodegaMantDTO>;
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+    bool esEliminar = action != null && action.Accion == (int)ActionsUI_Enums.ELIMINAR;
+    string disabled = esEliminar ? "disabled" : null;
+}
+<div class="table-responsive">
+    <table class="table table-bordered" id="tblInventarioBodega">
+        <thead class="thead-light">
+            <tr>
+                <th>Bodega</th>
+                <th>Cantidad Inicial</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.InventarioPorBodega != null && Model.InventarioPorBodega.Any())
+            {
+                for (int i = 0; i < Model.InventarioPorBodega.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            @Html.DropDownList(
+                            $"InventarioPorBodega[{i}].Id",  
+                            new SelectList(bodegasDisponibles, "Id", "Nombre", Model.InventarioPorBodega[i].Id),
+                                        "-- Seleccione --",
+                                        new { @class = "form-control", disabled = disabled }
+                                        )
+                    <span asp-validation-for="InventarioPorBodega[i].Id" class="text-danger"></span>
+                </td>
+                <td>
+                    @Html.TextBox(
+                                        $"InventarioPorBodega[{i}].CantidadInicial",
+                                        Model.InventarioPorBodega[i].CantidadInicial,
+                                        new { @class = "form-control", disabled = disabled }
+                                        )
+                    <span asp-validation-for="InventarioPorBodega[i].CantidadInicial" class="text-danger"></span>
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm btn-remove-row" disabled="@disabled">
+                        Quitar
+                    </button>
+                </td>
+            </tr>
+                        }
+                        }
+        </tbody>
+    </table>
+    <button type="button" class="btn btn-primary btn-sm" id="btnAddBodegaRow" disabled="@disabled">
+        + Agregar Bodega
+    </button>
+</div>

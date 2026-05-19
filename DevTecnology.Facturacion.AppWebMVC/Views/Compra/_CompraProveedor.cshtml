@@ -1,0 +1,111 @@
+﻿@model CompraMantDTO
+
+<div class="mb-3">
+    <label asp-for="IdProveedor" class="form-label">Proveedor</label>
+    <div class="input-group">
+        <select id="IdProveedor" asp-for="IdProveedor" class="form-control selectpicker" data-live-search="true" data-disabledui_eliminar data-disabledui_ver>
+            <option value="">-- Seleccione un Proveedor --</option>
+            @foreach (var proveedor in ViewBag.Proveedores as List<ProveedorMantDTO>)
+            {
+                <option value="@proveedor.Id">@proveedor.NombreComercial</option>
+            }
+        </select>
+        <button class="btn btn-success ms-2" type="button" id="btnAbrirModalProveedor">
+            <i class="fas fa-user-plus"></i> Nuevo Proveedor
+        </button>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="modalNuevoProveedor" tabindex="-1" aria-labelledby="modalNuevoProveedorLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalNuevoProveedorLabel">
+                    <i class="fas fa-user-plus me-2"></i> Nuevo Proveedor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="modalProveedorBody">
+                <!-- Se carga partial vía AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+
+        // Abrir modal y cargar partial vía GET
+        $('#btnAbrirModalProveedor').click(function () {
+            $('#modalProveedorBody').load('@Url.Action("MantProveedorModal", "Proveedor")',
+                { id: null, pAccion: 1 },
+                function (response, status, xhr) {
+                    if (status === "error") {
+                        Swal.fire('Error', 'No se pudo cargar el formulario: ' + xhr.status + ' ' + xhr.statusText, 'error');
+                        return;
+                    }
+                    $('#modalNuevoProveedor').modal('show');
+                    if (typeof window.initProveedorModal === 'function') window.initProveedorModal();
+                }
+            );
+        });
+
+        // Guardar proveedor vía AJAX
+        $(document).on('click', '#btnGuardarProveedorModal', function () {
+            var $form = $('#formProveedorModal');
+
+            $.ajax({
+                url: '@Url.Action("GuardarProveedorModal", "Proveedor")',
+                type: 'POST',
+                data: $form.serialize(),
+                success: function(result) {
+                    if (typeof result === 'string' && $(result).find('form').length > 0) {
+                        $('#modalProveedorBody').html(result);
+                        if (typeof window.initProveedorModal === 'function') window.initProveedorModal();
+                        return;
+                    }
+
+                    if (result && result.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Proveedor creado',
+                            text: result.nombreComercial,
+                            timer: 3000,
+                        });
+                        $('#modalNuevoProveedor').modal('hide');
+                    // LÓGICA CORRECTA PARA ACTUALIZAR EL SELECT
+                          const $selectNativo = $('#IdProveedor');
+                          const idNuevo = parseInt(result.id);
+                          const nombreNuevo = result.nombreComercial;
+
+                          // Verificar si ya existe y eliminarlo
+                          $selectNativo.find('option[value="' + idNuevo + '"]').remove();
+                          // Crear nueva opción
+                          const $nuevaOpcion = $('<option>', {
+                              value: idNuevo,
+                              text: nombreNuevo
+                          });
+                          // Insertarla después del placeholder
+                          $selectNativo.find('option[value=""]').after($nuevaOpcion);
+                          // Establecer el valor en el select nativo
+                          $selectNativo.val(idNuevo);
+                          // CRÍTICO: Actualizar el selectpicker
+                          if (typeof $selectNativo.selectpicker === 'function') {
+                              $selectNativo.selectpicker('val', idNuevo);
+                              $selectNativo.selectpicker('refresh');
+                          }
+                          // Dispara evento change
+                          $selectNativo.trigger('change');
+                      }
+                    else {
+                        Swal.fire('Error', result?.mensaje ?? 'No se pudo guardar el proveedor', 'error');
+                    }
+                },
+                error: function (xhr) {
+                    Swal.fire('Error', xhr.responseText || 'Error al guardar proveedor', 'error');
+                }
+            });
+        });
+    });
+</script>

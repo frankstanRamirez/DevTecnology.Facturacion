@@ -1,0 +1,42 @@
+﻿@model VentaMantDTO
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label asp-for="Correlativo"></label>
+        <input asp-for="Correlativo" class="form-control" readonly />
+        <span asp-validation-for="Correlativo" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="FechaVenta"></label>
+        <input asp-for="FechaVenta" type="datetime-local" class="form-control" />
+        <span asp-validation-for="FechaVenta" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="TipoDocumentoDTE"></label>
+        <select asp-for="TipoDocumentoDTE" class="form-control">
+            <option value="03">CREDITO FISCAL</option>
+        </select>
+        <span asp-validation-for="TipoDocumentoDTE" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="CondicionOperacion"></label>
+        <select asp-for="CondicionOperacion" id="CondicionOperacion" class="form-control">
+            <option value="1">Contado</option>
+            <option value="2">Crédito</option>
+        </select>
+        <span asp-validation-for="CondicionOperacion" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="form-group" id="divPlazoCredito" style="display:none;">
+    <label for="PlazoCredito">Plazo Crédito</label>
+    <div class="input-group">
+        <input type="number" id="PlazoCredito" name="PlazoCredito" class="form-control" min="1" value="30" />
+        <select id="UnidadPlazoCredito" name="UnidadPlazoCredito" class="form-select">
+            <option value="01">Días</option>
+            <option value="02">Meses</option>
+            <option value="03">Años</option>
+        </select>
+    </div>
+</div>
+

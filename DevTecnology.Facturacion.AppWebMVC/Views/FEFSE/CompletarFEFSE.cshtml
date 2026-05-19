@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Finalizacion de la factura de subjecto excluido";
+    Layout = "_Layout";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Finalizacion de la factura de subjecto excluido</h6>
+    </div>
+    <div class="card-body">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-12">
+                    <div class="form-group">
+                        <label class="h5 text-success">
+                            <i class="fas fa-check-circle"></i> La factura fue creada con éxito
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-2">
+                    <div class="col">
+                        <a asp-action="Create" class="btn btn-dark btn-block mb-2">
+                            <i class="fas fa-redo"></i> Volver a hacer otra factura
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="@Url.Action("Imprimir", new { id = ViewBag.Id })" class="btn btn-info btn-block mb-2" target="_blank">
+                            <i class="fas fa-print"></i> Imprimir
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="@Url.Action("ImprimirSendEmail", new { id = ViewBag.Id })" class="btn btn-primary btn-block mb-2" target="_blank">
+                            <i class="fas fa-invoice"></i> Imprimir y enviar correo
+                        </a>
+                    </div>
+
+                    <div class="col">
+                        <a asp-action="Index" asp-controller="FE" class="btn btn-dark btn-block mb-2">
+                            <i class="fas fa-sign-out-alt"></i> Salir
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

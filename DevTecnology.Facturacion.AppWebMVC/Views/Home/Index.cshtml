@@ -1,0 +1,736 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_Layout";
+}
+
+<style>
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #6c757d;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --info-color: #17a2b8;
+        --light-bg: #f5f7fb;
+        --border-color: #dee2e6;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    .dashboard-container {
+        min-height: 100vh;
+        background-color: var(--light-bg);
+        padding: 0;
+    }
+
+    .dashboard-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        padding: 1rem;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        margin-bottom: 1rem;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .header-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .header-title i {
+            color: var(--primary-color);
+        }
+
+    /* Cards de métricas */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0.75rem;
+        padding: 0 1rem;
+    }
+
+    .metric-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 120px;
+    }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+    .metric-icon {
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .metric-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.25rem;
+    }
+
+    .metric-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #2c3e50;
+    }
+
+    /* Cards de gráficos */
+    .chart-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 0 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .chart-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        height: 100%;
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0 0 1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+    .chart-container {
+        position: relative;
+        height: 350px; 
+        width: 100%;
+        overflow: hidden; 
+    }
+
+    /* Colores específicos para cada métrica */
+    .metric-ventas {
+        background: linear-gradient(135deg, #cfe2ff 0%, #a8c6ff 100%);
+        border-color: #a8c6ff;
+    }
+
+        .metric-ventas .metric-icon {
+            background-color: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+        }
+
+    .metric-ventas-anuladas {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        border-color: #f5c6cb;
+    }
+
+        .metric-ventas-anuladas .metric-icon {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+    .metric-compras {
+        background: linear-gradient(135deg, #d1e7dd 0%, #b7d9c8 100%);
+        border-color: #b7d9c8;
+    }
+
+        .metric-compras .metric-icon {
+            background-color: rgba(25, 135, 84, 0.1);
+            color: #198754;
+        }
+
+    .metric-compras-anuladas {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-color: #ffeaa7;
+    }
+
+        .metric-compras-anuladas .metric-icon {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+
+    .metric-clientes {
+        background: linear-gradient(135deg, #e2e3e5 0%, #d6d8db 100%);
+        border-color: #d6d8db;
+    }
+
+        .metric-clientes .metric-icon {
+            background-color: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+        }
+
+    /* Estados de carga */
+    .loading-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 300px;
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    .error-message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 300px;
+        color: var(--danger-color);
+        text-align: center;
+        padding: 1rem;
+    }
+
+    /* Media Queries */
+    @@media (min-width: 640px) {
+        .metrics-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+    }
+
+    @@media (min-width: 768px) {
+        .dashboard-container {
+            padding: 1.5rem;
+        }
+
+        .dashboard-header {
+            position: relative;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .metrics-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            padding: 0;
+        }
+
+        .chart-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            padding: 0;
+            margin-top: 2rem;
+        }
+
+        .metric-card {
+            padding: 1.5rem;
+        }
+
+        .chart-card {
+            padding: 1.5rem;
+        }
+    }
+
+    @@media (min-width: 1024px) {
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .metrics-grid {
+            grid-template-columns: repeat(5, 1fr);
+        }
+    }
+
+    @@media (min-width: 1200px) {
+        .metrics-grid {
+            grid-template-columns: repeat(5, 1fr);
+        }
+    }
+
+    /* Utilidades */
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-center {
+        align-items: center;
+    }
+
+    .justify-center {
+        justify-content: center;
+    }
+
+    .gap-1 {
+        gap: 0.5rem;
+    }
+
+    .gap-2 {
+        gap: 1rem;
+    }
+
+    .mt-3 {
+        margin-top: 1rem;
+    }
+
+    .mb-3 {
+        margin-bottom: 1rem;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    /* Animaciones */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+</style>
+
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <h5 class="header-title">
+                <i class="fas fa-chart-line"></i>
+                Dashboard
+            </h5>
+            <div class="d-flex align-center gap-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="refrescarGraficos()">
+                    <i class="fas fa-sync-alt"></i>
+                    <span class="d-none d-md-inline">Actualizar</span>
+                </button>
+                <span class="badge bg-light text-dark">
+                    <i class="fas fa-calendar-day"></i>
+                    @DateTime.Now.ToString("dd/MM/yyyy")
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cards de Métricas -->
+    <div class="metrics-grid">
+        <!-- Ventas Hoy -->
+        <div class="metric-card metric-ventas fade-in" onclick="mostrarDetalle('ventas-hoy')">
+            <div class="metric-icon">
+                <i class="fas fa-cash-register"></i>
+            </div>
+            <div class="metric-label">Ventas Hoy</div>
+            <div class="metric-value">$@ViewBag.TotalVentasHoy?.ToString("N2")</div>
+        </div>
+
+        <!-- Ventas Anuladas -->
+        <div class="metric-card metric-ventas-anuladas fade-in" onclick="mostrarDetalle('ventas-anuladas')">
+            <div class="metric-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="metric-label">Ventas Anuladas</div>
+            <div class="metric-value">$@ViewBag.TotalVentasAnuladas?.ToString("N2")</div>
+        </div>
+
+        <!-- Compras Hoy -->
+        <div class="metric-card metric-compras fade-in" onclick="mostrarDetalle('compras-hoy')">
+            <div class="metric-icon">
+                <i class="fas fa-cart-plus"></i>
+            </div>
+            <div class="metric-label">Compras Hoy</div>
+            <div class="metric-value">$@ViewBag.TotalComprasHoy?.ToString("N2")</div>
+        </div>
+
+        <!-- Compras Anuladas -->
+        <div class="metric-card metric-compras-anuladas fade-in" onclick="mostrarDetalle('compras-anuladas')">
+            <div class="metric-icon">
+                <i class="fas fa-ban"></i>
+            </div>
+            <div class="metric-label">Compras Anuladas</div>
+            <div class="metric-value">$@ViewBag.TotalComprasAnuladas?.ToString("N2")</div>
+        </div>
+
+        <!-- Clientes Activos -->
+        <div class="metric-card metric-clientes fade-in" onclick="mostrarDetalle('clientes-activos')">
+            <div class="metric-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="metric-label">Clientes Activos</div>
+            <div class="metric-value">@ViewBag.TotalClientes?.ToString("N0")</div>
+        </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="chart-grid">
+        <!-- Gráfico de barras: Totales por Producto Vendido -->
+        <div class="chart-card fade-in">
+            <h6 class="card-title">
+                <i class="fas fa-chart-bar"></i>
+                Totales por Producto Vendido
+            </h6>
+            <div class="chart-container" id="graficoTotales">
+               
+            </div>
+        </div>
+
+        <!-- Gráfico de pastel: Participación por Producto -->
+        <div class="chart-card fade-in">
+            <h6 class="card-title">
+                <i class="fas fa-chart-pie"></i>
+                Participación por Producto
+            </h6>
+            <div class="chart-container" id="graficoPastel">
+               
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+    let graficoTotales = null;
+    let graficoPastel = null;
+    const coloresPastel = ['#4361ee', '#3a56d4', '#2ecc71', '#27ae60', '#e74c3c', '#c0392b', '#f39c12', '#d68910', '#9b59b6', '#8e44ad'];
+
+    // Función para mostrar detalles (puedes implementar navegación o modales)
+    function mostrarDetalle(tipo) {
+        switch(tipo) {
+            case 'ventas-hoy':
+                // Aquí puedes redirigir a una página de detalle o abrir un modal
+                console.log('Mostrar detalles de Ventas Hoy');
+                break;
+            case 'ventas-anuladas':
+                console.log('Mostrar detalles de Ventas Anuladas');
+                break;
+            case 'compras-hoy':
+                console.log('Mostrar detalles de Compras Hoy');
+                break;
+            case 'compras-anuladas':
+                console.log('Mostrar detalles de Compras Anuladas');
+                break;
+            case 'clientes-activos':
+                console.log('Mostrar lista de Clientes Activos');
+                break;
+        }
+    }
+
+    // Función para cargar y renderizar gráficos
+    async function cargarYRenderizarGraficos() {
+        try {
+            console.log('Cargando datos de gráficos...');
+
+            const response = await fetch('@Url.Action("ObtenerDatosGraficos", "Home")');
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log("Datos recibidos:", data);
+
+            const hoy = new Date();
+            const fechaDatos = new Date(data.fecha);
+
+            // Verificar si hay datos para hoy
+            const hayDatosHoy = (
+                fechaDatos.getFullYear() === hoy.getFullYear() &&
+                fechaDatos.getMonth() === hoy.getMonth() &&
+                fechaDatos.getDate() === hoy.getDate() &&
+                data.productos?.length > 0 &&
+                data.cantidades?.length > 0
+            );
+
+            if (!hayDatosHoy) {
+                console.log("No hay datos de ventas para hoy");
+
+                // Mostrar mensaje en lugar de gráficos vacíos
+                document.querySelector("#graficoTotales").innerHTML = `
+                    <div class="d-flex flex-column align-center justify-center h-100">
+                        <i class="fas fa-chart-bar text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="text-muted text-center">No hay ventas registradas hoy.</p>
+                        <small class="text-muted">Los gráficos se actualizarán automáticamente.</small>
+                    </div>`;
+
+                document.querySelector("#graficoPastel").innerHTML = `
+                    <div class="d-flex flex-column align-center justify-center h-100">
+                        <i class="fas fa-chart-pie text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="text-muted text-center">No hay ventas registradas hoy.</p>
+                        <small class="text-muted">Los gráficos se actualizarán automáticamente.</small>
+                    </div>`;
+
+                return;
+            }
+
+            // Destruir gráficos existentes si existen
+            if (graficoTotales) {
+                graficoTotales.destroy();
+            }
+            if (graficoPastel) {
+                graficoPastel.destroy();
+            }
+
+            // Renderizar gráfico de barras
+            const optionsBarras = {
+                chart: {
+                    type: 'bar',
+                    height: '100%',
+                    background: 'transparent',
+                    toolbar: { show: true },
+                    animations: { enabled: true, speed: 800 }
+                },
+                series: [{
+                    name: 'Cantidad Vendida',
+                    data: data.cantidades
+                }],
+                colors: coloresPastel,
+                xaxis: {
+                    categories: data.productos,
+                    labels: {
+                        style: { colors: '#6c757d', fontSize: '12px' },
+                        rotate: -45
+                    }
+                },
+                yaxis: {
+                    title: { text: 'Cantidad', style: { color: '#6c757d' } },
+                    labels: { style: { colors: '#6c757d' } }
+                },
+                plotOptions: {
+                    bar: {
+                        borderRadius: 6,
+                        columnWidth: '60%',
+                        distributed: false
+                    }
+                },
+                dataLabels: {
+                    enabled: true,
+                    formatter: function(val) {
+                        return val.toFixed(0);
+                    },
+                    style: {
+                        fontSize: '12px',
+                        colors: ['#fff']
+                    }
+                },
+                grid: {
+                    borderColor: '#f1f1f1'
+                },
+                tooltip: {
+                    theme: 'dark',
+                    y: {
+                        formatter: function(val) {
+                            return val + ' unidades';
+                        }
+                    }
+                },
+                responsive: [{
+                    breakpoint: 768,
+                    options: {
+                        chart: { height: 300 },
+                        plotOptions: {
+                            bar: {
+                                columnWidth: '70%'
+                            }
+                        }
+                    }
+                }]
+            };
+
+            graficoTotales = new ApexCharts(document.querySelector("#graficoTotales"), optionsBarras);
+            await graficoTotales.render();
+
+            // Renderizar gráfico de pastel
+            const optionsPastel = {
+                chart: {
+                    type: 'donut',
+                    height: '100%',
+                    background: 'transparent',
+                    animations: { enabled: true, speed: 800 }
+                },
+                series: data.cantidades,
+                labels: data.productos,
+                colors: coloresPastel,
+                legend: {
+                    position: 'bottom',
+                    horizontalAlign: 'center',
+                    fontSize: '12px',
+                    labels: { colors: '#6c757d' }
+                },
+                dataLabels: {
+                    enabled: true,
+                    formatter: function(val) {
+                        return val.toFixed(1) + '%';
+                    },
+                    style: {
+                        fontSize: '11px',
+                        colors: ['#fff']
+                    },
+                    dropShadow: {
+                        enabled: false
+                    }
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '50%',
+                            labels: {
+                                show: true,
+                                name: {
+                                    show: true,
+                                    fontSize: '14px',
+                                    color: '#6c757d'
+                                },
+                                value: {
+                                    show: true,
+                                    fontSize: '16px',
+                                    color: '#2c3e50',
+                                    formatter: function(val) {
+                                        return val;
+                                    }
+                                },
+                                total: {
+                                    show: true,
+                                    label: 'Total',
+                                    color: '#6c757d',
+                                    formatter: function(w) {
+                                        return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                tooltip: {
+                    y: {
+                        formatter: function(val) {
+                            return val + ' unidades';
+                        }
+                    }
+                },
+                responsive: [{
+                    breakpoint: 768,
+                    options: {
+                        chart: { height: 300 },
+                        legend: {
+                            position: 'bottom',
+                            fontSize: '10px'
+                        }
+                    }
+                }]
+            };
+
+            graficoPastel = new ApexCharts(document.querySelector("#graficoPastel"), optionsPastel);
+            await graficoPastel.render();
+
+            console.log('Gráficos renderizados exitosamente');
+
+        } catch (error) {
+            console.error('Error al cargar los datos:', error);
+
+            // Mostrar mensaje de error
+            document.querySelector("#graficoTotales").innerHTML = `
+                <div class="error-message">
+                    <div class="d-flex flex-column align-center gap-1">
+                        <i class="fas fa-exclamation-triangle text-danger" style="font-size: 2rem;"></i>
+                        <p>Error al cargar los datos.</p>
+                        <button class="btn btn-sm btn-outline-primary mt-2" onclick="refrescarGraficos()">
+                            <i class="fas fa-redo"></i> Reintentar
+                        </button>
+                    </div>
+                </div>`;
+
+            document.querySelector("#graficoPastel").innerHTML = `
+                <div class="error-message">
+                    <div class="d-flex flex-column align-center gap-1">
+                        <i class="fas fa-exclamation-triangle text-danger" style="font-size: 2rem;"></i>
+                        <p>Error al cargar los datos.</p>
+                    </div>
+                </div>`;
+        }
+    }
+
+    // Función para refrescar manualmente
+    function refrescarGraficos() {
+        console.log('Refrescando gráficos manualmente...');
+
+        // Mostrar indicador de carga
+        document.querySelector("#graficoTotales").innerHTML = `
+            <div class="loading-placeholder">
+                <div class="d-flex flex-column align-center gap-1">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Actualizando datos...</span>
+                </div>
+            </div>`;
+
+        document.querySelector("#graficoPastel").innerHTML = `
+            <div class="loading-placeholder">
+                <div class="d-flex flex-column align-center gap-1">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Actualizando datos...</span>
+                </div>
+            </div>`;
+
+        // Cargar datos después de un pequeño delay para mostrar el indicador
+        setTimeout(cargarYRenderizarGraficos, 500);
+    }
+
+    // Cargar gráficos al iniciar la página
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log('Dashboard cargado, iniciando gráficos...');
+        cargarYRenderizarGraficos();
+
+        // Actualizar cada 5 minutos (300,000 ms)
+        setInterval(cargarYRenderizarGraficos, 300000);
+
+        // También actualizar si el usuario vuelve a la pestaña
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                cargarYRenderizarGraficos();
+            }
+        });
+    });
+</script>

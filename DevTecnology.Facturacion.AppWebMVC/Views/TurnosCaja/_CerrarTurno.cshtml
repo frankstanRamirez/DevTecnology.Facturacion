@@ -1,0 +1,66 @@
+﻿@model TurnoCajaMantDTO
+@{
+    decimal totalVentasTurno = (decimal)ViewData["totalVentasTurno"];
+    decimal diferencia = 0;
+
+    if (Model.MontoContado.HasValue)
+    {
+        var montoEsperado = Model.MontoApertura + totalVentasTurno;
+        diferencia = Model.MontoContado.Value - montoEsperado;
+    }
+}
+
+<div class="row mt-3">
+    <div class="col-md-3" id="montoContadoRow">
+        <label asp-for="MontoContado" class="form-label"></label>
+        <input asp-for="MontoContado" id="MontoContado" class="form-control" type="number" step="0.01" />
+        <span asp-validation-for="MontoContado" class="text-danger"></span>
+    </div>
+    @* <div class="col-md-3">
+        <div id="diferenciaContainer" class="alert alert-info">
+            Diferencia: <strong id="diferenciaSpan">@diferencia.ToString("N2")</strong>
+        </div>
+    </div> *@
+        <partial name="_DesgloseDenominaciones" model="Model" for-esAbrirTurno="false" for-esCerrarTurno="true" for-totalVentasTurno="@totalVentasTurno" />                  
+</div>
+<div class="mt-4 border rounded p-3 bg-gray-200">
+    <h6 class="px-2 text-black mb-3 fw-bold">Resumen de Cierre</h6>
+    <div class="row">
+        <div class="col-md-4 mb-md-0">
+            <label class="text-muted mb-1">Fecha de Cierre</label>
+            <input type="text" class="form-control-plaintext p-0 m-0" value="@Model.FechaCierre?.ToString("dd/MM/yyyy HH:mm")" readonly />
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Ingresos por Ventas:</label>
+            <h5><span class="text-success">$@totalVentasTurno.ToString("N2")</span></h5>
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Efectivo Contado:</label>
+            <h5><span id="fondoCierreSpan" class="text-success">$@Model.MontoContado?.ToString("N2")</span></h5>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("MontoContado")?.addEventListener("input", function(e){
+        const valor = parseFloat(e.target.value) || 0;
+        document.getElementById("fondoCierreSpan").textContent = `$${valor.toFixed(2)}`;
+
+        const totalVentas = parseFloat("@totalVentasTurno") || 0;
+        const montoApertura = parseFloat("@Model.MontoApertura") || 0;
+        const diferencia = valor - (montoApertura + totalVentas);
+
+        const diffSpan = document.getElementById("diferenciaSpan");
+        const diffContainer = document.getElementById("diferenciaContainer");
+
+        if(diffSpan && diffContainer){
+            const signo = diferencia > 0 ? "+" : diferencia < 0 ? "-" : "";
+            diffSpan.textContent = `${signo}$${Math.abs(diferencia).toFixed(2)}`;
+            diffContainer.className = "alert " + (diferencia > 0 ? "alert-success" : diferencia < 0 ? "alert-danger" : "alert-secondary");
+        }
+    });
+
+    @* Indicamos al partial de desglose que es cierre *@
+    ViewData["EsAbrirTurno"] = false;
+    ViewData["EsCerrarTurno"] = true;
+</script>

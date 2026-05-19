@@ -1,0 +1,471 @@
+﻿@model IEnumerable<FEGOSVDataMantDTO>
+@{
+    ViewData["Title"] = "Buscar Facturas";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Buscar Facturas</h6>
+        <button class="btn btn-outline-primary btn-sm" type="button" data-toggle="collapse" data-target="#filtrosCollapse" aria-expanded="false" aria-controls="filtrosCollapse">
+            <i class="fas fa-search"></i> Filtros Avanzados
+        </button>
+    </div>
+    <div class="collapse" id="filtrosCollapse">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <form asp-action="Index">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="control-label">Código generación</label>
+                                    <input type="text" class="form-control" name="CodigoGeneracion_Equal" placeholder="Ingrese código..." />
+                                </div>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="fechaInicio">Fecha Inicio</label>
+                                <input type="date" name="FechaEmision_Start" id="fechaInicio" class="form-control" />
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="fechaFin">Fecha Fin</label>
+                                <input type="date" name="FechaEmision_End" id="fechaFin" class="form-control" />
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="TipoDte_Equal" class="control-label">Tipo DTE</label>
+                                <select class="form-control" id="TipoDte_Equal" name="TipoDte_Equal">
+                                    <option selected value="">Todos</option>
+                                    <option value="01">Factura</option>
+                                    <option value="14">Factura de sujeto excluido</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label">Comentarios</label>
+                                    <textarea class="form-control" name="Comentario_Like" rows="2" placeholder="Buscar en comentarios..."></textarea>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="take" class="control-label">Registros por página</label>
+                                    <select class="form-control" id="take" name="take">
+                                        <option value="5">5</option>
+                                        <option value="10" selected>10</option>
+                                        <option value="20">20</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="200">200</option>
+                                        <option value="500">500</option>
+                                        <option value="-1">Todos</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <div class="form-group w-100">
+                                    <input type="submit" value="Buscar" class="btn btn-primary btn-block" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="btn-group" role="group">
+                                    <a asp-action="Create" asp-controller="FEFSE" title="Crear factura de subjecto excluido" class="btn btn-dark btn-sm">
+                                        <i class="fas fa-plus"></i> Crear FEFSE
+                                    </a>
+                                    <a asp-action="Create" asp-controller="ContigenciaFE" title="Crear un evento de contigencia" class="btn btn-info btn-sm">
+                                        <i class="fas fa-exclamation-triangle"></i> Crear Contingencia
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Facturas</h6>
+    </div>
+    <div class="card-body">
+        <!-- ✅ Vista en tabla (solo visible en >= md) -->
+        <div class="table-responsive d-none d-md-block">
+            <table id="tbFEs" class="table table-bordered table-striped align-middle" width="100%">
+                <thead class="table-light">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.Comentario)</th>
+                        <th>@Html.DisplayNameFor(model => model.CodigoGeneracion)</th>
+                        <th>@Html.DisplayNameFor(model => model.SelloRecibido)</th>
+                        <th>@Html.DisplayNameFor(model => model.FhProcesamiento)</th>
+                        <th>@Html.DisplayNameFor(model => model.FechaEmision)</th>
+                        <th>@Html.DisplayNameFor(model => model.Estado)</th>
+                        <th>@Html.DisplayNameFor(model => model.TipoDte)</th>
+                        <th style="width: 120px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Comentario</td>
+                            <td>@item.CodigoGeneracion</td>
+                            <td>@item.SelloRecibido</td>
+                            <td>@item.FhProcesamiento</td>
+                            <td>@item.FechaEmision</td>
+                            <td>
+                                @* Aquí tu misma lógica de colores/contingencia *@
+                                @Html.Partial("_EstadoCell", item)
+                            </td>
+                            <td>
+                                @Html.Partial("_TipoDteBadge", item.TipoDte)
+                            </td>
+                            <td>
+                                @Html.Partial("_AccionesDropdown", item)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ✅ Vista en cards (solo visible en < md) -->
+        <div class="d-md-none">
+            @foreach (var item in Model)
+            {
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title mb-2">
+                            <strong>@item.Comentario</strong>
+                            <span class="float-end">
+                                @Html.Partial("_TipoDteBadge", item.TipoDte)
+                            </span>
+                        </h6>
+                        <p class="mb-1"><strong>Código:</strong> @item.CodigoGeneracion</p>
+                        <p class="mb-1"><strong>Sello:</strong> @item.SelloRecibido</p>
+                        <p class="mb-1"><strong>Procesado:</strong> @item.FhProcesamiento</p>
+                        <p class="mb-1"><strong>Emisión:</strong> @item.FechaEmision</p>
+                        <p class="mb-2"><strong>Estado:</strong> @Html.Partial("_EstadoCell", item)</p>
+
+                        <div class="d-grid">
+                            @Html.Partial("_AccionesDropdown", item)
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+<!-- Modales existentes -->
+<div class="modal fade" id="jsonModal" tabindex="-1" role="dialog" aria-labelledby="jsonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jsonModalLabel">Detalle del JSON</h5>
+              
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+
+            </div>
+            <div class="modal-body">
+                <pre id="jsonContent" style="white-space: pre-wrap; background-color: #f8f9fa; padding: 15px; border-radius: 5px;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <a id="downloadJson" class="btn btn-primary" download="documento.json">Descargar JSON</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="jsonApiModal" tabindex="-1" role="dialog" aria-labelledby="jsonApiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jsonApiModalLabel">Detalle del JSON Respuesta API</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="jsonApiContent" style="white-space: pre-wrap; background-color: #f8f9fa; padding: 15px; border-radius: 5px;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <a id="downloadJsonApi" class="btn btn-primary" download="respuestaAPI.json">Descargar JSON</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var table = $('#tbFEs').DataTable({
+            paging: true,
+            searching: true,
+            ordering: false,
+            lengthChange: true,
+            pageLength: 10,
+            language: {
+                lengthMenu: "Mostrar _MENU_ registros por página",
+                zeroRecords: "No se encontraron resultados",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                infoEmpty: "No hay registros disponibles",
+                infoFiltered: "(filtrado de _MAX_ registros totales)",
+                search: "Buscar:",
+                paginate: {
+                    first: "Primero",
+                    last: "Último",
+                    next: "Siguiente",
+                    previous: "Anterior"
+                }
+            }
+        });
+
+        // Funciones para manejo de modales
+        function mostrarLoading() {
+            $('#loadingModal').modal('show');
+        }
+
+        function ocultarLoading() {
+            $('#loadingModal').modal('hide');
+        }
+
+        function cerrarModal(modalId) {
+            $('#' + modalId).modal('hide');
+        }
+
+        function copiarAlPortapapeles(elementId) {
+            const elemento = document.getElementById(elementId);
+            const texto = elemento.textContent;
+
+            navigator.clipboard.writeText(texto).then(function() {
+                // Mostrar notificación de éxito
+                mostrarNotificacion('Contenido copiado al portapapeles', 'success');
+            }).catch(function(err) {
+                console.error('Error al copiar: ', err);
+                mostrarNotificacion('Error al copiar al portapapeles', 'error');
+            });
+        }
+
+        function formatearJson(elementId) {
+            const elemento = document.getElementById(elementId);
+            try {
+                const json = JSON.parse(elemento.textContent);
+                elemento.textContent = JSON.stringify(json, null, 2);
+                mostrarNotificacion('JSON formateado correctamente', 'success');
+            } catch (e) {
+                mostrarNotificacion('Error al formatear JSON', 'error');
+            }
+        }
+
+        function mostrarNotificacion(mensaje, tipo) {
+            const alertClass = tipo === 'success' ? 'alert-success' : 'alert-danger';
+            const icono = tipo === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+
+            const notificacion = `
+                <div class="alert ${alertClass} alert-dismissible fade show position-fixed"
+                     style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;" role="alert">
+                    <i class="${icono}"></i> ${mensaje}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            `;
+
+            $('body').append(notificacion);
+
+            // Auto-remover después de 3 segundos
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 3000);
+        }
+
+        // Funciones JavaScript mejoradas
+        function mostrarJsonEnModal(id) {
+            mostrarLoading();
+
+            $.ajax({
+                url: '@Url.Action("DescargarJson")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    ocultarLoading();
+                    const jsonString = JSON.stringify(data, null, 2);
+                    document.getElementById('jsonContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJson').href = downloadUrl;
+                    document.getElementById('downloadJson').download = `documento_${id}.json`;
+
+                    $('#jsonModal').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    ocultarLoading();
+                    console.error('Error:', error);
+                    mostrarNotificacion('Error al obtener el JSON: ' + (xhr.responseJSON?.message || error), 'error');
+                }
+            });
+        }
+
+        function mostrarJsonInvalidacionEnModal(id) {
+            mostrarLoading();
+
+            $.ajax({
+                url: '@Url.Action("DescargarJsonInvalidaciones")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    ocultarLoading();
+                    const jsonString = JSON.stringify(data, null, 2);
+                    document.getElementById('jsonContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJson').href = downloadUrl;
+                    document.getElementById('downloadJson').download = `invalidacion_${id}.json`;
+
+                    // Cambiar el título del modal
+                    document.getElementById('jsonModalLabel').innerHTML = '<i class="fas fa-ban"></i> JSON de Invalidación';
+                    $('#jsonModal').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    ocultarLoading();
+                    mostrarNotificacion('Error al obtener el JSON de invalidación: ' + (xhr.responseJSON?.message || error), 'error');
+                }
+            });
+        }
+
+        function mostrarJsonContigenciaEnModal(id) {
+            mostrarLoading();
+
+            $.ajax({
+                url: '@Url.Action("DescargarJson", "ContigenciaFE")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    ocultarLoading();
+                    const jsonString = JSON.stringify(data, null, 2);
+                    document.getElementById('jsonContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJson').href = downloadUrl;
+                    document.getElementById('downloadJson').download = `contingencia_${id}.json`;
+
+                    // Cambiar el título del modal
+                    document.getElementById('jsonModalLabel').innerHTML = '<i class="fas fa-exclamation-triangle"></i> JSON de Contingencia';
+                    $('#jsonModal').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    ocultarLoading();
+                    mostrarNotificacion('Error al obtener el JSON de contingencia: ' + (xhr.responseJSON?.message || error), 'error');
+                }
+            });
+        }
+
+        function mostrarJsonApiEnModal(id) {
+            mostrarLoading();
+
+            $.ajax({
+                url: '@Url.Action("DescargarJsonRespuestaAPI")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    ocultarLoading();
+                    const jsonString = JSON.stringify(data, null, 2);
+                    document.getElementById('jsonApiContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJsonApi').href = downloadUrl;
+                    document.getElementById('downloadJsonApi').download = `respuesta_api_${id}.json`;
+
+                    $('#jsonApiModal').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    ocultarLoading();
+                    mostrarNotificacion('Error al obtener la respuesta de la API: ' + (xhr.responseJSON?.message || error), 'error');
+                }
+            });
+        }
+
+        function mostrarJsonApiInvalidacionEnModal(id) {
+            mostrarLoading();
+
+            $.ajax({
+                url: '@Url.Action("DescargarJsonRespuestaAPIInvalidaciones")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    ocultarLoading();
+                    const jsonString = JSON.stringify(data, null, 2);
+                    document.getElementById('jsonApiContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJsonApi').href = downloadUrl;
+                    document.getElementById('downloadJsonApi').download = `respuesta_invalidacion_${id}.json`;
+
+                    // Cambiar el título del modal
+                    document.getElementById('jsonApiModalLabel').innerHTML = '<i class="fas fa-ban"></i> Respuesta de Invalidación';
+                    $('#jsonApiModal').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    ocultarLoading();
+                    mostrarNotificacion('Error al obtener la respuesta de invalidación: ' + (xhr.responseJSON?.message || error), 'error');
+                }
+            });
+        }
+
+        function mostrarJsonApiContigenciaEnModal(id) {
+            mostrarLoading();
+
+            $.ajax({
+                url: '@Url.Action("DescargarJsonRespuestaAPI", "ContigenciaFE")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    ocultarLoading();
+                    const jsonString = JSON.stringify(data, null, 2);
+                    document.getElementById('jsonApiContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJsonApi').href = downloadUrl;
+                    document.getElementById('downloadJsonApi').download = `respuesta_contingencia_${id}.json`;
+
+                    // Cambiar el título del modal
+                    document.getElementById('jsonApiModalLabel').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Respuesta de Contingencia';
+                    $('#jsonApiModal').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    ocultarLoading();
+                    mostrarNotificacion('Error al obtener la respuesta de contingencia: ' + (xhr.responseJSON?.message || error), 'error');
+                }
+            });
+        }
+
+        // Cerrar modales con Escape
+        $(document).keydown(function(event) {
+            if (event.keyCode === 27) { // Tecla Escape
+                $('.modal').modal('hide');
+            }
+        });
+
+        // Resetear títulos de modales al cerrar
+        $('#jsonModal').on('hidden.bs.modal', function () {
+            document.getElementById('jsonModalLabel').innerHTML = '<i class="fas fa-code"></i> Detalle del JSON';
+        });
+
+        $('#jsonApiModal').on('hidden.bs.modal', function () {
+            document.getElementById('jsonApiModalLabel').innerHTML = '<i class="fas fa-exchange-alt"></i> Respuesta de la API';
+        });
+    </script>
+}

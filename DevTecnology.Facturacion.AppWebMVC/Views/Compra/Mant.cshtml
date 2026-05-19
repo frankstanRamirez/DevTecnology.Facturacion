@@ -1,0 +1,291 @@
+﻿@model CompraMantDTO
+@{
+    ViewData["Title"] = "Formulario de Compra";
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+    Layout = "_Layout";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h3 class="m-0 font-weight-bold text-primary">@action.ObtenerTitulo("Compras")</h3>
+    </div>
+    <div class="card-body">
+
+        <form asp-action="ImportarFactura" method="post" enctype="multipart/form-data" class="row g-2 align-items-center mb-3">
+            <div class="col-12 col-md-auto">
+                <input type="file" name="archivoJson" accept=".json" class="form-control" required data-disabledui_ver data-disabledui_eliminar />
+            </div>
+            <div class="col-12 col-md-auto">
+                <button type="submit" class="btn btn-primary w-100 w-md-auto" required data-disabledui_ver data-disabledui_eliminar>
+                    <i class="bi bi-upload"></i> Importar Factura
+                </button>
+            </div>
+        </form>
+
+        <form id="formMantCompra" method="post" asp-action="@action.ObtenerAccion()">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" id="hiddenTipoImpuesto" name="TipoImpuesto" />
+
+            <input type="hidden" asp-for="Id" />
+
+            <partial name="_CompraDatosGenerales" model="Model" />
+
+            <partial name="_CompraProveedor" model="Model" />
+            <div class="card border-secondary shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0 text-primary">Detalle de la Compra</h4>
+                </div>
+                <div class="card-body">
+                    <partial name="_CompraDetalles" model="Model.DetalleCompras" />
+                </div>
+            </div>
+
+            <fieldset class="border p-3 mt-3">
+                <legend class="w-auto px-2">Totales</legend>
+                <partial name="_CompraTotales" model="Model" />
+            </fieldset>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="@action.ObtenerNombreBoton()" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-dark">Cancelar</a>
+            </div>
+
+            <span class="text-danger">@ViewBag.Error</span>
+        </form>
+    </div>
+</div>
+<link href="~/lib/jqueryui/jquery-ui.min.css" rel="stylesheet" />
+<script src="~/lib/jqueryui/jquery-ui.min.js"></script>
+@section Scripts {
+
+    <script>
+       
+        ActionsUI.init('@action.ObtenerAccionJs()');
+
+        $(function () {
+            ActionsUI.create('@action.ObtenerAccionJs()', function () {
+                $("#formMantCompra input, #formMantCompra textarea, #formMantCompra select").trigger("blur");
+            });
+        });
+    </script>
+    <script>
+
+        var urlAutoCompleteProducto = '@Url.Action("AutoCompleteProductoVenta", "Venta")';
+        var urlObtenerBodegasUnidadesProducto = '@Url.Action("ObtenerBodegasUnidadesProducto", "Venta")';
+        const isCreditoFiscal = $("#TipoDocumentoDTE").val() === "03";
+
+        $(document).ready(function () {
+            actualizarTotales();
+
+            // Autocomplete para producto
+            $("#inputProducto").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: urlAutoCompleteProducto,
+                        data: { query: request.term },
+                        dataType: "json",
+                        type: "GET",
+                        success: function (data) {
+                            response($.map(data, function (item) {
+                                return {
+                                    label: item.descripcion,
+                                    value: item.descripcion,
+                                    idProducto: item.id,
+                                    precio: item.precio,
+                                    tipoImpuesto: item.tipoImpuesto
+                                };
+                            }));
+                        }
+                    });
+                },
+                select: function (event, ui) {
+                    $("#hiddenIdProducto").val(ui.item.idProducto);
+                    $("#inputProducto").val(ui.item.value);
+                    $("#inputPrecioUnitario").val(ui.item.precio);
+                    $("#hiddenTipoImpuesto").val(ui.item.tipoImpuesto);
+
+                    // Limpiar selects y cargar bodegas y unidades para el producto seleccionado
+                    $("#selectBodega").empty().append('<option value="">Seleccione bodega</option>');
+                    $("#selectUnidad").empty().append('<option value="">Seleccione unidad</option>');
+
+                    $.ajax({
+                        url: urlObtenerBodegasUnidadesProducto,
+                        type: "GET",
+                        data: { idProducto: ui.item.idProducto },
+                        dataType: "json",
+                        success: function (data) {
+                            $.each(data.bodegas, function (i, bodega) {
+                                $("#selectBodega").append($('<option>', { value: bodega.id, text: bodega.nombre }));
+                            });
+                            $.each(data.unidades, function (i, unidad) {
+                                $("#selectUnidad").append($('<option>', {
+                                    value: unidad.id,
+                                    text: unidad.value,
+                                    'data-precio': unidad.precioUni
+                                }));
+                            });
+
+                            // Evento change para actualizar precio según unidad seleccionada
+                            $("#selectUnidad").off('change').on('change', function () {
+                                var precio = $(this).find('option:selected').data('precio') || 0;
+                                $("#inputPrecioUnitario").val(precio);
+                            });
+                        },
+                        error: function () {
+                            alert("Error al cargar bodegas y unidades.");
+                        }
+                    });
+
+                    return false; // evitar comportamiento default
+                }
+            });
+
+            // Función para actualizar totales
+            function actualizarTotales() {
+                let totalGravada = 0;
+                let totalIVA = 0;
+                let totalExenta = 0;
+                let totalNoSujeto = 0;
+
+                const isCreditoFiscal = $("#TipoDocumentoDTE").val() === "03";
+
+                $("#detalleComprasBody tr").each(function () {
+                    const fila = $(this);
+
+                    const cantidad = parseFloat(fila.find("input[name*='Cantidad']").val()) || 0;
+                    const precioUnitario = parseFloat(fila.find("input[name*='PrecioUnitario']").val()) || 0;
+                    const tipoImpuesto = fila.find('input[name*="TipoImpuesto"]').val(); // puede ser "13", "E", "NS"
+                    const subtotal = cantidad * precioUnitario;
+
+                    if (tipoImpuesto === "1") { // Gravado con IVA
+                        totalGravada += subtotal;
+                        if (isCreditoFiscal) {
+                            totalIVA += subtotal * 0.13;
+                        }
+
+                        // Asignar valores individuales (opcional, si tienes campos ocultos en cada fila)
+                        fila.find('input[name*="TotalGravada"]').val(subtotal.toFixed(4));
+                        fila.find('input[name*="TotalExenta"]').val("0.00");
+                        fila.find('input[name*="TotalNoSujeto"]').val("0.00");
+
+                    } else if (tipoImpuesto === "2") { // Exento
+                        totalExenta += subtotal;
+
+                        fila.find('input[name*="TotalGravada"]').val("0.00");
+                        fila.find('input[name*="TotalExenta"]').val(subtotal.toFixed(4));
+                        fila.find('input[name*="TotalNoSujeto"]').val("0.00");
+
+                    } else if (tipoImpuesto === "3") { // No sujeto
+                        totalNoSujeto += subtotal;
+
+                        fila.find('input[name*="TotalGravada"]').val("0.00");
+                        fila.find('input[name*="TotalExenta"]').val("0.00");
+                        fila.find('input[name*="TotalNoSujeto"]').val(subtotal.toFixed(4));
+                    }
+                });
+
+                const montoTotalOperacion = totalGravada + totalIVA + totalExenta + totalNoSujeto;
+
+                $("input[name='TotalGravada']").val(totalGravada.toFixed(2));
+                $("input[name='TotalIVA']").val(totalIVA.toFixed(2));
+                $("input[name='TotalExenta']").val(totalExenta.toFixed(2));
+                $("input[name='TotalNoSujeto']").val(totalNoSujeto.toFixed(2));
+                $("input[name='MontoTotalOperacion']").val(montoTotalOperacion.toFixed(2));
+            }
+
+
+            let indexDetalle = $("#detalleComprasBody tr").length;
+
+            // Agregar detalle de compra
+            $("#btnAgregarDetalle").on("click", function () {
+                const idProducto = $("#hiddenIdProducto").val();
+                const descripcion = $("#inputProducto").val();
+                const idBodega = $("#selectBodega").val();
+                const bodega = $("#selectBodega option:selected").text();
+                const idUnidad = $("#selectUnidad").val();
+                const unidad = $("#selectUnidad option:selected").text();
+                const cantidad = parseFloat($("#inputCantidad").val());
+                const precioUnitario = parseFloat($("#inputPrecioUnitario").val());
+                var tipoImpuesto = parseInt($("#hiddenTipoImpuesto").val()) || 1;
+
+                if (!idProducto || cantidad <= 0 || precioUnitario <= 0) {
+                    alert("Complete todos los campos correctamente.");
+                    return;
+                }
+
+                const subtotal = (cantidad * precioUnitario).toFixed(2);
+                const iva = (subtotal * 0.13).toFixed(2); // Ajusta IVA si es necesario
+
+                const nuevaFila = `
+                        <tr data-index="${indexDetalle}">
+                            <td>
+                                <input type="hidden" name="DetalleCompras[${indexDetalle}].IdProducto" value="${idProducto}" />
+                                <input type="hidden" name="DetalleCompras[${indexDetalle}].IdBodega" value="${idBodega}" />
+                                <input type="hidden" name="DetalleCompras[${indexDetalle}].UnidadMedida" value="${idUnidad}" />
+                                <input type="hidden" name="DetalleCompras[${indexDetalle}].Descripcion" value="${descripcion}" />
+                                ${descripcion}
+
+                            </td>
+                            <td>
+                                <input type="number" class="form-control" name="DetalleCompras[${indexDetalle}].Cantidad" value="${cantidad}" step="0.01" />
+                            </td>
+                            <td>
+                                <input type="number" class="form-control" name="DetalleCompras[${indexDetalle}].PrecioUnitario" value="${precioUnitario}" step="0.01" />
+                            </td>
+                            <td>${subtotal}</td>
+                            <td>${iva}</td>
+                                            <input type="hidden" name="DetalleCompras[${indexDetalle}].TipoImpuesto" value="${tipoImpuesto}" class="input-tipoimpuesto" />
+                                            <input type="hidden" name="DetalleCompras[${indexDetalle}].VentaGravada" value="0" />
+                                            <input type="hidden" name="DetalleCompras[${indexDetalle}].VentaExenta" value="0" />
+                                            <input type="hidden" name="DetalleCompras[${indexDetalle}].VentaNoSujeta" value="0" />
+                                            <input type="hidden" name="DetalleCompras[${indexDetalle}].IvaItem" value="0" />
+                            <td>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="eliminarDetalle(this)">Eliminar</button>
+                            </td>
+                        </tr>
+                    `;
+
+                $("#detalleComprasBody").append(nuevaFila);
+
+                // Limpiar campos
+                $("#hiddenIdProducto").val("");
+                $("#inputProducto").val("");
+                $("#selectBodega").val("");
+                $("#selectUnidad").val("");
+                $("#inputCantidad").val("1");
+                $("#inputPrecioUnitario").val("");
+
+                indexDetalle++;
+                actualizarTotales();
+            });
+
+            // Eliminar detalle
+            window.eliminarDetalle = function (button) {
+                $(button).closest("tr").remove();
+                reindexarDetalles();
+                actualizarTotales();
+            };
+
+            // Reindexar los inputs para que el model binder funcione bien al enviar
+            function reindexarDetalles() {
+                indexDetalle = 0;
+                $("#detalleComprasBody tr").each(function () {
+                    $(this).attr("data-index", indexDetalle);
+                    $(this).find("input, select").each(function () {
+                        const name = $(this).attr("name");
+                        if (name) {
+                            const nuevoName = name.replace(/\[\d+\]/, `[${indexDetalle}]`);
+                            $(this).attr("name", nuevoName);
+                        }
+                    });
+                    indexDetalle++;
+                });
+            }
+        });
+
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

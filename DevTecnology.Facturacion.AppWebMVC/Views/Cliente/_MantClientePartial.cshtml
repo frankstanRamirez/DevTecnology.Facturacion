@@ -1,0 +1,190 @@
+﻿@* Archivo: Views/Cliente/_MantClienteModalPartial.cshtml *@
+@model ClienteMantDTO
+@{
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI ?? new ActionsUI(); // Default si no pasa
+    bool existenFilasTelefonos = ViewBag.ExistenFilasTelefonos ?? false;
+    bool existenFilasDirecciones = ViewBag.ExistenFilasDirecciones ?? false;
+}
+
+<script>
+    var existenFilasTelefonos = @Json.Serialize(existenFilasTelefonos);
+    var existenFilasDirecciones = @Json.Serialize(existenFilasDirecciones);
+</script>
+
+<!-- Contenido del card-body adaptado para modal-body (sin card exterior) -->
+<div class="px-4 py-3">
+    <form id="formClienteModal" asp-action="CrearModalCliente" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" name="Id" value="@Model.Id" />
+
+        <!-- Primera fila: Correlativo y TipoCliente -->
+        <div class="row mb-3">
+            <div class="col-md-2">
+                <label asp-for="Correlativo" class="form-label"></label>
+                <input asp-for="Correlativo" class="form-control" id="CorrelativoModal" data-readonlyui_crear data-readonlyui_modificar />
+                <span asp-validation-for="Correlativo" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="TipoCliente" class="form-label">Tipo de Cliente</label>
+                @{
+                    var tipoClienteList = new List<SelectListItem> {
+                        new SelectListItem { Value = "0", Text = "N/A" },
+                        new SelectListItem { Value = "1", Text = "CONTRIBUYENTE" }
+                    };
+                }
+                @Html.DropDownListFor(model => model.TipoCliente, tipoClienteList, new { @class = "form-select", id = "TipoClienteSelectModal" })
+            </div>
+        </div>
+
+        <!-- Campos NATURAL -->
+        <div id="camposNaturalModal">
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label asp-for="DUI" class="form-label"></label>
+                    <input asp-for="DUI" class="form-control" maxlength="10" data-disabledui_eliminar data-disabledui_ver />
+                    <span asp-validation-for="DUI" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Nombre" class="form-label"></label>
+                    <input asp-for="Nombre" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Apellido" class="form-label"></label>
+                    <input asp-for="Apellido" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                    <span asp-validation-for="Apellido" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Campos JURIDICO -->
+        <div id="camposJuridicoModal" style="display:none;">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label asp-for="NIT" class="form-label"></label>
+                    <input asp-for="NIT" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                    <span asp-validation-for="NIT" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="NRC" class="form-label"></label>
+                    <input asp-for="NRC" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                    <span asp-validation-for="NRC" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="NombreComercial" class="form-label"></label>
+                    <input asp-for="NombreComercial" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                    <span asp-validation-for="NombreComercial" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Código de Actividad</label>
+                    <select id="slCodActividadModal" asp-for="IdCodActividad" class="form-select" data-live-search="true">
+                        <option value="">-- Seleccione --</option>
+                        <partial name="_SelectCodActividad" model="ViewBag.CodigosActividad" />
+                    </select>
+                    <span asp-validation-for="IdCodActividad" class="text-danger"></span>
+                </div>
+            </div>
+            <input asp-for="DescActividad" type="hidden" id="DescActividadModal" />
+        </div>
+
+        <!-- Ubicación -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Departamento</label>
+                <select id="slDepartamentoModal" asp-for="Departamento" class="form-select">
+                    <option value="">-- Seleccione --</option>
+                    <partial name="_SelectDepartamento" model="ViewBag.Departamentos" />
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Municipio</label>
+                <select id="slMunicipioModal" asp-for="Domicilio" class="form-select">
+                    <option value="">-- Seleccione --</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Telefonos y Direcciones (reutiliza tus partials dinámicas) -->
+        <div class="row my-4">
+            <partial name="_TelefonoCliente" model="Model.Telefono" />
+            <partial name="_DireccionCliente" model="Model.ClienteDireccion" />
+        </div>
+
+        <span class="text-danger">@ViewBag.Error</span>
+    </form>
+</div>
+
+<!-- Footer del modal (botones) -->
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="button" id="btnGuardarClienteModal" class="btn btn-primary">
+        <i class="fas fa-save"></i> Guardar
+    </button>
+
+</div>
+
+<script>
+    var eventsValidForm = [];
+    function validFormModal() {
+        var filasTelefonos = document.querySelectorAll("#tbBody_ClienteTelefonos tr[data-list='active']");
+        var filasDirecciones = document.querySelectorAll("#tbBody_ClienteDireccion tr[data-list='active']");
+
+        if (!existenFilasTelefonos && filasTelefonos.length === 0) {
+            Swal.fire({ title: 'Error', text: 'Debe agregar al menos un teléfono.', icon: 'error' });
+            return false;
+        }
+        if (!existenFilasDirecciones && filasDirecciones.length === 0) {
+            Swal.fire({ title: 'Error', text: 'Debe agregar al menos una dirección.', icon: 'error' });
+            return false;
+        }
+        for (var k = 0; k < eventsValidForm.length; k++) eventsValidForm[k]();
+        return true;
+    }
+
+    function toggleCamposTipoClienteModal() {
+        var tipoCliente = $('#TipoClienteSelectModal').val();
+        $('#camposNaturalModal').toggle(tipoCliente === "0");
+        $('#camposJuridicoModal').toggle(tipoCliente === "1");
+    }
+
+    // Función global para inicializar post-AJAX load
+    window.initClienteModal = function() {
+        ActionsUI.init('@action.ObtenerAccionJs()');
+        toggleCamposTipoClienteModal();
+        $('#TipoClienteSelectModal').change(toggleCamposTipoClienteModal);
+        $('#slDepartamentoModal, #slMunicipioModal, #slCodActividadModal').select2({
+            width: '100%',
+            dropdownParent: $('#modalNuevoCliente')
+        });
+
+        $('#slDepartamentoModal').change(function () {
+            $.get('@Url.Action("ObtenerMunicipiosPorDepartamento", "Cliente")', { depto: $(this).val() }, function (data) {
+                $('#slMunicipioModal').empty().append($('<option>').val('').text('Seleccione un municipio'));
+                data.forEach(m => {
+                    $('<option>').val(m.nombre).text(m.nombre).appendTo('#slMunicipioModal');
+                });
+                $('#slMunicipioModal').select2({ width: '100%', dropdownParent: $('#modalNuevoCliente') });
+            });
+        }).trigger('change');
+
+        if ('@action.SiTraerDatos()' === 'True') {
+            $("#formClienteModal input[name]").trigger("blur");
+        }
+    };
+
+    // Auto-ejecutar si el script se carga directamente (no AJAX), o llamar externamente
+    $(document).ready(function () {
+        if (typeof window.initClienteModal === 'function') {
+            window.initClienteModal();
+        }
+    });
+</script>
+@{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }

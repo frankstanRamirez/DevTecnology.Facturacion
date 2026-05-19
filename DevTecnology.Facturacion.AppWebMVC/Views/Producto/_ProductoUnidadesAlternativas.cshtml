@@ -1,0 +1,104 @@
+﻿@model ProductoMantDTO
+@{
+    var unidadesMedidaDisponibles = ViewBag.UnidadMedida as List<UnidadMedidaMantDTO>;
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+
+    bool esEliminar = action != null && action.Accion == (int)ActionsUI_Enums.ELIMINAR;
+
+    string disabled = esEliminar ? "disabled" : null;
+}
+
+<div>
+    <!-- Tabla para pantallas md en adelante -->
+    <div class="table-responsive d-none d-md-block">
+        <table class="table table-bordered" id="tblUnidadesAlternativas">
+            <thead class="thead-light">
+                <tr>
+                    <th>Unidad de Medida</th>
+                    <th>Numerador</th>
+                    <th>Denominador</th>
+                    <th>Precio Unitario</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int index = 0;
+                }
+
+                @foreach (var unidad in Model.UnidadesAlternativas)
+                {
+                    <tr>
+                        <td>
+                            @Html.DropDownList(
+                            $"UnidadesAlternativas[{index}].IdUniMedida",
+                                                new SelectList(unidadesMedidaDisponibles, "Id", "Value", unidad.IdUniMedida),
+                                                "-- Seleccione --",
+                                                new { @class = "form-control" })
+                    </td>
+                    <td>
+                        <input type="number" name="UnidadesAlternativas[@index].Numerador" value="@unidad.Numerador" class="form-control" />
+                    </td>
+                    <td>
+                        <input type="number" name="UnidadesAlternativas[@index].Denominador" value="@unidad.Denominador" class="form-control" />
+                    </td>
+                    <td>
+                        <input type="number" name="UnidadesAlternativas[@index].PrecioUni" value="@unidad.PrecioUni" class="form-control" />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm btn-remove-row">Quitar</button>
+                    </td>
+                </tr>
+                                index++;
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Tarjetas para pantallas pequeñas -->
+    <div class="d-block d-md-none">
+        @{
+            int mobileIndex = 0;
+        }
+
+        @foreach (var unidad in Model.UnidadesAlternativas)
+        {
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Unidad de Medida</label>
+                        @Html.DropDownList(
+                        $"UnidadesAlternativas[{mobileIndex}].IdUniMedida",
+                                        new SelectList(unidadesMedidaDisponibles, "Id", "Value", unidad.IdUniMedida),
+                                        "-- Seleccione --",
+                                        new { @class = "form-control" })
+                </div>
+
+                <div class="form-group">
+                    <label>Numerador</label>
+                    <input type="number" name="UnidadesAlternativas[@mobileIndex].Numerador" value="@unidad.Numerador" class="form-control" />
+                </div>
+
+                <div class="form-group">
+                    <label>Denominador</label>
+                    <input type="number" name="UnidadesAlternativas[@mobileIndex].Denominador" value="@unidad.Denominador" class="form-control" />
+                </div>
+
+                <div class="form-group">
+                    <label>Precio Unitario</label>
+                    <input type="number" name="UnidadesAlternativas[@mobileIndex].PrecioUni" value="@unidad.PrecioUni" class="form-control" />
+                </div>
+
+                <div class="text-right">
+                    <button type="button" class="btn btn-danger btn-sm btn-remove-row">Quitar</button>
+                </div>
+            </div>
+        </div>
+                mobileIndex++;
+        }
+    </div>
+
+    <button type="button" class="btn btn-primary btn-sm mt-2" id="btnAddUnidadAlternativa" disabled="@disabled">
+        + Agregar Unidad Alternativa
+    </button>
+</div>

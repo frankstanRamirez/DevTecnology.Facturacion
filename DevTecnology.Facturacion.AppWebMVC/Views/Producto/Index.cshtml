@@ -1,0 +1,946 @@
+﻿@model IEnumerable<ProductoMantDTO>
+@{
+    ViewData["Title"] = "Buscar Producto";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<style>
+    /* Base mobile-first */
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #6c757d;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --light-bg: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    /* Layout principal */
+    .producto-index-container {
+        min-height: 100vh;
+        background-color: #f5f7fb;
+        padding: 0;
+    }
+
+    /* Header sticky */
+    .producto-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        padding: 1rem;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        margin-bottom: 1rem;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .header-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .header-title i {
+            color: var(--primary-color);
+        }
+
+    /* Mobile Cards */
+    .mobile-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+    /* Formularios mobile-friendly */
+    .form-group-mobile {
+        margin-bottom: 1rem;
+    }
+
+    .form-label-mobile {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: #495057;
+    }
+
+    .form-control-mobile {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+        background-color: white;
+    }
+
+        .form-control-mobile:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+    /* Botones optimizados para touch */
+    .btn-touch {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        cursor: pointer;
+        text-decoration: none !important;
+    }
+
+    .btn-touch-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+        .btn-touch-primary:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+            color: white;
+        }
+
+    .btn-touch-success {
+        background: var(--success-color);
+        color: white;
+    }
+
+        .btn-touch-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+            color: white;
+        }
+
+    .btn-touch-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+        .btn-touch-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+            color: white;
+        }
+
+    /* Action buttons */
+    .btn-action {
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 36px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-decoration: none !important;
+    }
+
+    .btn-action-success {
+        background: rgba(46, 204, 113, 0.1);
+        color: var(--success-color);
+        border: 1px solid rgba(46, 204, 113, 0.2);
+    }
+
+        .btn-action-success:hover {
+            background: var(--success-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.2);
+        }
+
+    .btn-action-info {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+        border: 1px solid rgba(52, 152, 219, 0.2);
+    }
+
+        .btn-action-info:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+        }
+
+    .btn-action-danger {
+        background: rgba(231, 76, 60, 0.1);
+        color: var(--danger-color);
+        border: 1px solid rgba(231, 76, 60, 0.2);
+    }
+
+        .btn-action-danger:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.2);
+        }
+
+    /* Tablas responsive */
+    .table-responsive-mobile {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius-sm);
+        background: white;
+        box-shadow: var(--shadow);
+    }
+
+    .table-mobile {
+        min-width: 600px;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .table-mobile thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .table-mobile th {
+            font-weight: 600;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-mobile td {
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table-mobile tr:hover td {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .table-mobile tr:last-child td {
+            border-bottom: none;
+        }
+
+    /* Mobile list cards */
+    .mobile-list-card {
+        background: white;
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        transition: all 0.2s;
+    }
+
+        .mobile-list-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: var(--primary-color);
+        }
+
+    .product-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 1rem;
+        flex: 1;
+    }
+
+    .product-code {
+        font-size: 0.75rem;
+        color: var(--secondary-color);
+        background: var(--light-bg);
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        white-space: nowrap;
+        margin-left: 0.5rem;
+    }
+
+    .product-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .product-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6c757d;
+    }
+
+        .product-detail-item i {
+            color: var(--primary-color);
+            width: 16px;
+        }
+
+    .product-price {
+        font-weight: 600;
+        color: var(--success-color);
+        font-size: 1rem;
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* Badge para estados */
+    .badge-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Search form */
+    .search-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    /* No results */
+    .no-results {
+        text-align: center;
+        padding: 2rem;
+        color: #6c757d;
+    }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border-color);
+        }
+
+    /* Price badge */
+    .price-badge {
+        background: rgba(46, 204, 113, 0.1);
+        color: var(--success-color);
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* Estado badges */
+    .estado-activo {
+        background: rgba(46, 204, 113, 0.1);
+        color: var(--success-color);
+    }
+
+    .estado-inactivo {
+        background: rgba(231, 76, 60, 0.1);
+        color: var(--danger-color);
+    }
+
+    /* Media Queries para Tablet */
+    @@media (min-width: 768px) {
+        .producto-index-container {
+            padding: 1.5rem;
+        }
+
+        .producto-header {
+            position: relative;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-card {
+            padding: 1.5rem;
+        }
+
+        .search-form-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .product-details {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    /* Media Queries para Desktop */
+    @@media (min-width: 1024px) {
+        .producto-index-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .search-form-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    /* Utilidades */
+    .d-flex {
+        display: flex;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .align-center {
+        align-items: center;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .gap-1 {
+        gap: 0.5rem;
+    }
+
+    .gap-2 {
+        gap: 1rem;
+    }
+
+    .mb-1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-2 {
+        margin-bottom: 1rem;
+    }
+
+    .mt-2 {
+        margin-top: 1rem;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    /* Alerts mejorados */
+    .alert-mobile {
+        padding: 1rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+    }
+
+    /* Animations */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.3s ease;
+    }
+</style>
+
+@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+{
+    <script>alert("@ViewBag.ErrorMessage");</script>
+}
+
+<div class="producto-index-container">
+    <!-- Header con título -->
+    <div class="producto-header">
+        <div class="header-content">
+            <h5 class="header-title">
+                <i class="fas fa-box-open"></i>
+                Buscar Productos
+            </h5>
+            @Html.ActionLinkIfPermiso(
+            "➕ Nuevo Producto",
+                        "Mant",
+                        new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO },
+                        new { @class = "btn-touch btn-touch-success" },
+                        "CREAR_PRODUCTOS"
+                        )
+        </div>
+    </div>
+
+    <!-- Card de búsqueda -->
+    <div class="mobile-card animate-fade-in">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-search"></i>
+                Buscar Productos
+            </h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="search-form-grid">
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-barcode"></i> Código
+                    </label>
+                    <input type="text" name="Codigo_like" class="form-control-mobile"
+                           placeholder="Ingrese código" value="@Context.Request.Query["Codigo_like"]" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-align-left"></i> Descripción
+                    </label>
+                    <input type="text" name="Descripcion_like" class="form-control-mobile"
+                           placeholder="Ingrese descripción" value="@Context.Request.Query["Descripcion_like"]" />
+                </div>
+
+                <div class="form-group-mobile">
+                    <label class="form-label-mobile">
+                        <i class="fas fa-toggle-on"></i> Estado
+                    </label>
+                    @Html.DropDownList("Estado_Like", (SelectList)ViewBag.Estados, new { @class = "form-control-mobile" })
+                </div>
+
+                <div class="form-group-mobile d-flex align-center">
+                    <button type="submit" class="btn-touch btn-touch-primary w-100">
+                        <i class="fas fa-search me-1"></i>
+                        Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Card de resultados -->
+    <div class="mobile-card animate-fade-in">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-list"></i>
+                Lista de Productos
+                <span class="badge-status" style="background: var(--light-bg); color: var(--secondary-color);">
+                    @Model.Count() registros
+                </span>
+            </h3>
+        </div>
+        <div class="card-body">
+            <!-- Vista de escritorio (tabla) -->
+            <div class="d-none d-md-block">
+                <div class="table-responsive-mobile">
+                    <table id="tbProductos" class="table-mobile">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-barcode me-1"></i>Código</th>
+                                <th><i class="fas fa-align-left me-1"></i>Descripción</th>
+                                <th><i class="fas fa-tag me-1"></i>Precio</th>
+                                <th><i class="fas fa-toggle-on me-1"></i>Estado</th>
+                                <th class="text-center"><i class="fas fa-cogs me-1"></i>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr data-product-id="@item.Id">
+                                    <td>
+                                        <span class="badge-status" style="background: rgba(67, 97, 238, 0.1); color: var(--primary-color);">
+                                            @item.Codigo
+                                        </span>
+                                    </td>
+                                    <td class="fw-medium">@item.Descripcion</td>
+                                    <td>
+                                        <span class="price-badge">
+                                            <i class="fas fa-dollar-sign"></i>
+                                            @item.PrecioUni.ToString("C")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status @(item.Estado == 1 ? "estado-activo" : "estado-inactivo")">
+                                            @if (item.Estado == 1)
+                                            {
+                                                <i class="fas fa-check-circle me-1"></i>
+                                                
+                                                                                                                }
+                                            else
+                                            {
+                                                <i class="fas fa-times-circle me-1"></i>
+                                            }
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-1 justify-content-center">
+                                            @if (User.HasClaim("Permiso", "EDITAR_PRODUCTOS"))
+                                            {
+                                                <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR })"
+                                                   class="btn-action btn-action-success" title="Modificar">
+                                                    <i class="fas fa-pencil-alt"></i>
+                                                    <span class="d-none d-lg-inline">Editar</span>
+                                                </a>
+                                            }
+                                            @if (User.HasClaim("Permiso", "VER_PRODUCTOS"))
+                                            {
+                                                <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER })"
+                                                   class="btn-action btn-action-info" title="Ver">
+                                                    <i class="fas fa-eye"></i>
+                                                    <span class="d-none d-lg-inline">Ver</span>
+                                                </a>
+                                            }
+                                            @if (User.HasClaim("Permiso", "ELIMINAR_PRODUCTOS"))
+                                            {
+                                                <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR })"
+                                                   class="btn-action btn-action-danger" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                    <span class="d-none d-lg-inline">Eliminar</span>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <div class="no-results">
+                                            <i class="fas fa-box-open"></i>
+                                            <p class="mb-0">No se encontraron productos</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Vista móvil (tarjetas) -->
+            <div class="d-block d-md-none">
+                @if (Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="mobile-list-card" data-product-id="@item.Id">
+                            <div class="product-info-row">
+                                <div class="product-name">
+                                    <i class="fas fa-box me-1"></i>
+                                    @item.Descripcion
+                                </div>
+                                <div class="product-code">
+                                    #@item.Codigo
+                                </div>
+                            </div>
+
+                            <div class="product-details">
+                                <div class="product-detail-item">
+                                    <i class="fas fa-tag"></i>
+                                    <span class="product-price">@item.PrecioUni.ToString("C")</span>
+                                </div>
+                                <div class="product-detail-item">
+                                    <i class="fas fa-toggle-on"></i>
+                                    <span>
+                                        @if (item.Estado == 1)
+                                        {
+                                            <span class="estado-activo" style="padding: 0.1rem 0.5rem; border-radius: 10px;">
+                                                Activo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="estado-inactivo" style="padding: 0.1rem 0.5rem; border-radius: 10px;">
+                                                Inactivo
+                                            </span>
+                                        }
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="product-actions">
+                                @if (User.HasClaim("Permiso", "EDITAR_PRODUCTOS"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.MODIFICAR })"
+                                       class="btn-action btn-action-success" title="Modificar">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </a>
+                                }
+                                @if (User.HasClaim("Permiso", "VER_PRODUCTOS"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.VER })"
+                                       class="btn-action btn-action-info" title="Ver">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                }
+                                @if (User.HasClaim("Permiso", "ELIMINAR_PRODUCTOS"))
+                                {
+                                    <a href="@Url.Action("Mant", new { Id = item.Id, Accion = (int)ActionsUI_Enums.ELIMINAR })"
+                                       class="btn-action btn-action-danger" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="no-results">
+                        <i class="fas fa-box-open"></i>
+                        <p class="mb-0">No se encontraron productos</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Inicializar DataTable con todas las configuraciones responsive
+            var table = $('#tbProductos').DataTable({
+                paging: true,
+                pageLength: 10,
+                searching: false,
+                ordering: true,
+                lengthChange: true,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Todos"]],
+                language: {
+                    url: '/es-ES.json',
+                    lengthMenu: "Mostrar _MENU_ registros",
+                    zeroRecords: "No se encontraron productos",
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ productos",
+                    infoEmpty: "Mostrando 0 a 0 de 0 productos",
+                    infoFiltered: "(filtrado de _MAX_ productos totales)",
+                    paginate: {
+                        first: "Primero",
+                        last: "Último",
+                        next: "Siguiente",
+                        previous: "Anterior"
+                    }
+                },
+                responsive: true,
+                columnDefs: [
+                    {
+                        orderable: true,
+                        targets: [0, 1, 2, 3]
+                    },
+                    {
+                        orderable: false,
+                        targets: [4]
+                    },
+                    {
+                        responsivePriority: 1,
+                        targets: [0, 1] // Código y descripción son más importantes
+                    },
+                    {
+                        responsivePriority: 2,
+                        targets: [2, 3] // Precio y estado son secundarios
+                    },
+                    {
+                        responsivePriority: 3,
+                        targets: [4] // Acciones se ocultan primero
+                    }
+                ],
+                initComplete: function() {
+                    $('.dataTables_wrapper').addClass('animate-fade-in');
+
+                    // Personalizar controles de DataTable
+                    $('.dataTables_length select').addClass('form-control-mobile').css({
+                        'width': 'auto',
+                        'display': 'inline-block'
+                    });
+
+                    $('.dataTables_paginate .paginate_button').addClass('btn-action');
+                }
+            });
+
+            // Aplicar estilos responsive adicionales
+            function applyResponsiveStyles() {
+                if ($(window).width() < 768) {
+                    // En móvil, ajustar controles de DataTable
+                    $('.dataTables_length, .dataTables_info, .dataTables_paginate').addClass('mb-2');
+                } else {
+                    $('.dataTables_length, .dataTables_info, .dataTables_paginate').removeClass('mb-2');
+                }
+            }
+
+            // Aplicar estilos al cargar y al cambiar tamaño
+            applyResponsiveStyles();
+            $(window).resize(applyResponsiveStyles);
+
+            // Manejar clic en filas para seleccionar producto
+            $('#tbProductos tbody, .mobile-list-card').on('click', function (e) {
+                // Evitar que se active si se hace clic en un botón o enlace
+                if ($(e.target).closest('a, button, input, select, textarea').length > 0) {
+                    return;
+                }
+
+                const element = $(this);
+                let id = element.data('product-id');
+
+                if (!id && element.is('tr')) {
+                    id = element.data('product-id');
+                }
+
+                if (id) {
+                    // Obtener información del producto
+                    let nombre = "";
+                    let codigo = "";
+
+                    if (element.is('tr')) {
+                        const codigoCell = element.find('td:nth-child(1)');
+                        const descripcionCell = element.find('td:nth-child(2)');
+                        if (codigoCell.length && descripcionCell.length) {
+                            codigo = codigoCell.find('.badge-status').text().trim();
+                            nombre = descripcionCell.text().trim();
+                        }
+                    } else if (element.is('.mobile-list-card')) {
+                        nombre = element.find('.product-name').text().trim().replace('📦 ', '');
+                        codigo = element.find('.product-code').text().trim().replace('#', '');
+                    }
+
+                    // Solo enviar mensaje si tenemos un ID válido
+                    if (id > 0 && nombre) {
+                        if (window.parent && window.parent !== window) {
+                            window.parent.postMessage({
+                                type: "productoSeleccionado",
+                                id: id,
+                                nombre: nombre,
+                                codigo: codigo
+                            }, "*");
+                        }
+                    } else {
+                        console.warn("No se pudo obtener el ID o información del producto");
+                    }
+                }
+            });
+
+            // Resaltar elementos al pasar el mouse
+            $('#tbProductos tbody tr, .mobile-list-card').hover(
+                function () {
+                    if (!$(this).is('.mobile-list-card')) {
+                        $(this).css('cursor', 'pointer');
+                    }
+                    $(this).addClass('hover-active');
+                },
+                function () {
+                    $(this).removeClass('hover-active');
+                }
+            );
+
+            // Añadir estilo CSS para hover
+            $('<style>').text(`
+                #tbProductos tbody tr.hover-active td {
+                    background-color: rgba(67, 97, 238, 0.1) !important;
+                }
+                .mobile-list-card.hover-active {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    border-color: var(--primary-color);
+                }
+                .dataTables_wrapper {
+                    margin-top: 1rem;
+                }
+                .dataTables_length,
+                .dataTables_filter,
+                .dataTables_info,
+                .dataTables_paginate {
+                    margin-bottom: 0.5rem;
+                }
+                .dataTables_paginate .paginate_button {
+                    margin: 0 0.1rem;
+                    padding: 0.25rem 0.5rem;
+                    border-radius: var(--radius-sm);
+                    background: var(--light-bg);
+                    color: var(--secondary-color);
+                    border: 1px solid var(--border-color);
+                }
+                .dataTables_paginate .paginate_button.current {
+                    background: var(--primary-color);
+                    color: white;
+                    border-color: var(--primary-color);
+                }
+                .dataTables_paginate .paginate_button:hover {
+                    background: var(--primary-color);
+                    color: white;
+                    border-color: var(--primary-color);
+                }
+                @@media (max-width: 768px) {
+                    .dataTables_length,
+                    .dataTables_filter {
+                        text-align: left !important;
+                    }
+                    .dataTables_paginate {
+                        text-align: center !important;
+                    }
+                }
+            `).appendTo('head');
+        });
+    </script>
+}

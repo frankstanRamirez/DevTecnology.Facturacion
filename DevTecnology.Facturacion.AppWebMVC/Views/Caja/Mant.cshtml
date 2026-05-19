@@ -1,0 +1,86 @@
+﻿@model CajaMantDTO
+@{
+    ViewData["Title"] = "Formulario Caja";
+    ActionsUI action = ViewBag.ActionsUI as ActionsUI;
+    Layout = "_Layout";
+}
+
+<div class="card shadow mb-4 animate__animated animate__fadeIn">
+    <div class="card-header bg-gradient-primary text-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold">@action.ObtenerTitulo("Caja")</h6>
+    </div>
+    <div class="card-body">
+        <div class="col-md-12">
+            <form asp-action="@action.ObtenerAccion()" onsubmit="return validForm()">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="IdSucursal" class="control-label"></label>
+                            <input class="form-control fw-bold" value="@Model.Sucursal.Nombre" data-disabledui_ver readonly data-disabledui_eliminar />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="Descripcion" class="control-label"></label>
+                            <input asp-for="Descripcion" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                            <span asp-validation-for="Descripcion" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="Ubicacion" class="control-label"></label>
+                            <input asp-for="Ubicacion" class="form-control" data-disabledui_eliminar data-disabledui_ver />
+                            <span asp-validation-for="Ubicacion" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="Activa" class="control-label"></label>
+                            <select asp-for="Activa" class="form-control" data-disabledui_eliminar data-disabledui_ver>
+                                <option value="">-- Seleccione un Estado --</option>
+                                <option value="true">Activo</option>
+                                <option value="false">Inactivo</option>
+                            </select>
+                            <span asp-validation-for="Activa" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                </div>
+                <br />
+                <div class="form-group text-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> @action.ObtenerNombreBoton()
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Cancelar
+                    </a>
+                </div>
+
+                <span class="text-danger">@ViewBag.Error</span>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        ActionsUI.init('@action.ObtenerAccionJs()');
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    @if (action.SiTraerDatos())
+    {
+        <script>
+            $(function () {
+                $("form input[name]").trigger("blur");
+            });
+        </script>
+    }
+}

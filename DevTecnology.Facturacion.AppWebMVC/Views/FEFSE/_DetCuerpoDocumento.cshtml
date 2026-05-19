@@ -1,0 +1,139 @@
+﻿@model DevTecnology.Facturacion.AppWebMVC.Models.FacturacionElectronica.FEFSE.Documento
+@{
+    Layout = null;
+    var getName = (int index, string name) =>
+    {
+        var str = string.Format("cuerpoDocumento[{0}].{1}", index, name);
+        return str;
+    };
+}
+<div class="table-responsive">
+    <table id="tb_CuerpoDocumento" class="table table-bordered table-striped align-middle mb-0">
+        <thead >
+            <tr class="table-secondary">
+                <th>N°</th>
+                <th>Cantidad</th>
+                <th>Unidad</th>
+                <th>Descripción</th>
+                <th>Precio</th>
+                <th>Descuento</th>
+                <th>Ventas</th>
+                <th>A</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model?.CuerpoDocumento != null)
+            {
+                int i = -1;
+                foreach (var item in Model.CuerpoDocumento)
+                {
+                    i++;
+                    <tr>
+                        <td class="d-none">
+                            <input type="hidden" value="@item.Codigo" name="@getName(i, "Codigo")" />
+                            <input type="hidden" value="@item.TipoItem" name="@getName(i, "TipoItem")" />
+                        </td>
+                        <td>
+                            @item.NumItem
+                            <input type="hidden" value="@item.NumItem" name="@getName(i, "NumItem")" />
+                        </td>
+                        <td>
+                            @item.Cantidad
+                            <input type="hidden" value="@item.Cantidad" name="@getName(i, "Cantidad")" />
+                        </td>
+                        <td>
+                            @item.UnidadMedida
+                            <input type="hidden" value="@item.UnidadMedida" name="@getName(i, "UnidadMedida")" />
+                            <input type="hidden" value="@item.UniMedida" name="@getName(i, "UniMedida")" />
+                        </td>
+                        <td>
+                            @item.Descripcion
+                            <input type="hidden" value="@item.Descripcion" name="@getName(i, "Descripcion")" />
+                        </td>
+                        <td>
+                            @item.PrecioUni
+                            <input type="hidden" value="@item.PrecioUni" name="@getName(i, "PrecioUni")" />
+                        </td>
+                        <td>
+                            @item.MontoDescu
+                            <input type="hidden" value="@item.MontoDescu" name="@getName(i, "MontoDescu")" />
+                        </td>
+                        <td>
+                            @item.Compra
+                            <input type="hidden" value="@item.Compra" name="@getName(i, "Compra")" />
+                        </td>
+                        <td class="text-center">
+                            <button data-btnkey="@item.NumItem" onclick="quitarDetalle(this)" class="btn btn-danger btn-sm" type="button" title="Quitar">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot >
+            <tr>
+                <td colspan="6" class="text-end">Sumatoria de ventas:</td>
+                <td>
+                    @Model?.Resumen?.TotalCompra
+                    <input type="hidden" value="@Model?.Resumen?.TotalCompra" name="resumen.TotalCompra" />
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <td colspan="6" class="text-end">Monto global Desc., Rebajas y otros a ventas:</td>
+                <td>
+                    @Model?.Resumen?.Descu
+                    <input type="hidden" value="@Model?.Resumen?.Descu" name="resumen.Descu" />
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <td colspan="6" class="text-end">Sub-Total:</td>
+                <td>
+                    @Model?.Resumen?.SubTotal
+                    <input type="hidden" value="@Model?.Resumen?.SubTotal" name="resumen.SubTotal" />
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <td colspan="6" class="text-end">IVA Retenido:</td>
+                <td>
+                    @Model?.Resumen?.IvaRete1
+                    <input type="hidden" value="@Model?.Resumen?.IvaRete1" name="resumen.IvaRete1" />
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <td colspan="6" class="text-end">Retención Renta:</td>
+                <td>
+                    @Model?.Resumen?.ReteRenta
+                    <input type="hidden" value="@Model?.Resumen?.ReteRenta" name="resumen.ReteRenta" />
+                </td>
+                <td class="text-center">
+                    @if (Model?.Resumen?.IsRenta == 1)
+                    {
+                        <button onclick="noIncluirRenta()" class="btn btn-danger btn-sm" type="button" title="No aplicar renta">X</button>
+                    }
+                    <input type="hidden" value="@Model?.Resumen?.IsRenta" name="resumen.IsRenta" />
+                </td>
+            </tr>
+            <tr>
+                <td colspan="6" class="text-end">Total a Pagar:</td>
+                <td>
+                    @Model?.Resumen?.TotalPagar
+                    <input type="hidden" value="@Model?.Resumen?.TotalPagar" name="resumen.TotalPagar" />
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <td colspan="6" class="text-end">Valor en Letras:</td>
+                <td>
+                    @Model?.Resumen?.TotalLetras
+                    <input type="hidden" value="@Model?.Resumen?.TotalLetras" name="resumen.TotalLetras" />
+                </td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

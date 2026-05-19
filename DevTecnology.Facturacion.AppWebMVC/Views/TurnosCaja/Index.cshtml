@@ -1,0 +1,320 @@
+﻿@model IEnumerable<TurnoCajaMantDTO>
+@using static DevTecnology.Facturacion.BL.DTOs.CajaDTOs.TurnoCajaMantDTO
+@{
+    ViewData["Title"] = "Turnos de Caja";
+    Layout = "_Layout";
+}
+<!-- Filtro / Acciones -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 text-primary"><i class="fas fa-cash-register"></i> Turnos de Caja</h5>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+
+            <button class="btn btn-outline-primary btn-sm"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target="#filtrosCollapse"
+                    aria-expanded="false"
+                    aria-controls="filtrosCollapse">
+                <i class="fas fa-search"></i> Filtros Avanzados
+            </button>
+
+            @Html.ActionLinkIfPermiso(
+                  "Abrir Turno",
+                  "Mant",
+                  new { Id = 0, accion = (int)ActionsUI_Enums.ABRIR_TURNO },
+                  new { @class = "btn btn-sm btn-primary" },
+                  "CREAR_TURNO"
+                  )
+        </div>
+    </div>
+    <div class="card-body collapse" id="filtrosCollapse">
+        <div class="row">
+            <div class="col-md-12">
+                <form id="formAntiForgery" style="display: none;">
+                    @Html.AntiForgeryToken()
+                </form>
+                <form asp-action="Index" method="get">
+                    <div class="row g-3">
+                        <!-- Fechas Apertura -->
+                        <div class="col-12 col-md-6">
+                            <h6 class="text-secondary mt-3">Fechas de Apertura</h6>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="control-label">Desde</label>
+                                    <input type="date" class="form-control" name="Fecha_AperturaDesde_Like" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="control-label">Hasta</label>
+                                    <input type="date" class="form-control" name="Fecha_AperturaHasta_Like" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fechas Cierre -->
+                        <div class="col-12 col-md-6">
+                            <h6 class="text-secondary mt-3">Fechas de Cierre</h6>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="control-label">Desde</label>
+                                    <input type="date" class="form-control" name="FechaCierreDesde" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="control-label">Hasta</label>
+                                    <input type="date" class="form-control" name="FechaCierreHasta" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Usuario -->
+                        <div class="col-12 col-md-4">
+                            <label class="control-label">Encargado</label>
+                            <select class="form-control" id="IdUsuario" name="Usuario_Like" style="width: 100%;">
+                                @foreach (var usuario in ViewBag.Usuarios as SelectList)
+                                {
+                                    <option value="">-- Todos --</option>
+                                    <option value="@usuario.Value">@usuario.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Estado -->
+                        <div class="col-12 col-md-4">
+                            <label class="control-label">Estado</label>
+                            <select class="form-control" name="Estado_Like">
+                                <option value="">-- Todos --</option>
+                                <option value="1">Abierto</option>
+                                <option value="2">Cerrado</option>
+                                <option value="3">Cerrado con Faltante</option>
+                                <option value="4">Cerrado con Sobrante</option>
+                            </select>
+                        </div>
+
+                        <!-- Botón -->
+                        <div class="col-12 col-md-4 d-flex align-items-end mt-2 ms-auto">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                        </div>
+
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Listado de Turnos -->
+<div class="card shadow mb-4">
+    <div class="card-body">
+
+        <!-- Tarjetas en móviles -->
+        <div class="d-md-none">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="col-12">
+                    <h5>No se encontraron resultados</h5>
+                </div>
+            }
+            else
+            {
+                @foreach (var turno in Model)
+                {
+                    <div class="card mb-3 border-left-primary shadow-sm">
+                        <div class="card-body">
+                            <p><strong>Caja:</strong> @turno.Caja?.Descripcion</p>
+                            <p><strong>Encargado de Turno:</strong> @turno.Usuario?.Nombre @turno.Usuario?.Apellido</p>
+                            <p><strong>Fecha de Apertura:</strong> @turno.FechaApertura.ToString("dd/MM/yyyy HH:mm")</p>
+                            <p><strong>Fecha de Cierre:</strong>@Html.Raw(turno.FechaCierre?.ToString("dd/MM/yyyy HH:mm")
+                                       ?? "<span class='text-muted'> Aún no cerrado</span>")
+                            </p>
+                    <p><strong>fondo Inicial de Caja:</strong> @turno.MontoApertura.ToString("C")</p>
+                    <p><strong>Estado:</strong> @(turno.Estado)</p>
+                    <div class="mt-2">
+                        @Html.ActionLinkIfPermiso("Ver", "MantDetalle", new { Id = turno.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "btn btn-info btn-sm mr-1" }, "VER_TURNO")
+                        @if (turno.Estado == ENUMEstado.ABIERTO)
+                                {
+                                    @Html.ActionLinkIfPermiso("Cerrar", "Mant", new { Id = turno.Id, accion = (int)ActionsUI_Enums.CERRAR_TURNO }, new { @class = "btn btn-sm btn-danger" }, "CERRAR_TURNO")
+                                    <button class="btn btn-sm btn-warning btn-arqueo" data-turno="@turno.Id" title="Arqueo Parcial">
+                                        <i class="fas fa-cash-register"></i>
+                                    </button>
+                                }
+                                else
+                                {
+
+                                    <button class="btn btn-sm btn-outline-secondary" title="Turno Cerrado" disabled>
+                                        <i class="fas fa-lock"></i> Cerrado
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                }
+            }
+        </div>
+
+        <!-- Tabla en escritorio -->
+        <div class="table-responsive d-none d-md-block">
+            <table class="table table-bordered table-striped" id="tbTurnos">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Caja</th>
+                        <th>Encargado de Turno</th>
+                        <th>Fecha de Apertura</th>
+                        <th>Fecha de Cierre</th>
+                        <th>Fondo Inicial de Caja</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var turno in Model)
+                    {
+                        <tr class="text-center align-middle">
+                            <td><strong>@turno.Caja?.Descripcion</strong><br /><small>@turno.Caja?.Sucursal?.Nombre</small></td>
+                            <td>@turno.Usuario?.Nombre @turno.Usuario?.Apellido<br /></td>
+                            <td>@turno.FechaApertura.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @Html.Raw(turno.FechaCierre != null
+                                    ? turno.FechaCierre.Value.ToString("dd/MM/yyyy HH:mm")
+                                    : "<span class='text-muted'>Aún no cerrado</span>")
+                            </td>
+                            <td class="text-end">@turno.MontoApertura.ToString("C")</td>
+                            <td class="text-end">@((turno.Estado))</td>
+                            <td>
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-cog"></i>
+                                    </button>
+                                    <div class="dropdown-menu">
+                                    @Html.ActionLinkIfPermiso("Ver Detalle", "MantDetalle", new { Id = turno.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "dropdown-item" }, "VER_TURNO")
+                                        <div class="dropdown-divider"></div>
+                                        @if (turno.Estado == ENUMEstado.ABIERTO)
+                                        {
+                                            @Html.ActionLinkIfPermiso("Cerrar Turno", "Mant", new { Id = turno.Id, accion = (int)ActionsUI_Enums.CERRAR_TURNO }, new { @class = "dropdown-item" }, "CERRAR_TURNO")
+                                            <button class="dropdown-item btn-arqueo" href="javascript:void(0);" data-turno="@turno.Id" title="Arqueo Parcial">
+                                                    Arqueo Parcial
+                                            </button>
+                                        }
+                                        @if (turno.Estado == ENUMEstado.CERRADO)
+                                        {
+                                            <button class="dropdown-item" title="Turno Cerrardo" disabled>
+                                                <i class="fas fa-lock me-2"></i> Cerrado
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<div class="modal fade" id="modalComprobante" tabindex="-1" aria-labelledby="comprobanteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="comprobanteLabel">Comprobante</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <iframe id="iframeComprobante" src="" style="width:100%;height:calc(100vh - 200px);border:none;"></iframe>
+            </div>
+            <div class="modal-footer">
+                <a id="btnDescargarPdf" href="#" target="_blank" class="btn btn-success">
+                    <i class="fas fa-download"></i> Descargar PDF
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#IdUsuario').select2({
+                placeholder: "Escriba el nombre del usuario",
+                allowClear: true
+            });
+
+        $('#tbTurnos').DataTable({
+            paging: true,
+            searching: true,
+            ordering: false,
+            lengthChange: false,
+            language:{
+                search: "Buscar:",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                infoEmpty: "No hay registros disponibles",
+                lengthMenu: "Mostrar _MENU_ registros",
+                infoFiltered: "(filtrado de _MAX_ registros totales)",
+                zeroRecords: "No se encontraron resultados",
+                paginate: {
+                    next: "Siguiente",
+                    previous: "Anterior"
+                }
+            }
+        });
+
+        $(document).on('click', '.btn-arqueo', async function () {
+            var turnoId = $(this).data('turno');
+                if (!turnoId || turnoId <= 0) {
+                    ActionsUI.alertError("El ID del turno no es válido.");
+                    return;
+                }
+                const result = await Swal.fire({
+                    title: '¿Está seguro?',
+                    text: "Se generará un arqueo parcial automáticamente.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, generar',
+                    cancelButtonText: 'Cancelar'
+                });
+
+            if (!result.isConfirmed){
+                return;
+            }
+
+           $.ajax({
+                url: '@Url.Action("RegistrarArqueoParcial", "TurnosCaja")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    IdTurno: turnoId
+                }),
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                    success: function (response) {
+                        if (response.success) {
+                            if (response.urlComprobante) {
+                                $('#iframeComprobante').attr('src', response.urlComprobante);
+                                $('#btnDescargarPdf').attr('href', response.urlComprobante);
+                            var modal = new bootstrap.Modal(document.getElementById('modalComprobante'));
+                                modal.show();
+                            } else {
+                                ActionsUI.alertSuccess("Arqueo parcial registrado correctamente.");
+                                location.reload();
+                            }
+                        } else {
+                            ActionsUI.alertError(response.message || "Error al registrar arqueo");
+                        }
+                    },
+                    error: function (xhr) {
+                        var msg = xhr.responseText || "Error en el servidor";
+                        ActionsUI.alertError(msg);
+                    }
+                });
+            });
+        });
+    </script>
+}

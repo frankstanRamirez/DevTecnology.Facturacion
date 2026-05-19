@@ -1,0 +1,200 @@
+﻿﻿@using DevTecnology.Facturacion.BL.DTOs.CompraDTOs
+@model IEnumerable<DevTecnology.Facturacion.BL.DTOs.CompraDTOs.CompraMantDTO>
+
+@{
+    ViewData["Title"] = "Buscar Compra";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white">
+        <h5 class="m-0 text-primary"><i class="fas fa-search"></i> Buscar Compra</h5>
+        @Html.ActionLinkIfPermiso(
+        "➕ Nueva compra",
+                "Mant",
+                new { Id = 0, accion = (int)ActionsUI_Enums.NUEVO },
+                new { @class = "btn btn-sm btn-primary" },
+                "CREAR_COMPRAS"
+                )
+    </div>
+    <div class="card-body">
+        <form asp-action="Index" method="get">
+            <div class="row">
+                <input type="hidden" name="Estado_Like" value="1" />
+                <div class="form-group col-12 col-md-3">
+                    <label for="Correlativo_Like">Correlativo</label>
+                    <input id="Correlativo_Like" type="text" name="Correlativo_Like" class="form-control" />
+                </div>
+                <div class="form-group col-12 col-md-3">
+                    <label for="selectproveedor">Proveedor</label>
+                    <select id="selectproveedor" name="IdProveedor" class="form-control">
+                        <option value="">-- Seleccione un Proveedor --</option>
+                        @foreach (var proveedor in ViewBag.Proveedores as List<ProveedorMantDTO>)
+                        {
+                            <option value="@proveedor.Id">@proveedor.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group col-12 col-md-2">
+                    <label for="selectEstado">Estado</label>
+                    <select id="selectEstado" name="Estado" class="form-control">
+                        <option value="">-- Seleccione un Estado --</option>
+                        <option value="1" selected>Activa</option>
+                        <option value="0">Anulada</option>
+                    </select>
+                </div>
+                <div class="form-group col-12 col-md-2">
+                    <label for="FechaDesde">Desde</label>
+                    <input id="FechaDesde" type="date" name="FechaDesde" class="form-control" />
+                </div>
+                <div class="form-group col-12 col-md-2">
+                    <label for="FechaHasta">Hasta</label>
+                    <input id="FechaHasta" type="date" name="FechaHasta" class="form-control" />
+                </div>
+            </div>
+            <div class="text-right mt-2">
+                <button type="submit" class="btn btn-success btn-sm">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Resultados -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 bg-white">
+        <h5 class="m-0 text-primary"><i class="fas fa-list"></i> Lista de Compras</h5>
+    </div>
+    <div class="card-body">
+
+        <!-- Filtramos solo compras activas -->
+        @{
+            var comprasActivas = Model?.Where(c => c.Estado == 1).ToList() ?? new List<CompraMantDTO>();
+        }
+
+        <!-- Tarjetas para móviles -->
+        <div class="d-md-none">
+            @foreach (var compra in comprasActivas)
+            {
+                <div class="card mb-3 border-left-primary">
+                    <div class="card-body">
+                        <h6><strong>Correlativo:</strong> @compra.Correlativo</h6>
+                        <p><strong>Fecha:</strong> @compra.FechaCompra.ToString("yyyy-MM-dd")</p>
+                        <p><strong>Proveedor:</strong> @compra.Proveedor?.Nombre</p>
+                        <p><strong>Total:</strong> @compra.MontoTotalOperacion.ToString("C")</p>
+                        <p>
+                            <strong>Tipo Documento:</strong>
+                            @(compra.TipoDocumentoDTE == 1 ? "Consumidor Final" :
+                                                    compra.TipoDocumentoDTE == 3 ? "Crédito Fiscal" :
+                                                    compra.TipoDocumentoDTE.ToString())
+                    </p>
+                    <div class="mt-2">
+                        @Html.ActionLinkIfPermiso("Ver", "Mant", new { Id = compra.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "btn btn-info btn-sm mr-1" }, "VER_COMPRAS")
+
+                        @if (User.HasClaim("Permiso", "ANULAR_COMPRA"))
+                            {
+                                <form asp-action="Anular" asp-route-id="@compra.Id" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-warning" title="Anular">
+                                        <i class="fas fa-ban"></i> Anular
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Tabla para escritorio -->
+        <div class="table-responsive d-none d-md-block">
+            <table class="table table-bordered table-striped" id="tbCompras">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Correlativo</th>
+                        <th>Fecha Compra</th>
+                        <th>Proveedor</th>
+                        <th>Tipo Documento</th>
+                        <th>Total</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (comprasActivas.Any())
+                    {
+                        foreach (var compra in comprasActivas)
+                        {
+                            <tr>
+                                <td>@compra.Correlativo</td>
+                                <td>@compra.FechaCompra.ToString("dd/MM/yyyy")</td>
+                                <td>@compra.Proveedor?.Nombre</td>
+                                <td>
+                                    @(compra.TipoDocumentoDTE == 1 ? "Consumidor Final" :
+                                                                compra.TipoDocumentoDTE == 3 ? "Crédito Fiscal" :
+                                                                compra.TipoDocumentoDTE.ToString())
+                        </td>
+                        <td>@compra.MontoTotalOperacion.ToString("C")</td>
+                        <td>
+                            @Html.ActionLinkIfPermiso("Ver", "Mant", new { Id = compra.Id, Accion = (int)ActionsUI_Enums.VER }, new { @class = "btn btn-info btn-sm mr-1" }, "VER_COMPRAS")
+
+                            @if (User.HasClaim("Permiso", "ANULAR_COMPRA"))
+                                    {
+                                        <form asp-action="Anular" asp-route-id="@compra.Id" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-warning" title="Anular">
+                                                <i class="fas fa-ban"></i> Anular
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="6" class="text-center">No se encontraron resultados.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            $('#tbCompras').DataTable({
+                paging: true,
+                searching: false,
+                ordering: true,
+                lengthChange: false
+            });
+
+        @* SweetAlert para mensajes *@
+        @if (TempData["SuccessMessage"] != null)
+        {
+                <text>
+                        Swal.fire({
+                            icon: 'success',
+                            title: '¡Éxito!',
+                            text: '@TempData["SuccessMessage"]',
+                            confirmButtonText: 'Aceptar'
+                        });
+                </text>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+                <text>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: '@TempData["ErrorMessage"]',
+                            confirmButtonText: 'Aceptar'
+                        });
+                </text>
+        }
+                });
+    </script>
+}

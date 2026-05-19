@@ -1,0 +1,160 @@
+﻿@model dynamic
+@using DevTecnology.Facturacion.BL.DTOs.InventarioDTOs
+@{
+    Layout = null;
+    var kardex = Model.Kardex as List<KardexProductoDTO> ?? new List<KardexProductoDTO>();
+    var productoNombre = Model.NombreProducto ?? "Producto Desconocido";
+    var bodegaNombre = Model.Bodega ?? "Todas";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Kardex - @productoNombre</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            margin: 20px;
+            color: #333;
+        }
+
+        h2 {
+            color: #4A5568;
+            border-bottom: 2px solid #A3BFFA;
+            padding-bottom: 5px;
+        }
+
+        .info {
+            margin-bottom: 15px;
+            font-size: 11px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #E2E8F0;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #C3DAFE;
+            font-weight: bold;
+            color: #1E293B;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #E9F1FF;
+        }
+
+        .entrada {
+            background-color: #DCFCE7;
+        }
+
+        .salida {
+            background-color: #FFE4E6;
+        }
+
+        .saldo {
+            background-color: #FFF7DB;
+        }
+
+        td, th {
+            font-size: 12px;
+        }
+
+    </style>
+</head>
+<body>
+    <h2>Kardex del Producto: @productoNombre</h2>
+    <div class="info">
+        <strong>Bodega:</strong> @bodegaNombre <br />
+        <strong>Fecha de Reporte:</strong> @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+    </div>
+
+    @if (kardex.Any())
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Referencia</th>
+
+                    <!-- Columnas Entrada -->
+                    <th>Entrada Cantidad</th>
+                    <th>Entrada Costo Unitario</th>
+                    <th>Entrada Total</th>
+
+                    <!-- Columnas Salida -->
+                    <th>Salida Cantidad</th>
+                    <th>Salida Costo Unitario</th>
+                    <th>Salida Total</th>
+
+                    <!-- Saldo Final -->
+                    <th>Saldo Cantidad</th>
+                    <th>Saldo Costo Unitario</th>
+                    <th>Saldo Total</th>
+
+                    <th>Bodega</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in kardex)
+                {
+                    bool esEntrada = m.TipoMovimiento == "Entrada";
+                    bool esSalida = m.TipoMovimiento == "Salida";
+
+                    <tr>
+                        <td>@m.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@m.Referencia</td>
+
+                        <!-- Entrada -->
+                        <td class="entrada">
+                            @(esEntrada ? m.Cantidad.ToString("N2") : "")
+                        </td>
+                        <td class="entrada">
+                            @(esEntrada ? m.PrecioUnitario.ToString("C2") : "")
+                        </td>
+                        <td class="entrada">
+                            @(esEntrada ? m.Total.ToString("C2") : "")
+                        </td>
+
+                        <!-- Salida -->
+                        <td class="salida">
+                            @(esSalida ? m.Cantidad.ToString("N2") : "")
+                        </td>
+                        <td class="salida">
+                            @(esSalida ? m.PrecioUnitario.ToString("C2") : "")
+                        </td>
+                        <td class="salida">
+                            @(esSalida ? m.Total.ToString("C2") : "")
+                        </td>
+
+                        <!-- Saldo Final -->
+                        <td class="saldo">@m.SaldoCantidad.ToString("N2")</td>
+                        <td class="saldo">
+                            @{
+                                decimal saldoUnitario = m.SaldoCantidad != 0 ? m.SaldoValor / m.SaldoCantidad : 0;
+                            }
+                            @saldoUnitario.ToString("C2")
+                        </td>
+                        <td class="saldo">@m.SaldoValor.ToString("C2")</td>
+
+                        <td>@m.Bodega</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No se encontraron movimientos para este producto en el rango de fechas seleccionado.</p>
+    }
+</body>
+</html>

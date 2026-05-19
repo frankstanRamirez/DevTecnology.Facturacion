@@ -1,0 +1,495 @@
+﻿@{
+string sucursalActual = "Sin asignar";
+    string imagenUrl = "";
+    string logoPath = "~/img/default.png";
+
+    if (User?.Identity?.IsAuthenticated == true)
+    {
+        sucursalActual = User.Claims.FirstOrDefault(c => c.Type == "NombreSucursal")?.Value ?? "Sin asignar";
+        imagenUrl = User.Claims.FirstOrDefault(c => c.Type == "ImagenURL")?.Value ?? "";
+
+        if (!string.IsNullOrEmpty(imagenUrl))
+        {
+            logoPath = "~/" + imagenUrl;
+        }
+    }
+
+    var sucursales = ViewBag.Sucursales as List<SucursalMantDTO>;
+}
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>FACTUSV @DateTime.Now.Year</title>
+    <link rel="icon" type="image/x-icon" href="~/img/ICON.png">
+
+    <!-- Custom fonts for this template-->
+    <link href="~/lib/startbootstrap/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+          rel="stylesheet">
+    
+    <!-- Custom styles for this template-->
+    <link href="~/lib/startbootstrap/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/lib/startbootstrap/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">
+    <link href="~/css/site.css" asp-append-version="true" rel="stylesheet">
+    <script src="~/lib/startbootstrap/vendor/jquery/jquery.min.js"></script>
+    <link href="~/lib/bootstrap-select/bootstrap-select.min.css" rel="stylesheet" />
+    <link href="~/select2.min.css" rel="stylesheet" />
+    <script src="~/select2.min.js"></script>
+    <link rel="manifest" href="@Url.Content("~/manifest.json")">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.0/css/responsive.dataTables.min.css">
+
+    <base href="~/" />
+
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper" style="overflow:auto">
+        <!-- Sidebar -->
+        @if (User.Identity.IsAuthenticated)
+        {
+          <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion toggled" id="accordionSidebar">
+
+           
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+                <li class="nav-item d-flex justify-content-center">
+                    <a class="nav-link" href='@Url.Action("Index", "Home")'>
+                        <img class="img-fluid mx-auto d-block" src="@Url.Content(logoPath)" alt="Logo sucursal" style="max-height: 90px;" title="@sucursalActual" />
+                    </a>
+                </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider">
+
+            <!-- Heading -->
+            <div class="sidebar-heading">
+                Menu
+            </div>
+                
+                
+                @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("OPERARIO") || User.IsInRole("SUPERVISOR"))
+                {
+                    <li class="nav-item">
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseVentas"
+                       aria-expanded="true" aria-controls="collapseTwo">
+                            <i class="fa fa-cog"></i>
+                            <span>Ventas</span>
+                        </a>
+                        <div id="collapseVentas" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+                            <div class="bg-white py-2 collapse-inner rounded">
+                                @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("OPERARIO") || User.IsInRole("SUPERVISOR"))
+                                {
+                                    <a class="collapse-item" href='@Url.Action("Index","Venta")'>Ventas</a>
+                                    <a class="collapse-item" href='@Url.Action("Create","Venta")'>Consumidor Final</a>
+                                    <a class="collapse-item" href='@Url.Action("CCFE","Venta")'>Credito Fiscal</a>
+
+                                    <a class="collapse-item" href='@Url.Action("Index", "Cliente")'>Clientes</a>
+
+                                }
+                               
+                            </div>
+                        </div>
+                    </li>
+                }
+
+                @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("OPERARIO") || User.IsInRole("SUPERVISOR"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseCompras"
+                           aria-expanded="true" aria-controls="collapseTwo">
+                            <i class="fa fa-cog"></i>
+                            <span>Compras</span>
+                        </a>
+                        <div id="collapseCompras" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+                            <div class="bg-white py-2 collapse-inner rounded">
+                                @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("OPERARIO") || User.IsInRole("SUPERVISOR"))
+                                {
+                                    <a class="collapse-item" href='@Url.Action("Index","Proveedor")'>Proveedores</a>
+                                    <a class="collapse-item" href='@Url.Action("Index","Compra")'>Factura Compra</a>
+
+                                }
+
+                            </div>
+                        </div>
+                    </li>
+                }
+
+                @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("OPERARIO") || User.IsInRole("SUPERVISOR"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseInventario"
+                           aria-expanded="true" aria-controls="collapseTwo">
+                            <i class="fa fa-file-invoice"></i>
+                            <span>Inventario</span>
+                        </a>
+                        <div id="collapseInventario" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+                            <div class="bg-white py-2 collapse-inner rounded">
+                                <a class="collapse-item" href='@Url.Action("Index", "Bodega")'>Bodega</a>
+                                <a class="collapse-item" href='@Url.Action("Index","Producto")'>Producto</a>
+                                <a class="collapse-item" href='@Url.Action("Index", "Inventario")'>Ver Inventario</a>
+                            </div>
+                        </div>
+                    </li>
+                }
+                @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("OPERARIO") || User.IsInRole("SUPERVISOR"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFE"
+                           aria-expanded="true" aria-controls="collapseTwo">
+                            <i class="fa fa-file-invoice"></i>
+                            <span>Facturación</span>
+                        </a>
+                        <div id="collapseFE" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+                            <div class="bg-white py-2 collapse-inner rounded">
+                           
+                                    <a class="collapse-item" title="Crear factura de subjecto excluido" href='@Url.Action("Create","FEFSE")'>Crear FEFSE</a>
+                                    <a class="collapse-item" href='@Url.Action("Index","FE")'>Consulta FE</a>
+                                    <a class="collapse-item" href='@Url.Action("Index","SujetoExcluido")'>Sujeto Excluido</a>
+                            </div>
+                        </div>
+                    </li>
+                }
+
+                @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("OPERARIO"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseSeguridad"
+                           aria-expanded="true" aria-controls="collapseTwo">
+                            <i class="fa fa-shield-alt"></i>
+                            <span>Seguridad</span>
+                        </a>
+                        <div id="collapseSeguridad" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+                            <div class="bg-white py-2 collapse-inner rounded">
+                                <a class="collapse-item" href='@Url.Action("Index","Rol")'>Roles</a>
+                                <a class="collapse-item" href='@Url.Action("Index","Usuario")'>Usuarios</a>
+                            </div>
+                        </div>
+                    </li>
+                }
+                @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("OPERARIO"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseReportes"
+                           aria-expanded="true" aria-controls="collapseTwo">
+                            <i class="fa fa-clipboard-list"></i>
+                            <span>Reportes</span>
+                        </a>
+                    </li>
+                }
+                @if (User.IsInRole("SUPERVISOR"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseReportes"
+                           aria-expanded="true" aria-controls="collapseTwo">
+                            <i class="fa fa-clipboard-list"></i>
+                            <span>Reportes</span>
+                        </a>
+                        <div id="collapseReportes" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+                        </div>
+                    </li>
+                }
+                
+             
+            
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler (Sidebar) -->
+            <div class="text-center d-none d-md-inline">
+                    <button class="rounded-circle border-0 collapsed" id="sidebarToggle"></button>
+            </div>
+          </ul>
+        }
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+                <!-- Sidebar Toggle (Topbar) -->
+                <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3 collapsed">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <!-- Topbar Search -->
+                <!-- Topbar Navbar -->
+                <ul class="navbar-nav ml-auto">
+                    <!-- Nav Item - Alerts -->
+                    <li class="nav-item dropdown no-arrow mx-1">
+                        <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-bell fa-fw"></i>
+                            <!-- Counter - Alerts -->
+                            <span class="badge badge-danger badge-counter">1+</span>
+                        </a>
+                        <!-- Dropdown - Alerts -->
+                        <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                             aria-labelledby="alertsDropdown">
+                            <h6 class="dropdown-header">
+                                Notificaciones
+                            </h6>
+                            <a class="dropdown-item d-flex align-items-center" href="#">
+                                <div class="mr-3">
+                                    <div class="icon-circle bg-primary">
+                                        <i class="fas fa-file-alt text-white"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="small text-gray-500">December 12, 2019</div>
+                                    @if (!User.Identity.IsAuthenticated)
+                                    {
+                                        <span class="font-weight-bold">
+                                            BIENVENIDO A FONDI S.A DE C.V
+                                        </span>
+                                        
+                                    }
+                                    else
+                                    {
+                                        <span class="font-weight-bold">
+                                            Bienvenido al sistema @User.Identity.Name
+                                        </span>
+                                    }
+                                </div>
+                            </a>
+                            <a class="dropdown-item text-center small text-gray-500" href="#">Mostrar todas las notificaciones</a>
+                        </div>
+                    </li>
+
+                    <div class="topbar-divider d-none d-sm-block"></div>
+
+                    <!-- Nav Item - User Information -->
+                    <li class="nav-item dropdown no-arrow">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <span class="mr-2 d-none d-lg-inline text-gray-600 small">
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    <span> @User.Identity.Name</span>
+                                }
+                                else
+                                {
+                                    <span> Anonymous</span>
+                                }
+                            </span>
+                            <img class="img-profile rounded-circle"
+                                 src="~/lib/startbootstrap/img/undraw_profile.svg">
+                        </a>
+                        <!-- Dropdown - User Information -->
+                         @if (User.Identity.IsAuthenticated)
+                         {
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                             aria-labelledby="userDropdown">
+                                @*  <a class="dropdown-item" href='@Url.Action("Edit","Usuario")'>
+                            <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                            Perfil
+                            </a>
+                            <a class="dropdown-item" href='@Url.Action("CambiarPassword","Usuario")'>
+                            <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400" ></i>
+                            Cambiar password
+                            </a>*@
+                                <a href="#" class="dropdown-item" id="btnAbrirModalSucursal">
+                                    <i class="fas fa-building fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Cambiar Sucursal (Actual: @sucursalActual)
+                                </a>
+
+                                <a class="dropdown-item" href='@Url.Action("Login","Usuario")' onclick="cerrarSesion()">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Cerrar session
+                                </a>
+                                <a class="dropdown-item" href='@Url.Action("CambiarPassword","Usuario")'>
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Cambiar Password
+                                </a>
+                            </div>
+                        }
+                        
+                    </li>
+
+                </ul>
+            </nav>
+            <div class="modal fade" id="modalCambiarSucursal" tabindex="-1" aria-labelledby="modalCambiarSucursalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form id="formCambiarSucursal">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="modalCambiarSucursalLabel">Cambiar Sucursal</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label for="selectSucursal">Seleccione nueva sucursal</label>
+                                    <select class="form-control" id="selectSucursal" name="IdSucursal" required>
+                                        <option value="">-- Seleccione --</option>
+                                        @if (sucursales != null)
+                                        {
+                                            foreach (var suc in sucursales)
+                                            {
+                                                <li>@suc.Nombre</li>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <p>No hay sucursales disponibles</p>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- End of Topbar -->
+            <!-- Main Content -->
+            <div id="content">
+                @RenderBody()
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span style="line-height: 70px;">Copyright &copy; 3HCPS @DateTime.Now.Year V.2025.06.22.22.16</span>
+                    </div>
+                </div>
+            </footer>
+            <!-- End of Footer -->
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+
+    <!-- Bootstrap core JavaScript-->
+   
+    <script src="~/lib/startbootstrap/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="~/lib/startbootstrap/vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="~/lib/startbootstrap/js/sb-admin-2.min.js"></script>
+    <script src="~/lib/chartjs/chart.min.js"></script>
+
+    <!-- Page level plugins -->
+    <script src="~/lib/startbootstrap/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/lib/startbootstrap/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/sweetalert2/sweetalert.min.js"></script>
+    <!-- SheetJS -->
+    <script src="~/lib/excel/xlsx.min.js"></script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/bootstrap-select/bootstrap-select.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker();
+            $('#btnAbrirModalSucursal').on('click', function (e) {
+                e.preventDefault();
+
+                $.getJSON('@Url.Action("ObtenerSucursalesUsuario", "Usuario")', function (data) {
+                    var select = $('#selectSucursal');
+                    select.empty();
+                    select.append('<option value="">-- Seleccione --</option>');
+                    $.each(data, function (i, sucursal) {
+                        select.append(`<option value="${sucursal.id}">${sucursal.nombre}</option>`);
+                    });
+
+                    $('#modalCambiarSucursal').modal('show');
+                });
+            });
+
+
+            $('#formCambiarSucursal').submit(function (e) {
+                e.preventDefault();
+                var idSucursal = $('#selectSucursal').val();
+                if (!idSucursal) {
+                    alert('Seleccione una sucursal');
+                    return;
+                }
+                $.post('@Url.Action("CambiarSucursal", "Usuario")', { IdSucursal: idSucursal }, function (response) {
+                    if (response.success) {
+                        alert(response.message);
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            });
+        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('@Url.Content("~/service-worker.js?v=2.2")')
+
+                    .then(function (registration) {
+                        console.log('Service Worker registrado con éxito:', registration);
+                    })
+                    .catch(function (error) {
+                        console.error('Error al registrar el Service Worker:', error);
+                    });
+            });
+        }
+
+    </script>
+
+
+
+
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="@Url.Content("~/_framework/blazor.server.js")"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            @if (TempData["Mensaje"] != null)
+            {
+                <text>
+                    ActionsUI.alertSuccess('@TempData["Mensaje"]');
+                </text>
+            }
+            else if (TempData["MensajeError"] != null)
+            {
+                <text>
+                    ActionsUI.alertError('@TempData["MensajeError"]');
+                </text>
+            }
+
+            const deleteForms = document.querySelectorAll('.delete-form');
+            deleteForms.forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const nombre = this.querySelector('button.btn-delete')?.getAttribute('data-nombre') || 'este elemento';
+
+                    ActionsUI.alertConfirmDelete(nombre, () => {
+                        this.submit();
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,130 @@
+﻿@{
+    ViewData["Title"] = "Finalizacion de Invalidación";
+    Layout = "_Layout";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Finalizacion de Invalidación de Documento Tributario Electrónico</h6>
+    </div>
+    <div class="card-body">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-12">
+                    <div class="form-group">
+                        <label class="h5 text-success">
+                            <i class="fas fa-check-circle"></i> La factura fue invalidada con éxito
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-2">
+                    <div class="col">                        
+                        <button class="btn btn-info btn-block mb-2"
+                                onclick="mostrarJsonInvalidacionEnModal(@ViewBag.IdFactura)">
+                            JSON Invalidacion
+                        </button>
+                    </div>
+                    <div class="col">
+                        <button class="btn btn-info btn-block mb-2"
+                                onclick="mostrarJsonApiInvalidacionEnModal(@ViewBag.IdFactura)">
+                            JSON  Respuesta Invalidacion
+                        </button>
+                    </div>
+                    <div class="col">
+                        <a asp-action="Index" asp-controller="FE" class="btn btn-dark btn-block mb-2">
+                            <i class="fas fa-sign-out-alt"></i> Salir
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="jsonModal" tabindex="-1" role="dialog" aria-labelledby="jsonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jsonModalLabel">Detalle del JSON</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="jsonContent" style="white-space: pre-wrap; background-color: #f8f9fa; padding: 15px; border-radius: 5px;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <a id="downloadJson" class="btn btn-primary" download="documento.json">Descargar JSON</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="jsonApiModal" tabindex="-1" role="dialog" aria-labelledby="jsonApiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jsonApiModalLabel">Detalle del JSON Respuesta API</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="jsonApiContent" style="white-space: pre-wrap; background-color: #f8f9fa; padding: 15px; border-radius: 5px;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <a id="downloadJsonApi" class="btn btn-primary" download="respuestaAPI.json">Descargar JSON</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>           
+        function mostrarJsonInvalidacionEnModal(id) {
+            $.ajax({
+                url: '@Url.Action("DescargarJsonInvalidaciones","FE")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    const jsonString = JSON.stringify(data, null, 4);
+                    document.getElementById('jsonContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJson').href = downloadUrl;
+
+                    $('#jsonModal').modal('show');
+                },
+                error: function () {
+                    alert('Hubo un error al obtener el JSON.');
+                }
+            });
+        }
+      
+        function mostrarJsonApiInvalidacionEnModal(id) {
+            $.ajax({
+                url: '@Url.Action("DescargarJsonRespuestaAPIInvalidaciones","FE")',
+                method: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    const jsonString = JSON.stringify(data, null, 4);
+                    document.getElementById('jsonApiContent').textContent = jsonString;
+
+                    const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(jsonBlob);
+                    document.getElementById('downloadJsonApi').href = downloadUrl;
+
+                    $('#jsonApiModal').modal('show');
+                },
+                error: function () {
+                    alert('Hubo un error al obtener el JSON de Respuesta API.');
+                }
+            });
+        }
+    </script>
+}

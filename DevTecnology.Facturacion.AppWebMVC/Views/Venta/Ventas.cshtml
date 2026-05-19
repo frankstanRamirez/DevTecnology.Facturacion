@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Reporte de Inventario";
+}
+
+<h2>Reporte de Inventario Vendido</h2>
+
+<form asp-action="GenerarReporte" method="post" target="_blank">
+    <div class="form-group">
+        <label>Desde:</label>
+        <input type="date" name="desde" class="form-control" required />
+    </div>
+    <div class="form-group">
+        <label>Hasta:</label>
+        <input type="date" name="hasta" class="form-control" required />
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Generar PDF</button>
+</form>

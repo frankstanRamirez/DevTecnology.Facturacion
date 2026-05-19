@@ -1,0 +1,187 @@
+﻿@model DevTecnology.Facturacion.BL.DTOs.FacturacionElectronica.NCDTOs.NotaCreditoDTO
+
+@{
+    ViewBag.Title = "Generar Nota de Crédito";
+}
+
+<div class="container mt-4">
+
+    @using (Html.BeginForm("GenerarNotaCredito", "NotaCredito", FormMethod.Post, new { id = "notaCreditoForm" }))
+    {
+        <input hidden name="IdDocumentoOriginal" value="@Model.IdDocumentoOriginal" />
+        <div class="card shadow-sm p-4">
+
+            <!-- Documento Original -->
+            <h5 class="mb-3">Documento Original</h5>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.CodigoGeneracionOriginal)
+                    @Html.TextBoxFor(m => m.CodigoGeneracionOriginal, new { @class = "form-control", @readonly = "readonly" })
+                </div>
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.NumeroControlOriginal)
+                    @Html.TextBoxFor(m => m.NumeroControlOriginal, new { @class = "form-control", @readonly = "readonly" })
+                </div>
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.FechaEmisionOriginal)
+                    @Html.TextBoxFor(m => m.FechaEmisionOriginal, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly" })
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Items -->
+            <h5 class="mb-3">Items del Documento</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Descripción</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unitario</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.NumItem</td>
+                                <td>@item.Descripcion</td>
+                                <td>@item.Cantidad.ToString("F2")</td>
+                                <td>@item.PrecioUnitario.ToString("F2")</td>
+                                <td>@item.Monto.ToString("F2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resumen -->
+            <h5 class="mb-3">Resumen</h5>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label>Subtotal</label>
+                    <input type="text" class="form-control" value="@Model.Resumen.SubTotal.ToString("F2")" readonly />
+                </div>
+                <div class="col-md-4">
+                    <label>IVA</label>
+                    <input type="text" class="form-control" value="@Model.Resumen.Iva.ToString("F2")" readonly />
+                </div>
+                <div class="col-md-4">
+                    <label>Total</label>
+                    <input type="text" class="form-control" value="@Model.Resumen.Total.ToString("F2")" readonly />
+                </div>
+            </div>
+
+            <!-- Motivo -->
+            <h5 class="mb-3">Nota de Crédito</h5>
+            <div class="form-group mb-3">
+                @Html.LabelFor(m => m.Motivo)
+                @Html.TextAreaFor(m => m.Motivo, new { @class = "form-control", rows = 3 })
+                @Html.ValidationMessageFor(m => m.Motivo, "", new { @class = "text-danger" })
+            </div>
+
+            <button type="submit" id="btnGenerarNC" class="btn btn-primary mt-2">Generar Nota de Crédito</button>
+        </div>
+    }
+
+    <hr />
+
+    <!-- Modal JSON -->
+    <div class="modal fade" id="jsonModal" tabindex="-1" aria-labelledby="jsonModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Documento JSON Generado</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <pre id="jsonContent" style="background: #f8f9fa; padding: 15px; border-radius: 5px; max-height: 400px; overflow-y: auto;"></pre>
+                </div>
+                <div class="modal-footer">
+                    <a id="downloadJson" class="btn btn-success" download="NotaCredito.json">Descargar JSON</a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            $("#notaCreditoForm").submit(function (event) {
+                event.preventDefault();
+
+                // Deshabilitar botón y mostrar loader
+                var $btn = $("#btnGenerarNC");
+                $btn.prop("disabled", true);
+
+                Swal.fire({
+                    title: 'Procesando...',
+                    text: 'Generando Nota de Crédito, por favor espere.',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                $.ajax({
+                    url: '@Url.Action("GenerarNotaCredito", "NotaCredito")',
+                    type: "POST",
+                    data: $(this).serialize(),
+                    success: function (data) {
+                        if (data.exito) {
+                            const jsonString = JSON.stringify(data, null, 4);
+
+                            Swal.fire({
+                                title: '¡Éxito!',
+                                text: 'Nota de crédito creada exitosamente',
+                                icon: 'success',
+                                showDenyButton: true,
+                                confirmButtonText: 'OK',
+                                denyButtonText: 'Ver JSON',
+                                allowOutsideClick: false
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    // Button OK: Redirect to Home
+                                    window.location.href = '@Url.Action("Index", "Home")';
+                                } else if (result.isDenied) {
+                                    // Button Ver JSON
+                                    Swal.fire({
+                                        title: 'JSON Respuesta',
+                                        html: '<pre style="text-align: left; max-height: 400px; overflow-y: auto; background: #dfdfdf; padding: 10px;">' + jsonString + '</pre>',
+                                        width: '800px',
+                                        confirmButtonText: 'Cerrar'
+                                    }).then(() => {
+                                         window.location.href = '@Url.Action("Index", "Home")';
+                                    });
+                                }
+                            });
+                        } else {
+                            // Error lógico, rehabilitar botón
+                            $btn.prop("disabled", false);
+                            Swal.fire({
+                                title: 'Error',
+                                text: 'Error al generar la nota de crédito: ' + (data.mensaje || 'Error desconocido'),
+                                icon: 'error'
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        // Error de servidor, rehabilitar botón
+                        $btn.prop("disabled", false);
+                         Swal.fire({
+                            title: 'Error',
+                            text: 'Ocurrió un error en la solicitud: ' + xhr.responseText,
+                            icon: 'error'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

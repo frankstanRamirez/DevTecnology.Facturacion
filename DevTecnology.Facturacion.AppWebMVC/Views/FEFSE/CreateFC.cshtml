@@ -1,0 +1,167 @@
+﻿@using DevTecnology.Facturacion.AppWebMVC.Models.FacturacionElectronica.FEFSE
+@model Documento
+@{
+    ViewData["Title"] = "Factura de subjecto excluido";
+}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Factura de subjecto excluido</h6>
+    </div>
+    <div class="card-body">
+        <form asp-action="Create" method="post" id="frmCrear" onsubmit=" return validForm()">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label class="control-label">Código de Generación</label>
+                        <input asp-for="Identificacion.CodigoGeneracion" readonly class="form-control" />
+                        <span asp-validation-for="Identificacion.CodigoGeneracion" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Subjecto Excluido</label>
+                        <select id="slIdSubjectoExcluido" asp-for="IdSubjectoExcluido" class="form-control">
+                            <partial name="_SelectSubjetoExcluido" model="ViewBag.SubjectosExcluidos" />
+                        </select>
+                        <span asp-validation-for="IdSubjectoExcluido" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="control-label">Fecha emision</label>
+                        <input asp-for="FechaEmision"  class="form-control" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="control-label">Condición de la Operación</label>
+                        <select id="slCondicionOperacion" required asp-for="Resumen.CondicionOperacion" class="form-control">
+                            <option selected value="1">Contado</option>
+                            <option value="2">A crédito</option>
+                            <option value="3">Otro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <fieldset class="border p-3 mb-4">
+                <legend class="w-auto h5">Detalles</legend>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Producto</label>
+                            <select id="slIdProducto" name="idProducto" class="form-control" data-clear>
+                                <partial name="_SelectProducto" model="ViewBag.Productos" />
+                            </select>
+                            <input type="hidden" name="unidadMedida" id="txtUnidadMedida" data-clear />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="control-label">Precio</label>
+                            <input type="text" id="txtPrecio" name="precioUni" class="form-control" data-clear />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="control-label">Cantidad</label>
+                            <div class="input-group">
+                                <input type="number" name="cantidad" value="1" id="txtCantidad" class="form-control" data-clear />
+                                <div class="input-group-append">
+                                    <button type="button"id="btnAgregar" class="btn btn-outline-secondary">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin: 10px;" id="divDetCuerpoDocumento">
+                    <partial name="_DetCuerpoDocumento" model="Model" />
+                </div>
+            </fieldset>
+           
+           <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <input type="submit" value="Crear" id="btnEnviar" class="btn btn-primary" />
+                        <a asp-action="Index" asp-controller="FE" class="btn btn-dark">Cancelar</a>
+                       
+                    </div>
+               </div>               
+           </div>
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="alert alert-danger" role="alert">
+                    <strong>¡Error!</strong> @ViewBag.Error.
+                </div>
+            }
+           
+        </form>       
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#slIdSubjectoExcluido').select2({ width: '100%', placeholder: "Seleccione un subjecto excluido" });
+            $('#slIdProducto').select2({ width: '100%', placeholder: "Seleccione un producto" });
+            $('#slIdProducto').on('change', function () {
+                const precio = $('#slIdProducto option:selected').attr("data-precio");
+                const unidadMedida = $('#slIdProducto option:selected').attr("data-unidadmedidad");
+                $("#txtPrecio").val(precio);
+                $("#txtUnidadMedida").val(unidadMedida);
+            });
+            $("#btnAgregar").click(() => {
+                const precio = $("#txtPrecio").val();
+                const cantidad = $("#txtCantidad").val();
+                const idProducto = $("#slIdProducto").val();
+                if (isNaN(precio) || isNaN(cantidad) || isNaN(idProducto) || precio <= 0 || cantidad <= 0 || idProducto <= 0) {
+                    alert("Por favor, completa todos los campos: cantidad, precio y producto.");
+                }
+                else {
+                    $.ajax({
+                        url: '@Url.Action("AddItems")',
+                        dataType: "html",
+                        type: 'POST',
+                        data: $("#frmCrear").serialize(),
+                        success: (_html) => {
+                            $("#divDetCuerpoDocumento").html(_html);
+                            $("#slIdProducto").val("0").trigger("change");
+                            $("#txtCantidad").val(1);
+                        }
+                    });
+                }               
+            });
+        });
+        function quitarDetalle(_this) {
+            const numItem = $(_this).attr("data-btnkey");
+            $.ajax({
+                url: '@Url.Action("DeleteItem")' + '/' + numItem,
+                dataType: "html",
+                type: 'POST',
+                data: $("#frmCrear").serialize(),
+                success: (_html) => {
+                    $("#divDetCuerpoDocumento").html(_html);                  
+                }
+            });
+        }
+        function noIncluirRenta() {
+            $.ajax({
+                url: '@Url.Action("NoIncluirRenta")',
+                dataType: "html",
+                type: 'POST',
+                data: $("#frmCrear").serialize(),
+                success: (_html) => {
+                    $("#divDetCuerpoDocumento").html(_html);
+                }
+            });
+        }
+        function validForm() {
+            $("#btnEnviar").attr("disabled", "disabled");
+            return true;
+        }
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
